@@ -22,7 +22,13 @@
 # (照抄 demo/core/CMakeLists.txt 的 add_executable + add_test 四行),
 # 再在 demo/CMakeLists.txt 里 add_subdirectory(子目录)。本脚本自动带出。
 # 只做演示、不需要进 ctest 的程序放 demo/apps/ (附加区), 用 ./run_apps.sh 跑。
+#
+# 必须由 bash 运行: 下面用到 `${BASH_SOURCE[0]}` / 数组 / `pipefail`。
+# 被 dash 之类直接调用时先重入 bash; 否则会在中途某一行报语法错,
+# 而且**看起来像测试失败** (2026-10-30 实测: `sh run_tests.sh` 跑到明细段才炸)。
 # ---------------------------------------------------------------------------
+
+if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 
 set -uo pipefail
 
@@ -200,7 +206,13 @@ fi
 # --- 5) 明细 (可选) --------------------------------------------------------
 if [ "$DETAIL" = 1 ]; then
     step "各用例内部检查明细"
-    while IFS= read -r exe; do
+    # 用例可执行文件清单来自 `ctest -N -V` 的 "Test command: <path>"。
+    # 用**管道**喂 while, 不用 `done < <(...)` 进程替换 —— 后者在 `sh`(bash --posix)
+    # 下是**语法错**, 而语法错会让整段 if 解析失败: 前面的 ctest 已经跑完、明细却没打印、
+    # 退出码也不是 0, 看起来就像"用例挂了" (2026-10-30 实测踩到)。
+    ctest --test-dir "$BUILD_DIR" -N -V 2>/dev/null \
+        | sed -n 's/^.*Test command: //p' \
+        | while IFS= read -r exe; do
         [ -n "$exe" ] && [ -x "$exe" ] || continue
         out="$("$exe" 2>&1)"; rc=$?
         # 两套框架的输出格式不同, 两个都要认:
@@ -221,7 +233,7 @@ if [ "$DETAIL" = 1 ]; then
         printf '  %-16s rc=%d  %-26s %s\n' \
             "$(basename "$exe")" "$rc" "$metric" \
             "$(printf '%s\n' "$out" | tail -1)"
-    done < <(ctest --test-dir "$BUILD_DIR" -N -V 2>/dev/null | sed -n 's/^.*Test command: //p')
+    done
 fi
 
 # --- 6) 汇总 ---------------------------------------------------------------

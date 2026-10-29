@@ -177,6 +177,13 @@ Matrix<Dual<T>> LocalDeriv(const Matrix<Dual<T>>& A, FunctionType f) {
   `src/quat/quaternion.hpp` = **5%**，`--coverage -c` 从零重建 = **96%**。
   **假低值比没有覆盖率更贵**——它会让人去补根本不缺的判据。
   ⇒ `run_tests.sh --coverage` 已默认强制重建 `build-cov`，别关掉。
+- **`#!/usr/bin/env bash` 不保证脚本由 bash 执行**：调用方可以 `sh run_tests.sh`。
+  macOS 的 `/bin/sh` 是 bash 3.2 的 `--posix` 模式，**拒绝进程替换 `<( ... )`** ——
+  2026-10-30 实测：`done < <(ctest -N -V | ...)` 那一段**解析失败**，而那时前面的 ctest
+  已经跑完 ⇒ 现象是「**用例 17/17 全过，脚本却报 `syntax error near unexpected token '<'`、
+  不打印汇总行、退出码非 0**」。判据：`bash -n` 与 `zsh -n` 都过、**只有 `sh -n` 报错**。
+  ⇒ ① 语法层别用进程替换（循环体要带出变量就写 here-doc，否则写管道）；
+  ② 入口层在**第 2 行**加 `if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi`。
 - **跨行的 `$$…$$` 块会让整条消息的公式全不显示**（2026-10-30 用户反馈「碰到好几次了」）。
   渲染器按行切分，跨行块被截成「未闭合的 `$`」⇒ 报
   `parse error: katex cannot use function '$' at position N`，**后面的公式也跟着不显示**。

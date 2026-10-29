@@ -19,7 +19,12 @@
 # 约定: 文件名 = CMake 目标名 (本脚本靠扫目录发现, 不用 ctest 自省)。
 #
 # 退出码: 0 成功 | 1 配置/构建失败 | 64 参数错误
+#
+# 必须由 bash 运行: 下面用到 `${BASH_SOURCE[0]}` / 数组 / `pipefail`。
+# 被 dash 之类直接调用时先重入 bash (2026-10-30 与 run_tests.sh 一并加固)。
 # ---------------------------------------------------------------------------
+
+if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 
 set -uo pipefail
 
@@ -82,10 +87,17 @@ esac
 if [ -z "$APP" ]; then
     step "demo/apps 下可运行的 app"
     n=0
+    # 用 here-doc 而不是 `done < <(list_apps)`: 进程替换在 `sh`(bash --posix) 下是
+    # **语法错**, 会让整个 if 解析失败 (2026-10-30 实测)。here-doc 同时把 while 留在
+    # 当前 shell —— 计数 n 才能带出循环 (换成管道就丢了)。
+    app_list="$(list_apps)"
     while IFS= read -r a; do
+        [ -n "$a" ] || continue
         printf '  %s\n' "$a"
         n=$((n + 1))
-    done < <(list_apps)
+    done <<EOF
+$app_list
+EOF
     if [ "$n" -eq 0 ]; then
         printf '  (空) 在 demo/apps/ 放 <name>.cpp 并在 demo/apps/CMakeLists.txt 登记\n'
     fi
@@ -97,7 +109,10 @@ fi
 if [ ! -f "$APPS_DIR/$APP.cpp" ]; then
     err "没有这个 app: $APP"
     printf '可用:' >&2
-    while IFS= read -r a; do printf ' %s' "$a" >&2; done < <(list_apps)
+    # 同上: 不用进程替换 (`sh` 下是语法错)
+    printf '%s\n' "$(list_apps)" | while IFS= read -r a; do
+        [ -n "$a" ] && printf ' %s' "$a" >&2
+    done
     printf '\n' >&2
     exit 64
 fi
