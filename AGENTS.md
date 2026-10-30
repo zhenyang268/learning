@@ -67,6 +67,7 @@
 |---|---|---|
 | **滚动** | `NOW.md`（**唯一**） | 可以写"接下来做什么"。1–3 周一版，过期**整篇重写**，不追加、不归档、不留历史 |
 | **契约/参考** | `graphics/{acceptance,numeric-contract,test-map}.md`、`graphics/demo/README.md`、`docs/pitfalls.md`、`docs/route-math.md`、`docs/interview-map.md`、`tensor-convention.md`、`docs/*.md`、`README.md` | **只写"是什么"。禁止写：下一步、阶段编号、月份、时间表、进度、验收关卡** |
+| **就绪度台账** | `docs/engineering-readiness.md`（**唯一**） | 允许写**状态（带实测日期）+ 判据 + 阻塞关系**；`P0/P1/P2` 只表示「谁挡住谁」，**不表示先后安排**。**仍禁写**时间、排期、阶段编号、月份。**每行必须带「现状」列** —— 缺了它就不是台账，是愿望清单 |
 | **历史** | `docs/logs/<YYYY-MM>.md`（按月的进度日志）、`docs/math-log.md`（数学线日志）、`math-notebook/*.tex`、`learning-todo/imgs/` | append-only，可写日期与既成事实 |
 
 > **产物不进父仓**：二进制/大文件（PNG、会话 ipynb）→ `learning-todo/`（独立仓）。
