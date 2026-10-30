@@ -1,26 +1,26 @@
-# eng-competency.md — 工程能力 60 / 80 基线（四赛道）
+# docs/reference/eng-competency.md — 工程能力 60 / 80 基线（四赛道）
 
 > **定位**：只回答**「这个东西做到什么程度算 60 分 / 80 分」**。
 > **不写**：顺序、期限、优先级、里程碑、阶段划分 —— 那些是计划，只允许出现在根 `NOW.md`。
 > **不写**：「你应该做什么」。只写判据，选择权在你。
 >
-> 相关：数学侧 → `docs/route-math.md`；验收判据 → `docs/standard/02-redlines.md`；
-> **面试问答与不做的边界 → `docs/interview-map.md` §5 / §6**；踩坑 → `docs/pitfalls.md`。
+> 相关：数学侧 → `docs/reference/route-math.md`；验收判据 → `docs/standard/02-redlines.md`；
+> **面试问答与不做的边界 → `docs/reference/interview-map.md` §5 / §6**；踩坑 → `docs/runbook/pitfalls.md`。
 >
 > **⚠️ 本文件的覆盖边界（2026-10-28 澄清）**：本文只写**「工程 60/80」**（= 能做出来），
 > 赛道只有 **CAE / HPC / 几何 / 渲染** 四条。
 > **不覆盖**：① **「学习 60」**（= 能讲清）；② **数学物理**与**计算机类（CS）**两条线。
-> 那三块 → **`docs/baseline-levels.md`**（四线 × 三档 × 两把尺子）。
-> **两文分工一句话**：**本文问「做得到吗」，`baseline-levels.md` 问「讲得清吗、到哪一档、以及另外两条线的判据」。**
+> 那三块 → **`docs/reference/baseline-levels.md`**（四线 × 三档 × 两把尺子）。
+> **两文分工一句话**：**本文问「做得到吗」，`docs/reference/baseline-levels.md` 问「讲得清吗、到哪一档、以及另外两条线的判据」。**
 
 ---
 
 ## 0. 标尺
 
-### 0.1 三档（**定义不在这里写，见 `baseline-levels.md` §0.2**）
+### 0.1 三档（**定义不在这里写，见 `docs/reference/baseline-levels.md` §0.2**）
 
-> **本文与 `baseline-levels.md` 的分工已澄清（2026-10-28）**：
-> **三档的定义只有一处真源 —— `baseline-levels.md` §0.2**（它同时给了学习侧与工程侧判据）。
+> **本文与 `docs/reference/baseline-levels.md` 的分工已澄清（2026-10-28）**：
+> **三档的定义只有一处真源 —— `docs/reference/baseline-levels.md` §0.2**（它同时给了学习侧与工程侧判据）。
 > 本文**不再重写定义**，避免两份文档各说一套、日后漂移。
 >
 > 一句话记法（只是摘要，判据以真源为准）：
@@ -198,7 +198,7 @@
 | 并行（OpenMP/CUDA/ISPC） | ❌ | 全库零命中 |
 | BRDF / 路径追踪 / BVH / NURBS / 半边 | ❌ | 全库零命中 |
 | 测试与工程化 | ✅ | CMake + 17 ctest + `run_tests.sh` + 设计文档 —— **这一项多数人是从零开始的，你已过** |
-| 数值验证习惯 | ✅ | pyapps G1–G6 / R1–R6 全部"两条独立路径对拍 + 病态输入"，见 `docs/pitfalls.md` |
+| 数值验证习惯 | ✅ | pyapps G1–G6 / R1–R6 全部"两条独立路径对拍 + 病态输入"，见 `docs/runbook/pitfalls.md` |
 
 ### 三处**必须你自己确认**（我不替你断言）
 
@@ -209,7 +209,7 @@
      只能走**唯一变量对照实验**，**不能声称用了 perf 计数器**；
    - **不绑核**（WSL2 拓扑是合成的）⇒ `#4 并行` 能写能跑，但**多线程加速比不可引用**。
 
-   ⇒ **HPC 60 的 #1/#2/#3 可真做，#4 只能算半个**（详见 `docs/baseline-levels.md` §5.3）。
+   ⇒ **HPC 60 的 #1/#2/#3 可真做，#4 只能算半个**（详见 `docs/reference/baseline-levels.md` §5.3）。
 2. **三个「Gauss」不是一回事**：`NaiveGaussSolve`（`demo/linalg/solve.cpp`，高斯消元）、
    Gauss–Bonnet（`demo/pyapps/sphere/octant.py`，曲率）、**Gauss–Legendre 求积（零行）**。
    上一版清单把前两个当成第三个，据此得出"可直接复用"——那是错的。

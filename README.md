@@ -3,9 +3,9 @@
 > **读者**：人（项目全景）｜ **最后更新**：2026-10-26
 > 给 agent 的协作规约、目录分层与硬规则全部在 **`AGENTS.md`**（每 session 自动加载），本文不重复。
 >
-> **真源约定**：**现在做什么 → `NOW.md`**（唯一滚动文件）｜ 进度与历史 → `dev-progress.md` ｜
-> 验收判据 → `docs/standard/02-redlines.md` ｜ 数学地图 → `docs/route-math.md` ｜
-> 红线 → `docs/standard/02-redlines.md` §0，设计理由 → 各头文件顶部注释 ｜ 踩坑与口径 → `docs/pitfalls.md`。
+> **真源约定**：**现在做什么 → `NOW.md`**（唯一滚动文件）｜ 进度与历史 → `docs/status/dev-progress.md` ｜
+> 验收判据 → `docs/standard/02-redlines.md` ｜ 数学地图 → `docs/reference/route-math.md` ｜
+> 红线 → `docs/standard/02-redlines.md` §0，设计理由 → 各头文件顶部注释 ｜ 踩坑与口径 → `docs/runbook/pitfalls.md`。
 >
 > **不再维护大阶段计划**（阶段 1–6 / 八刀 / 扇面切片 / 六阶段读书表已于 2026-10-26 全部退役）。
 > 要做的事只进 `NOW.md`，1–3 周为限，过期整篇重写。理由见 `AGENTS.md` §一「文档分三类」。
@@ -85,8 +85,14 @@ learning/                        viz/                        web/
   math-notebook/ LaTeX 笔记        python/ app(Flask) / 模块      graph/      语义边真源(yaml)
   learning-todo/  (子仓) 存档       viz_modules/ 计算模块          src/        shell / renderers / viz / modules
   learning-408/   (子仓) 408 代码   contracts/ 契约 schema        dist/       产物(gitignore)
-  NOW.md       近期要做什么
-  learning.md  数学手推题库
+  NOW.md       近期要做什么（唯一滚动）
+  docs/        INDEX 总索引
+               ├ standard/   规约手册 01–05（怎么写、怎么验）
+               ├ reference/  查阅表（数学地图 / 题库 / 档位）
+               ├ runbook/    排障（git / 坑集 / 文档体检）
+               ├ playbook/   作业指导书（迁移 prompt）
+               ├ status/     台账（进度 / 就绪度 / 数学日志）
+               └ logs/       月日志（append-only）
 ```
 
 ---
@@ -135,52 +141,16 @@ learning/                        viz/                        web/
 
 ### 按「我要回答什么问题」找文档
 
-> 不要按文件名猜。先找你的问题在哪一组。
+> **完整地图在 `docs/INDEX.md`**（工业类型 × 维护纪律两轴表、按任务选入口、冲突优先级、
+> 全仓「一条事实只在一个文件里定义」分工表）。本节只留最常用的五条，**不重复维护逐文件表**。
 
-**① 每次会话开场（必读）**
-
-| 文件 | 回答什么 |
+| 我要… | 读 |
 |---|---|
-| **`docs/agent-context.md`** | **单文件上下文包** —— 新会话/换工具/换机器时贴这一份就够（身份 + 规则 + 表达 + 本机坑 + 真源地图）。**不复制技术细节，只给指针** |
-| `NOW.md` | **近期要做什么**（唯一滚动文件，1–3 周一版，过期整篇重写） |
-| `dev-progress.md` | **进度总览**：§0 现状表 + §2 Gate + §5 里程碑（**不含日志正文**） |
-| `AGENTS.md` | **协作规约**：文档三分类（防腐化条款）、命令、代号速查、硬规则、环境坑 |
-
-**②「这个东西做到什么程度算过关？」（能力判据）**
-
-| 文件 | 回答什么 |
-|---|---|
-| `docs/baseline-levels.md` | **三档定义的真源** + 四学科线（数学/物理/CG/CS）× 学习/工程两把尺子；含**反例判据（一票否决）**与**验证机制** |
-| `docs/eng-competency.md` | **岗位四赛道**（CAE/HPC/几何/渲染）的 60/80 检查点。**不重写三档定义**，只做赛道映射 |
-| `docs/interview-map.md` | **三个求职方向** × 各学科线要到哪档；含**面试深度 6 问**（§5）与**明确不做**（§6） |
-
-**③ 数学线（路线与记录）**
-
-| 文件 | 内容 |
-|---|---|
-| `docs/route-math.md` | 数学**地图**：十段、双线依赖、每段"看懂线"、不做的边界、Lee 的正确读法 |
-| `docs/math-to-code.md` | **数学对象 → 代码形态映射**：先选离散化、用法四层、截断误差分界、强制带判据的映射表 |
-| `learning.md` | 数学**手推题库**（只是题，不含路线） |
-| `docs/math-log.md` | 数学线**会话日志**（append-only） |
-
-**④ 代码该怎么写、怎么验（`graphics/` 四件套）**
-
-| 文件 | 回答什么 |
-|---|---|
-| `docs/standard/02-redlines.md` | **怎么验**：判据五条、闸门与注入、历史 `V*` 编号对照 |
-| `docs/standard/01-numerics.md` | **代码必须满足什么**：除零两层、容差体系、错误类型三分、布局形状 |
-| `docs/standard/05-traceability.md` | **已经验了什么、还差什么**：31 个自由函数 → 权威用例 → 判据编号；含闸门漏项 |
-| `docs/standard/04-test-writing.md` | **验收体系导读**：三层各防什么事故 + 目录规范 + 加东西的检查表 |
-| `docs/pitfalls.md` | **踩过的坑**：判据病态、共轴掩盖 bug、holonomy 口径、泛型域、实例化才叫落地 |
-
-**⑤ 环境与维护（低频）**
-
-| 文件 | 内容 |
-|---|---|
-| `docs/env-git.md` | git 沙箱坑（`Operation not permitted` 等）+ **remote 统一口径** |
-| `docs/doc-checkup.md` | 文档体检清单（每月一次） |
-| `docs/logs/<YYYY-MM>.md` | **进度日志**（按月一个文件，append-only，最新在上） |
-| `graphics/demo/pyapps/tensor-convention.md` | pyapps 层张量记号约定 |
+| 知道**现在做什么** | `NOW.md`（全仓唯一滚动文件） |
+| 知道**代码 / 测试怎么写、怎么验** | `docs/standard/README.md`（开发手册 01–05 门户） |
+| 知道**学到哪 / 该学什么** | `docs/status/math-log.md`、`docs/reference/route-math.md` |
+| 知道**什么算「做到了」** | `docs/status/engineering-readiness.md`、`docs/reference/baseline-levels.md` |
+| **找某个具体文档** | `docs/INDEX.md` §1 |
 
 > **已删除文件的去向表**（`matrix.md` / `plan.md` / `interview-depth.md` / 四个 `*-plan.md`）
 > **只在 `AGENTS.md` §一「已删除」那张表里维护**，本文不重复。要点只有两条：

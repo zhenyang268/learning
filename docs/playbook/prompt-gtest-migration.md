@@ -57,7 +57,7 @@
 2. `/Users/apple/develop/learning/graphics/demo/gtest_common.hpp` —— 文件头解释了「为什么判异常必须用 `EXPECT_EXACT_THROW`」
 3. `/Users/apple/develop/learning/graphics/demo/quat/quaternion.cpp`（样板）
 4. 你要迁的那个文件**的头部注释** —— 判据边界表、已知盲区、分域纪律都写在那里
-5. `/Users/apple/develop/learning/docs/pitfalls.md` §九（注入对照的两个隐藏陷阱）+ §十二（工具链与脚本的坑）
+5. `/Users/apple/develop/learning/docs/runbook/pitfalls.md` §九（注入对照的两个隐藏陷阱）+ §十二（工具链与脚本的坑）
 
 ## 硬规则（违反任何一条即视为未完成）
 
@@ -83,7 +83,7 @@
    { STEP("[C1] i*j = +k"); EXPECT_TRUE(SameQ(i * j, k, tol)); }   // 对
    STEP("[C1] …"); EXPECT_TRUE(...);                              // 错：标签会累积
    ```
-   理由：`SCOPED_TRACE` 的生命周期是整个块，不是下一条语句（`docs/pitfalls.md` §十二）。
+   理由：`SCOPED_TRACE` 的生命周期是整个块，不是下一条语句（`docs/runbook/pitfalls.md` §十二）。
 4. **同一个模板要跑多个域就用 `TYPED_TEST`**；只有单一类型才用 `TEST`。
    老写法里 `TestXxx<double>(ck, "double")` + `TestXxx<float>(ck, "float ")` 这种手写两遍的，
    一律换成 `TYPED_TEST_SUITE`。
@@ -157,7 +157,7 @@
 
 ## git 纪律（2026-10-30 起沙箱不再拦截危险命令，必须自律）
 
-> 详细禁令与事故档案 → `/Users/apple/develop/learning/docs/env-git.md` §三。
+> 详细禁令与事故档案 → `/Users/apple/develop/learning/docs/runbook/env-git.md` §三。
 
 1. **一律 `git add <具体路径>`，禁止 `git add -A` / `git add .`。**
    同一个仓里可能有别的 agent 在改别的文件，一次 `-A` 就会把它半途的改动一起提交。

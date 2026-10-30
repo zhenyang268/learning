@@ -167,7 +167,7 @@ Matrix<double> HandAInv()
 
 }  // namespace
 
-// 判据名进 SCOPED_TRACE; 标签与断言必须在同一个块内 (见 docs/pitfalls.md §十二)
+// 判据名进 SCOPED_TRACE; 标签与断言必须在同一个块内 (见 docs/runbook/pitfalls.md §十二)
 #define STEP(label) SCOPED_TRACE(label)
 #define CHECK_TRUE(label, cond)   \
     do {                          \

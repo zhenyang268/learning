@@ -1,10 +1,10 @@
-# math-to-code.md — 数学对象 → 代码形态的映射规则
+# docs/reference/math-to-code.md — 数学对象 → 代码形态的映射规则
 
 > **定位**：只回答两个问题 —— **「这个数学对象该以什么形态进代码」** 与 **「它给我哪条可执行判据」**。
 > **不写**：任务、顺序、期限、优先级 → 那些只进根 `NOW.md`。
 >
-> 相关：数学地图 → `docs/route-math.md`；判据规范 → `docs/standard/02-redlines.md`；
-> 容差与错误类型 → `docs/standard/01-numerics.md`；踩坑 → `docs/pitfalls.md`。
+> 相关：数学地图 → `docs/reference/route-math.md`；判据规范 → `docs/standard/02-redlines.md`；
+> 容差与错误类型 → `docs/standard/01-numerics.md`；踩坑 → `docs/runbook/pitfalls.md`。
 
 ---
 
@@ -148,7 +148,7 @@ FEM 必须用一次。所以顺序是：**先选离散化 → 再问这条定理
 【第一件事：核实环境，不要猜】
 - 语言固定 C++20（concept + ScalarTraits），不是 C++17。
 - 仓库是 graphics/。
-- 动手前先读 dev-progress.md §0，并 ls graphics/src/ 与 src/math/，确认"已有/没有"。
+- 动手前先读 docs/status/dev-progress.md §0，并 ls graphics/src/ 与 src/math/，确认"已有/没有"。
   不要凭这段文字推断现状；不要假设存在任何未核实过的文件或目录。
 
 【规则一：先选离散化，再谈定理】

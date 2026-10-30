@@ -1,17 +1,17 @@
-# learning.md — 数学手推题库
+# docs/reference/learning.md — 数学手推题库
 
 > **读者**：人 + agent ｜ **最后更新**：2026-10-26
 > **本文件只是题库** —— 不是路线，不是计划，不含进度。
 >
 > **真源声明**
 > - 本文只回答：**要亲手推哪些题、推到什么程度**。
-> - **学什么、谁先谁后、每段"看懂线"** → `docs/route-math.md`（地图，不含时间与进度）。
-> - **现在做什么** → 根 `NOW.md`。**学过什么** → `dev-progress.md` §6 日志。
+> - **学什么、谁先谁后、每段"看懂线"** → `docs/reference/route-math.md`（地图，不含时间与进度）。
+> - **现在做什么** → 根 `NOW.md`。**学过什么** → `docs/status/dev-progress.md` §6 日志。
 > - 目录分层与硬规则 → `AGENTS.md`。
 >
 > **2026-10-26 删除了原「第二部分：四座山」**（阶段零–五的读书路线 + 13 个月时间表）。
 > 那是大阶段计划，不被执行、只会腐化；其中唯一不会腐化的内容（**Lee 的正确读法**）
-> 已并入 `route-math.md` §6。备份：`/tmp/learning.md.bak`。
+> 已并入 `docs/reference/route-math.md` §6。备份：`/tmp/learning.md.bak`。
 >
 > **符号作用域**：本文属数学内容文档，**公式一律 KaTeX**（行内 `$…$`、行间 `$$…$$`）。
 > 聊天回复用 Unicode（∑ ∫ √ λ ᵀ），不贴裸 LaTeX；工程文档用 ASCII（`A^T`、`A^H`）。

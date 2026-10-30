@@ -1,4 +1,4 @@
-# agent-context.md — 单文件上下文包
+# docs/context/agent-context.md — 单文件上下文包
 
 > **用途**：换工具 / 换机器 / 新开会话时，**贴这一份**就能恢复工作状态。
 >
@@ -107,27 +107,27 @@
 | 问题 | 文件 |
 |---|---|
 | **现在做什么** | 根 `NOW.md`（全仓**唯一**写"接下来"的文件，1–3 周一版，过期整篇重写） |
-| 进度总览 | 根 `dev-progress.md`（§0 现状表） |
+| 进度总览 | 根 `docs/status/dev-progress.md`（§0 现状表） |
 | 协作规约（自动加载） | 根 `AGENTS.md`（文档地图、文档三分类、命令、代号速查、硬规则） |
 
 ### 5.2 按问题找
 
 | 我要回答什么 | 去哪 |
 |---|---|
-| 「这个方向做到什么程度算 60/80/90」 | `docs/baseline-levels.md`（**三档定义唯一真源** §0.2；四条学科线 §1–§4） |
-| 「某个岗位要求哪些能力到哪档」 | `docs/interview-map.md`（三方向矩阵；§5 面试深度 6 问、§6 明确不做） |
-| 「工程四赛道检查点」 | `docs/eng-competency.md`（CAE/HPC/几何/渲染；**不重写三档定义**） |
-| 「数学学什么、什么顺序」 | `docs/route-math.md`（十段地图 + 看懂线）；题库 → `learning.md` |
-| 「数学对象怎么变成代码」 | `docs/math-to-code.md` |
+| 「这个方向做到什么程度算 60/80/90」 | `docs/reference/baseline-levels.md`（**三档定义唯一真源** §0.2；四条学科线 §1–§4） |
+| 「某个岗位要求哪些能力到哪档」 | `docs/reference/interview-map.md`（三方向矩阵；§5 面试深度 6 问、§6 明确不做） |
+| 「工程四赛道检查点」 | `docs/reference/eng-competency.md`（CAE/HPC/几何/渲染；**不重写三档定义**） |
+| 「数学学什么、什么顺序」 | `docs/reference/route-math.md`（十段地图 + 看懂线）；题库 → `docs/reference/learning.md` |
+| 「数学对象怎么变成代码」 | `docs/reference/math-to-code.md` |
 | **「代码必须满足什么」** | `docs/standard/01-numerics.md`（除零两层 `D12`、容差体系、错误类型三分、布局） |
 | **「规范和标准在哪」** | **`docs/standard/`（开发手册，五章）**：01 数值契约 / 02 红线+判据来历 / 03 测试标准 / 04 用例怎么写 / 05 可追溯。**入口是 `docs/standard/README.md`** |
 | 「怎么验」 | `docs/standard/02-redlines.md`（判据五条、闸门与注入、红线） |
 | **「测试该达到什么标准」** | `docs/standard/03-test-standard.md`（**上位规范**：误差分析与阈值反推四步 / 覆盖率三类未解释行 / 门禁 G1–G8 / 注入规程 / 12 条反模式 / 工业对标） |
 | 「已经验了什么、还差什么」 | `docs/standard/05-traceability.md`（接口 → 用例 → 判据编号） |
 | 「验收体系怎么组织」 | `docs/standard/04-test-writing.md`（三层各防什么事故 + 目录规范 + 排障） |
-| 「踩过什么坑」 | `docs/pitfalls.md` |
-| 「git 环境坑 / remote 口径」 | `docs/env-git.md` |
-| 日志 | 进度 → `docs/logs/<YYYY-MM>.md`；数学 → `docs/math-log.md` |
+| 「踩过什么坑」 | `docs/runbook/pitfalls.md` |
+| 「git 环境坑 / remote 口径」 | `docs/runbook/env-git.md` |
+| 日志 | 进度 → `docs/logs/<YYYY-MM>.md`；数学 → `docs/status/math-log.md` |
 
 ### 5.3 子仓（各自独立 git）
 
@@ -142,7 +142,7 @@
 
 **本文不写状态**（会腐化）。看：
 - 做什么 → `NOW.md`
-- 到哪了 → `dev-progress.md` §0
+- 到哪了 → `docs/status/dev-progress.md` §0
 - 最新日志 → `docs/logs/2026-10.md`
 
 ---
@@ -198,7 +198,7 @@ CodeBuddy 的用户级落点是 **`~/.codebuddy/CODEBUDDY.md`**（官方 6 级�
 | 不许 | 理由 |
 |---|---|
 | 新建大阶段计划（「阶段 1–6」「八刀」「六阶段读书表」） | 用户明确：大阶段计划没意义、不会被遵守、只会腐化 |
-| 周期性"整理文档" | 只在触犯 `docs/doc-checkup.md` 某条、或用户明确要求时整理 |
+| 周期性"整理文档" | 只在触犯 `docs/runbook/doc-checkup.md` 某条、或用户明确要求时整理 |
 | 旧路径保留跳转页 | 用户：「你已经不用的都直接干掉」。历史引用指向不存在文件 = 历史记录，**不许修** |
 | 删 `.workbuddy/` 下的东西 | **被 gitignore 忽略 ⇒ 删了不可恢复**，未经明确同意不要删 |
 | 把本仓路径/代号写进全局层 | 全局层只放「他这个人 / 这台机器」的属性 |

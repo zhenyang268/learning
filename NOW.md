@@ -55,10 +55,10 @@
 ### 2. `math/ode.hpp` —— Euler / RK4 / Verlet·辛欧拉
 
 **为什么不能延后**（四份文档唯一交集）：
-① **Gate A 的最后一块**（`dev-progress.md` §2）；
-② 变分段（段 5）的**曲线出口**（`docs/route-math.md` §7）；
-③ **CAE 60 #3 + HPC 60 #4** 的共同要求（`docs/eng-competency.md`）；
-④ 数学物理工程 60 #1（`docs/baseline-levels.md` §2.2）。
+① **Gate A 的最后一块**（`docs/status/dev-progress.md` §2）；
+② 变分段（段 5）的**曲线出口**（`docs/reference/route-math.md` §7）；
+③ **CAE 60 #3 + HPC 60 #4** 的共同要求（`docs/reference/eng-competency.md`）；
+④ 数学物理工程 60 #1（`docs/reference/baseline-levels.md` §2.2）。
 **没有任何其它件能做到「一份时间喂四条线」。**
 
 **起手成本（2026-10-30 实测更正）**：`graphics` 是 header-only，`src/` 只是 include 路径 ——
@@ -79,8 +79,8 @@
 ### 3. `math/fourier.hpp` —— DFT / FFT / 卷积 / 傅里叶级数
 
 **为什么做**：① 它是数学**段 2（L^2 与傅里叶，枢纽）的工程出口** ——
-`docs/route-math.md` §7 直接点名 `math/fourier.hpp`（卷积定理 `F(f*g) = F(f)F(g)`、Parseval）；
-② `docs/eng-competency.md` 现状表里「FFT / 卷积」一栏是 `无`，这是明确缺口；
+`docs/reference/route-math.md` §7 直接点名 `math/fourier.hpp`（卷积定理 `F(f*g) = F(f)F(g)`、Parseval）；
+② `docs/reference/eng-competency.md` 现状表里「FFT / 卷积」一栏是 `无`，这是明确缺口；
 ③ 它和 `ode.hpp` 一起把 `src/math/` 的目录能力搭起来。
 
 - **做什么**（四入口）：
@@ -109,8 +109,8 @@
 
 ### 4. `math/` —— erf / 正态分布 / Box–Muller 采样
 
-**为什么做**：段 1「概率三件」的工程出口 —— `docs/route-math.md` §7 点名
-`math/mc.hpp`（采样 / CLT）；`docs/eng-competency.md` §4 把「随机采样 / 蒙特卡洛」
+**为什么做**：段 1「概率三件」的工程出口 —— `docs/reference/route-math.md` §7 点名
+`math/mc.hpp`（采样 / CLT）；`docs/reference/eng-competency.md` §4 把「随机采样 / 蒙特卡洛」
 列为 HPC 赛道检查点。
 
 - **做什么**（三件）：
@@ -137,10 +137,10 @@
 
 - **做什么**：Carathéodory 可测性判据 → Vitali 不可测集构造 → Lebesgue 积分四步构造。
 - **算做完**：能讲清「外测度 → 限制成测度」为什么需要 Carathéodory 判据；
-  Vitali 集为什么必须用选择公理。允许跳证明，**不允许跳定义**（`docs/route-math.md` §1）。
+  Vitali 集为什么必须用选择公理。允许跳证明，**不允许跳定义**（`docs/reference/route-math.md` §1）。
 - **失败模式**：把 Carathéodory 判据当技术条件背下来 —— 讲不出「外测度不满足可数可加性，
   所以必须先限制到可测集族」；或说 Vitali 集「取代表元没有构造性」却不提**选择公理**。
-- **位置**：明细记 `docs/math-log.md`。
+- **位置**：明细记 `docs/status/math-log.md`。
 - **排期性质**：不阻塞任何代码，也不进任何赛道；工程线卡住时它随时可做，反之不然。
 
 ---
@@ -181,7 +181,7 @@
 | **硬件 PMU** | 不可用（`unsupported p6 CPU model 183 no PMU driver`）⇒ 归因**只走唯一变量对照**，`attribution.method` 永不为 `"perf"` |
 | **绑核** | 不绑核（WSL2 拓扑是合成的：`lscpu` 报 10 核×2 线程，与真实 6P+8E 不符）⇒ `bind.kind` 恒 `none`，多线程数据 `reliable=false` + `caveats` 必填 |
 
-**与 `docs/baseline-levels.md` 的联动**：因不绑核，**HPC 赛道 60 #3（性能分析）**只能靠
+**与 `docs/reference/baseline-levels.md` 的联动**：因不绑核，**HPC 赛道 60 #3（性能分析）**只能靠
 **单线程数据 + 对照实验**满足；**多线程加速比不许写进简历**。
 
 ---
@@ -191,7 +191,7 @@
 | 不做 | 理由 |
 |---|---|
 | 稀疏 CSR / SpMV / CG | CAE 入口，等 `ode.hpp` 与 `Tensor` 之后 |
-| Gauss–Legendre 求积 | **零行代码**。注意库里三个「Gauss」不是一回事（`docs/eng-competency.md` §3 第 2 条） |
+| Gauss–Legendre 求积 | **零行代码**。注意库里三个「Gauss」不是一回事（`docs/reference/eng-competency.md` §3 第 2 条） |
 | 渲染（BRDF/路径追踪/BVH）、几何（NURBS/半边） | 属其它赛道 |
 | GR 计算、G 系 C++ 化 | 依赖张量实现 |
 | `einsum` 薄层 | 无消费者（张量侧的收缩产品还没定） |
@@ -211,7 +211,7 @@
 
 ## 待你确认（我查得到、但不能替你决定）
 
-1. **岗位抽样**（`docs/eng-competency.md` §3 第 3 条）：取 20 个真实 JD，
+1. **岗位抽样**（`docs/reference/eng-competency.md` §3 第 3 条）：取 20 个真实 JD，
    只记三列 ——「学历要求 / 是否明写稀疏·预条件·MPI·GMRES·BRDF·BVH / 是否要求专业对口」。
    **这是市场事实，agent 判断替代不了。**
 
@@ -226,7 +226,7 @@
 ## 「做完」的判据模板（每个交付物都套）
 
 > **条件 + 数字 + 失败模式**，三件缺一不算完。
-> 来源：`docs/eng-competency.md` §0.2 —— **这是 60 分与「我跑通了」的唯一分界。**
+> 来源：`docs/reference/eng-competency.md` §0.2 —— **这是 60 分与「我跑通了」的唯一分界。**
 
 - **条件**：机器、编译器与优化级、规模、容差、基线是什么
 - **数字**：误差 / 收敛阶 / 迭代数 / 加速比，要能和基线对照

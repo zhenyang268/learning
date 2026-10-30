@@ -339,7 +339,7 @@ n_bad="$(printf '%s\n' "$out" | grep -c '\[FAIL\]')"
 阈值可以**预先平方**（`tol*tol`），**省一次 `sqrt`、也少一次舍入**。
 两者数学等价，但 `MaxAbs2(A) <= tol*tol` 与 `sqrt(MaxAbs2(A)) <= tol` 在边界上可能差 1 ulp。
 
-**量纲坑（`pitfalls.md` §八 ③ 同源）**：写成 `MaxAbs2(A) <= tol` 是把
+**量纲坑（`docs/runbook/pitfalls.md` §八 ③ 同源）**：写成 `MaxAbs2(A) <= tol` 是把
 「模长阈值」当「模长平方阈值」用 ⇒ **实际容忍度变成 `√tol`**，差一个数量级。
 **见到 `abs2` 与 `tol` 同时出现，第一件事是看右边平方了没有。**
 
@@ -348,7 +348,7 @@ n_bad="$(printf '%s\n' "$out" | grep -c '\[FAIL\]')"
 1. **seed 必须显式给**（默认 `1u`）。判据要可复现，同一 seed 两次跑必须逐位相同。
 2. **它生成的是良态随机阵**，`lo/hi` 只是范围。近奇异、尺度悬殊、零阵、`n=0/1`
    **必须自己构造** —— 这是 §4.5「病态输入必列」的由来。
-3. `Dual<Complex>` 的单列特化是**必需的**（`pitfalls.md` §五）：复用 `RandFill<Dual<U>>`
+3. `Dual<Complex>` 的单列特化是**必需的**（`docs/runbook/pitfalls.md` §五）：复用 `RandFill<Dual<U>>`
    会因 `Complex` 没有单参构造而编不过。
 
 ---
@@ -370,7 +370,7 @@ n_bad="$(printf '%s\n' "$out" | grep -c '\[FAIL\]')"
 
 **三者关系**：`run_tests.sh` 是**唯一权威**（它管构建）。
 后两个都**假定已经构建过** —— 改了代码不重跑 `run_tests.sh` 直接单跑，
-**跑的是旧二进制**（`pitfalls.md` §九 ① 记的就是这个坑的变体）。
+**跑的是旧二进制**（`docs/runbook/pitfalls.md` §九 ① 记的就是这个坑的变体）。
 
 ### 5.2 选项表（都实测过）
 
@@ -425,7 +425,7 @@ n_bad="$(printf '%s\n' "$out" | grep -c '\[FAIL\]')"
 ④ 判断是实现错还是判据病态
    ├─ ① 结构性（要求精确 0）红 → 几乎一定是实现错
    ├─ ③ 独立不变量红 → 先查量级（docs/standard/01-numerics.md §4.2 的阈值分级表）
-   └─ 拿不准 → 查 pitfalls.md §一「判据病态 ≠ 实现错」
+   └─ 拿不准 → 查 docs/runbook/pitfalls.md §一「判据病态 ≠ 实现错」
 ```
 
 **一条经验**：`[FAIL]` 的名字是**手写的字符串**，多数用例已经在名字里带了数值
@@ -488,7 +488,7 @@ n_bad="$(printf '%s\n' "$out" | grep -c '\[FAIL\]')"
 | 单域 | `TEST(Suite, Name)` | —— |
 | 同一模板跑多个域 | `TYPED_TEST_SUITE` + `TYPED_TEST`；**阈值随域不同**就放进 fixture 静态成员或 `XxxTol<T>` 特化 | 老写法 `Run<double>(…)+Run<float>(…)` 手写两遍，漏一遍没人知道（单域探针误判过 5 次） |
 | 登记表例外 | `smoke.cpp [A]` 的 `EntryTable` 是**一张登记表**（取函数指针强制实例化），**不许**改成 `TYPED_TEST` | 改成 TYPED_TEST 会把「表 ↔ `kEntryCount`」的一一对应拆进两个实例，闸门失去"漏抄一行就红"的能力 |
-| 判据编号 | 原编号（`[A1]`/`[G3]`…）用 `SCOPED_TRACE` 携带，且**标签与断言在同一个块内**：`{ STEP("…"); EXPECT_…; }` | `SCOPED_TRACE` 的生命周期是整个块；分开写标签会**累积**（`docs/pitfalls.md` §十二） |
+| 判据编号 | 原编号（`[A1]`/`[G3]`…）用 `SCOPED_TRACE` 携带，且**标签与断言在同一个块内**：`{ STEP("…"); EXPECT_…; }` | `SCOPED_TRACE` 的生命周期是整个块；分开写标签会**累积**（`docs/runbook/pitfalls.md` §十二） |
 | 判据强度 | 不许合并、不许删、不许放宽阈值；分域阈值照抄专项用例 | 换框架是**执行层**替换，不是判据重设计 |
 | 断言计数口径 | `run_tests.sh -d`：老用例报「**断言** N 项」、gtest 报「**用例** N 个」——**两列不可横比** | 横比会得出"迁移后判据变少"的假结论；要比就比判据编号与运行期条数 |
 | 异常判据 | 只用 `EXPECT_EXACT_THROW`（`gtest_common.hpp`）；**禁止 `EXPECT_THROW`** | `invalid_argument` / `out_of_range` 都派生自 `logic_error`，判基类会假绿 —— 契约判据的价值全在"抛哪一种" |
@@ -564,7 +564,7 @@ done
 | **判据用 `‖·‖∞` 判病态数据** | 1e9 与 1e-9 混在一起时，后者错 100% 也看不出来 | 逐元素判（`docs/standard/01-numerics.md` §4.3） |
 | **手写 `printf` 时漏了 `[OK]`/`[FAIL]` 标记** | `run_tests.sh -d` 数到 **0 项**，看着像"没跑" | 标记是硬契约（§4.2）；能不用手写就别手写 |
 | **新增用例忘了 `add_subdirectory`** | 目录里的东西压根不参与构建，`-l` 看不到 | 三处都要：`.cpp` + 目录 CMakeLists + 父 CMakeLists |
-| **`abs2(...) <= tol`（右边没平方）** | 实际容忍度变成 `√tol`，差一个数量级 | `abs2(...) <= tol*tol`（`pitfalls.md` §八 ③） |
+| **`abs2(...) <= tol`（右边没平方）** | 实际容忍度变成 `√tol`，差一个数量级 | `abs2(...) <= tol*tol`（`docs/runbook/pitfalls.md` §八 ③） |
 | **判据函数/批量循环没包 `try`** | 一次 `throw` ⇒ `terminate` ⇒ **后面所有判据都不跑**，退出码 134 | 每个判据包 `try`，`catch` 里记 FAIL 继续 |
 
 ---

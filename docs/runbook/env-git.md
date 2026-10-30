@@ -1,4 +1,4 @@
-# env-git.md — git 环境：remote 口径 + 危险操作自我审查 + 沙箱拒绝的备用处理
+# docs/runbook/env-git.md — git 环境：remote 口径 + 危险操作自我审查 + 沙箱拒绝的备用处理
 
 > 从根 `AGENTS.md` §七 外移（2026-10-17），入口只留摘要与指针。
 > **什么时候读**：① 要推/拉、或配置/检查 remote 时（§一）；
@@ -207,7 +207,7 @@ reflog 一次都没用上（`AGENTS.md` §二 记着这两起）。
 
 ## 3.5 多 agent 并行时的额外约束
 
-现在有多个 agent 在同一个仓里干活（例如按 `docs/prompt-gtest-migration.md` 迁移测试用例）。
+现在有多个 agent 在同一个仓里干活（例如按 `docs/playbook/prompt-gtest-migration.md` 迁移测试用例）。
 git 的索引是**共享状态**，两个 agent 同时 `git add` 会互相截胡：
 
 - **同一个仓，同一时刻只允许一个写操作序列**（`add` → `commit` 之间不许别人插进来）。

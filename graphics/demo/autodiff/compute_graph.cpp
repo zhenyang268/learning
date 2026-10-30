@@ -21,7 +21,7 @@
 // ---------------------------------------------------------------------------
 //   · 老写法**根本没有 `Checker`** —— 它是手写 `printf("got=... want=...")` +
 //     全局 `failures` 计数器 + `main` 返回码。这是最原始的一档
-//     (`docs/pitfalls.md` §十一 那条「`grep '检查'` 会漏用例」说的就是它)。
+//     (`docs/runbook/pitfalls.md` §十一 那条「`grep '检查'` 会漏用例」说的就是它)。
 //   · 迁移前 36 项断言 -> 迁移后 36 条 EXPECT_NEAR (逐条对应, 一条没合并)。
 //   · 老 `check(name, got, want, eps=1e-8)` 的 1:1 映射:
 //       EXPECT_NEAR(got, want, eps) << name —— eps 一律 1e-8, **一个都没改**。

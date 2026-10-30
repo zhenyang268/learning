@@ -1,12 +1,12 @@
-# route-math.md — 数学地图（学什么、依赖顺序、什么叫看懂）
+# docs/reference/route-math.md — 数学地图（学什么、依赖顺序、什么叫看懂）
 
 > **定位**：**地图，不是计划。** 只回答「有哪些段、谁先谁后、每段看懂线是什么、什么不做」。
 > **不写**：时间、月份、进度、下一步、验收关卡。
 > - 现在做什么 → 根 `NOW.md`
-> - 学到哪 → `docs/math-log.md`（本文不记状态）
+> - 学到哪 → `docs/status/math-log.md`（本文不记状态）
 >
 > **本文件取代**（2026-10-26，下列文件**均已删除**）：`learning-todo/math-plan.md`、`fan-plan.md`、
-> `lie-plan.md`、`ns-progress.md` 的 L0–L5 表，以及 `learning.md` 第二部分的六阶段读书路线。
+> `lie-plan.md`、`ns-progress.md` 的 L0–L5 表，以及 `docs/reference/learning.md` 第二部分的六阶段读书路线。
 
 ---
 

@@ -1,4 +1,4 @@
-# engineering-readiness.md — 工程化就绪与求职证据清单
+# docs/status/engineering-readiness.md — 工程化就绪与求职证据清单
 
 > **本文件回答一个问题：什么算「做到了」。**
 > **不回答「什么时候做」** —— 排期只在根 `NOW.md`。本文件不含阶段、不含周数、不含时间表。
@@ -17,9 +17,9 @@
 
 | 文档 | 回答的问题 |
 |---|---|
-| `docs/interview-map.md` | 面试**会问什么**、每个方向要到哪一档 |
-| `docs/baseline-levels.md` | **我现在在哪一档**（四线 x 三档 x 两把尺子） |
-| `docs/eng-competency.md` | 60/80 的**能力清单**长什么样 |
+| `docs/reference/interview-map.md` | 面试**会问什么**、每个方向要到哪一档 |
+| `docs/reference/baseline-levels.md` | **我现在在哪一档**（四线 x 三档 x 两把尺子） |
+| `docs/reference/eng-competency.md` | 60/80 的**能力清单**长什么样 |
 | **本文件** | **拿什么证明**：一条要求 -> 由哪个产物供给 -> 判据是什么 |
 
 三份都是「标准」和「自评」，**没有一份回答「证据」**。本文件补的就是这个断点：
@@ -56,8 +56,8 @@ HR 与面试官扫一份 gap 简历的顺序是固定的，**不过关就没有�
 | 数学注记 | **18/19** 个 hpp 末尾有「③ 数学公式与符号约定」+ 符号表（`scalar_traits.hpp` 是规则允许的例外，① 段写了理由）；编号格式为「文件专属前缀 + 序号」 | 面试可直接翻给面试官看 |
 | `graphics/deps.manifest` | pin sha256 + `uv.lock` | 比 `requirements.txt` 更强的可复现性 |
 | `LICENSE` | **Apache 2.0** | 已存在，无需补 |
-| `math-notebook/main.pdf` | 112 页（**转引自 `dev-progress.md`，本文档未复验** —— 本机无 `pdfinfo`） | gap 期「系统补基础」的物证 |
-| `learning-web/dist/` | **已是可服务的静态站**（`index.html` / `cs408.html` / `assets` / `graph`）；单元数 **318（转引自 `dev-progress.md`，本文档未复验）** | **目前唯一现成的可展示产物** |
+| `math-notebook/main.pdf` | 112 页（**转引自 `docs/status/dev-progress.md`，本文档未复验** —— 本机无 `pdfinfo`） | gap 期「系统补基础」的物证 |
+| `learning-web/dist/` | **已是可服务的静态站**（`index.html` / `cs408.html` / `assets` / `graph`）；单元数 **318（转引自 `docs/status/dev-progress.md`，本文档未复验）** | **目前唯一现成的可展示产物** |
 | `11408-notebook/` | `PROGRESS.md` + `modules/` + ipynb | gap 叙事里「在干什么」的物证 |
 
 ### 2.2 有内容，但**完成度未验**（不能直接写进简历）
@@ -185,7 +185,7 @@ Issue / PR 模板。
 全仓搜 `kepler|开普勒|地月|orbit`，**只命中两处，都不是产物**：
 
 - `README.md` 第 98 行 —— 一张讲三仓分工的**示例表**里的一行
-- `docs/baseline-levels.md` 的 `P-E10` —— 一个**检查点要求**（用 Kepler 二体做基准对拍）
+- `docs/reference/baseline-levels.md` 的 `P-E10` —— 一个**检查点要求**（用 Kepler 二体做基准对拍）
 
 **没有代码、没有图、没有数据。** 所谓「已有资产」是一条示例表格。
 

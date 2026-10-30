@@ -1,64 +1,47 @@
 # AGENTS.md — 项目协作规约（每个 session 自动加载）
 
-> **读者**：编码 agent ｜ **最后更新**：2026-10-26
-> **本文是入口文件**。展开内容按下方「文档地图」**按需读取，不要一次性全读**（`learning.md` 约 34 KB）。
+> **读者**：编码 agent ｜ **最后更新**：2026-10-31
+> **本文是入口文件**。展开内容按下方「文档地图」**按需读取，不要一次性全读**（`docs/reference/learning.md` 约 34 KB）。
 
 ---
 
 ## 一、文档地图
 
-| 文件 | 内容 | 什么时候读 |
-|---|---|---|
-| `docs/agent-context.md` | **单文件上下文包**（身份 / 行为规则 / 表达约定 / 本机坑 / 真源地图 / 换工具步骤）。**只聚合跨会话必需项，不复制技术细节** | **新会话开场、换工具、换机器**；或想一次性看懂"这个 agent 该怎么工作" |
-| `NOW.md` | **近期要做什么**（全仓唯一滚动文件，1–3 周一版，过期整篇重写） | **每次会话开始时** |
-| `dev-progress.md` | **进度总览**（§0 现状表 + §2 Gate + §5 里程碑）。**不含日志正文** | 每次会话开始时 |
-| `docs/logs/<YYYY-MM>.md` | **进度日志**（按月一个文件，append-only，最新在上） | 想知道"哪天做过什么"时，按月份查 |
-| `docs/logs/dev-progress-status-2026-10-15.md` | 2026-10-15 的现状/下一步快照（**已过期，仅供考古**） | 只在追 V1.1–V1.7 实测数字、S1–S6b 提交序时 |
-| `README.md` | 人读总纲：仓库职责、目录关系、样板 | 需要理解项目意图，或改动跨仓时 |
-| `docs/route-math.md` | 数学**地图**（十段、依赖顺序、每段"看懂线"、不做的边界、Lee 读法） | 讲数学、判断先后顺序时 |
-| `docs/math-to-code.md` | **数学对象 → 代码形态映射**：离散化第一刀、用法四层 L1–L4、**有无截断误差**的硬分界、强制带判据的映射表、可复用 prompt | 要写一个新的数学件，或判断"这条定理该不该进代码、以什么形态进"时 |
-| `learning.md` | 数学**手推题库**（12 阶段经典问题）。**只是题，不含路线** | 讲数学题时，**只读相关阶段** |
-| **`docs/standard/README.md`** | **开发手册门户（唯一入口）**：五章索引（01 数值契约 / 02 红线 / 03 测试标准 / 04 用例怎么写 / 05 可追溯）、按任务选入口、**冲突优先级**（红线 > 契约 > 标准 > 格式）、"一条事实只在一个文件里定义"的分工表、工业界组织方式对照 | **不知道某条规矩该去哪一章时，先读这个** |
-| `docs/standard/02-redlines.md` | **设计红线 + 判据来历**：红线 #1–#5（违反即 bug）+ 判据五条为什么长这样（踩坑提炼）+ 已退役 `V*` 编号对照 | 写/改任何 `src/` 或 ctest 用例前 |
-| `docs/standard/01-numerics.md` | **数值契约**（`D7`/`D12`/`D16`/`D19` 完整内容：除零两层、容差体系、错误类型三分、布局形状）。接管已删除 `matrix.md` 的契约部分 | 写任何 `src/` 数值代码前；看到源码里裸 `D12`/`§10.8` 引用时 |
-| `docs/standard/05-traceability.md` | **接口 ↔ 测试可追溯图**（31 个自由函数 + 13 个 `Matrix` 成员 → 权威用例 → 判据编号；含**闸门漏项两条**） | 想知道"某接口被什么测了"、新增入口/用例、或怀疑覆盖有洞时 |
-| `docs/standard/03-test-standard.md` | **数值测试标准（唯一上位规范）**：误差分析规程（误差量选择 / 误差来源四分 / **阈值反推四步** / 后向≠前向 / 收敛阶 / 多 seed 口径）、覆盖率规程（三指标 / **三类未解释行** / 采集口径 / 为什么不追 MC/DC）、**门禁 G1–G8**、注入对照规程、12 条反模式、工业对标映射（IEEE 754 / Higham / LAPACK / ASME V&V 20 / NASA-STD-7009 / DO-178C） | **写或改任何测试前**；判断"这条判据够不够标准"、阈值该怎么定、覆盖率数字该怎么解释时 |
-| `docs/standard/04-test-writing.md` | **验收体系导读 + 目录规范 + gtest 写法规范（§5.7，唯一真源）**：三层各防什么事故（smoke 管编译 / ctest 管算法 / apps 与 pyapps 看现象）+ 命名与输出硬契约 + `TEST`/`TYPED_TEST` 怎么选 / `EXPECT_EXACT_THROW` / 计数口径 + 加东西的检查表 | 往 `demo/` 加任何文件前；写或改 gtest 用例前；或想快速知道"某个用例保护了什么" |
-| `docs/pitfalls.md` | **口径与踩坑**（判据病态、共轴掩盖、holonomy 口径、泛型域、实例化才叫落地） | 判据出怪数、或怀疑"实现错"时 |
-| `docs/prompt-gtest-migration.md` | **迁移流程 prompt（已近尾声，只剩 `core/tensor`）**：机械映射表 / 每文件流程含注入对照 / 改公共 `CMakeLists.txt` 的并发注意事项。**写法规则不在这里，在 `docs/standard/04-test-writing.md` §5.7** | 要把某个 `demo/` 用例迁到 gtest 时，**整份**交给执行者 |
-| `docs/eng-competency.md` | **工程能力 60/80 基线**（四赛道检查点、赛道重叠矩阵、本仓现状对照）。**只管"能做出来"** | 评估"这个件做到什么程度算过关"，或对岗位要求时 |
-| `docs/baseline-levels.md` | **四线 × 三档（60/80/90）× 两把尺子**（学习 vs 工程）。覆盖 **数学 / 数学物理 / CG / CS**；含**反例判据（§0.6 一票否决）**与**验证机制（§0.7）** | 自我评估"我到哪一档了"、区分"读懂"与"做出来"、找**降档信号**时 |
-| `docs/interview-map.md` | **三方向 × 学科线的档位要求**（C++ 后端 / 算法测开 / CG）。回答"为了这个方向的面试，每条线要到哪一档"；**§5 面试深度 6 问 + §6 明确不做**（原 `interview-depth.md` 已并入） | 准备某个方向的面试、判断"这块要不要补"时 |
-| `docs/engineering-readiness.md` | **工程化就绪与求职证据清单**：关 1-2-3 判定链、资产实测盘点（含"完成度未验"清单）、P0/P1/P2 与每条判据、不许写进简历的五条。**不含排期** | 想知道"什么算做到了"、或评估某份外部清单/候选项目该不该接时 |
-| `graphics/demo/pyapps/tensor-convention.md` | pyapps 层张量记号约定（轴序 = 指标序、上下标进变量名、einsum 即文档） | 写 pyapps 张量脚本时 |
-| `docs/env-git.md` | git 写操作被沙箱拒绝的成因与处理（锁文件清单、worktree 补法） | git 报 `Operation not permitted` / `File exists` 时 |
-| `docs/doc-checkup.md` | 文档体检清单（低频，每月一次） | 大改文档后 |
-| `learning-web/AGENTS.md` | 笔记 web 化的**入口规约**（真源约定、四问判据、硬规则、红线）｜ 在子仓内，只能按绝对路径访问 | 动 `learning-web` 任何东西之前 |
-| `learning-web/DESIGN.md` | 笔记 web 化的架构与契约（决策 D1–D8、数据流、契约样例） | 动契约 / 渲染器 / `build/` 之前 |
-| `11408-notebook/LEARNING.md` | **11408 考研学习引擎**（冲刺日历、刷题自主权、判卷/遗忘/归档工作流） | 会话涉及考研学习时，学哪个模块读对应 `modules/` |
-| `11408-notebook/PROGRESS.md` | 11408 学习进度仪表盘（唯一进度真源） | 11408 学习会话开场 |
-| `11408-notebook/AGENTS.md` | 11408 归档规约（对话/照片 → ipynb，只追加） | 归档或判卷照片时 |
-| `learning-408/README.md` | 408 实践代码导航（**主题 → 代码映射真源**）｜ 独立子仓，只能按绝对路径访问 | 复习 408 要引实践代码时，**先读它再引代码，不得凭记忆编造路径** |
+**完整地图 → `docs/INDEX.md`**（唯一维护逐文件表的地方：工业类型 × 维护纪律两轴表、
+按任务选入口、「一条事实只在一个文件里定义」全仓分工表、冲突优先级）。
+**本节不再重复维护逐文件表** —— 同一张表维护两处必然漂移。
+
+只在此保留「三十秒分流」：
+
+| 你要干什么 | 直接读 |
+|---|---|
+| 人，第一次看这个仓 | `README.md` |
+| agent，新会话开场 | 本文件 →（需要时）`docs/context/agent-context.md` |
+| **现在做什么**（全仓唯一滚动文件） | `NOW.md` |
+| 怎么写 / 怎么验（规约手册 01–05） | `docs/standard/README.md` |
+| 找某个具体文档、判断它属哪类 | `docs/INDEX.md` §1 |
+| 现在大致在哪 / 什么算做到了 | `docs/status/dev-progress.md`、`docs/status/engineering-readiness.md` |
+| 兄弟仓（独立 git 仓，**只能用绝对路径**） | `learning-web/`、`11408-notebook/`、`learning-408/` 各自的入口文件 |
 
 > **已删除（2026-10-26 / 10-28）** —— 下面这些路径**已不存在**，内容都已迁走，别再按旧路径找：
 >
 > | 已删除 | 内容现在在哪 |
 > |---|---|
 > | `learning-todo/matrix.md`、`docs/matrix.md` | **已彻底删除**。三处接管：红线 → `docs/standard/02-redlines.md` §0；**数值契约（除零/容差/错误类型/布局）→ `docs/standard/01-numerics.md`**；张量契约 → `tensor.hpp` 头注释。**源码里的 `matrix.md §N` 是历史出处，不是可跳转链接**，解码表见 `docs/standard/01-numerics.md` §9 |
-> | `learning-todo/route-math.md` | `docs/route-math.md` |
-> | `learning-todo/interview-depth.md` → `docs/interview-depth.md` | **两处都已删除（2026-10-28）**：并入 **`docs/interview-map.md` §5（面试深度 6 问）/ §6（不做）** |
-> | `learning-todo/ns-progress.md` | `docs/math-log.md` |
-> | `learning-todo/{math-plan,fan-plan,lie-plan}.md` | `docs/route-math.md`（口径警告在 `docs/pitfalls.md`） |
-> | `learning-todo/stage1-wrapup.md` | `NOW.md` + `docs/interview-map.md` |
+> | `learning-todo/route-math.md` | `docs/reference/route-math.md` |
+> | `learning-todo/interview-depth.md` → `docs/interview-depth.md` | **两处都已删除（2026-10-28）**：并入 **`docs/reference/interview-map.md` §5（面试深度 6 问）/ §6（不做）** |
+> | `learning-todo/ns-progress.md` | `docs/status/math-log.md` |
+> | `learning-todo/{math-plan,fan-plan,lie-plan}.md` | `docs/reference/route-math.md`（口径警告在 `docs/runbook/pitfalls.md`） |
+> | `learning-todo/stage1-wrapup.md` | `NOW.md` + `docs/reference/interview-map.md` |
 > | `graphics/plan.md` | 红线 → `docs/standard/02-redlines.md` §0；`V*` 编号对照 → §4 |
 >
-> **`docs/logs/` 与 `docs/math-log.md` 的历史条目仍按这些旧路径引用** —— 那些引用现在指向
+> **`docs/logs/` 与 `docs/status/math-log.md` 的历史条目仍按这些旧路径引用** —— 那些引用现在指向
 > 不存在的文件，**属于历史记录，不要修**（改历史等于造假）。
 
 **真源约定（避免重复维护）**：同一条事实只在一个文件里定义，别处只引用不重述。
 各主题的真源已在上表「内容」列标出，此处不再逐条复述。只额外强调三条：
 **引用 408 实践代码前必读 `learning-408/README.md`**（不许凭记忆编造路径）；
-**git 环境坑只写在 `docs/env-git.md`**；**判据与踩坑只写在 `docs/standard/02-redlines.md` + `docs/pitfalls.md`**。
+**git 环境坑只写在 `docs/runbook/env-git.md`**；**判据与踩坑只写在 `docs/standard/02-redlines.md` + `docs/runbook/pitfalls.md`**。
 
 ### 文档分三类（2026-10-26 定 —— 这是防腐化条款）
 
@@ -68,9 +51,9 @@
 | 类 | 文件 | 允许写什么 |
 |---|---|---|
 | **滚动** | `NOW.md`（**唯一**） | 可以写"接下来做什么"。1–3 周一版，过期**整篇重写**，不追加、不归档、不留历史 |
-| **契约/参考** | `docs/standard/`（01–05，**开发手册**）、`docs/pitfalls.md`、`docs/route-math.md`、`docs/interview-map.md`、`tensor-convention.md`、`docs/*.md`、`README.md` | **只写"是什么"。禁止写：下一步、阶段编号、月份、时间表、进度、验收关卡** |
-| **就绪度台账** | `docs/engineering-readiness.md`（**唯一**） | 允许写**状态（带实测日期）+ 判据 + 阻塞关系**；`P0/P1/P2` 只表示「谁挡住谁」，**不表示先后安排**。**仍禁写**时间、排期、阶段编号、月份。**每行必须带「现状」列** —— 缺了它就不是台账，是愿望清单。**更新触发**：某行状态变了就只改那一行 + 改日期，**不做定期整体重写**（台账腐化的唯一形态是「状态变了但没改」） |
-| **历史** | `docs/logs/<YYYY-MM>.md`（按月的进度日志）、`docs/math-log.md`（数学线日志）、`math-notebook/*.tex`、`learning-todo/imgs/` | append-only，可写日期与既成事实 |
+| **契约/参考** | `README.md`、`CONTRIBUTING.md`、`docs/INDEX.md`（**唯一文档地图**）、`docs/standard/`（01–05 开发手册）、`docs/context/`、`docs/reference/`、`docs/runbook/`、`docs/playbook/`、`graphics/demo/pyapps/tensor-convention.md` | **只写"是什么"。禁止写：下一步、阶段编号、月份、时间表、进度、验收关卡**。**改这里任何文件的增删或改名，必须同步 `docs/INDEX.md` §1** |
+| **状态台账** | `docs/status/engineering-readiness.md`（就绪度，**唯一**）、`docs/status/dev-progress.md`（现状指针） | 允许写**状态（带实测日期）+ 判据 + 阻塞关系**；`P0/P1/P2` 只表示「谁挡住谁」，**不表示先后安排**。**仍禁写**时间、排期、阶段编号、月份。**每行必须带「现状」列** —— 缺了它就不是台账，是愿望清单。**更新触发**：某行状态变了就只改那一行 + 改日期，**不做定期整体重写**（台账腐化的唯一形态是「状态变了但没改」） |
+| **历史** | `docs/logs/<YYYY-MM>.md`（按月的进度日志）、`docs/status/math-log.md`（数学线日志）、`CHANGELOG.md`（对外可见的能力变化）、`math-notebook/*.tex`、`learning-todo/imgs/` | append-only，可写日期与既成事实 |
 
 > **产物不进父仓**：二进制/大文件（PNG、会话 ipynb）→ `learning-todo/`（独立仓）。
 > 判断标准：**能进 git 的文本 → 父仓；二进制/大产物 → learning-todo。**
@@ -90,7 +73,7 @@
 
 1. **不得新建任何大阶段计划** —— 「阶段 1–6」「八刀路线」「扇面切片清单」「六阶段读书表」
    这类东西一律不再产生。要做的事只进 `NOW.md`，1–3 周为限。
-2. **不得周期性"整理文档"** —— 整理只在两种情况下发生：触犯 `docs/doc-checkup.md` 的某一条，
+2. **不得周期性"整理文档"** —— 整理只在两种情况下发生：触犯 `docs/runbook/doc-checkup.md` 的某一条，
    或用户明确要求。**"定期梳理一遍"本身不是理由。**
 3. **旧路径不保留跳转页**（2026-10-26 用户改口径）。删/迁后 `docs/logs/` 里的历史引用会指向不存在的
    文件 —— **那是历史记录，不许修，也不必补兼容层**。
@@ -159,13 +142,13 @@ bl image generate --model qwen-image-3.0-pro --watermark false --size "2048*2048
   > **不要「修正」成 `differential`** —— 改了会直接找不到文件。
 - `lie1`–`lie3` = `math-notebook/li/lie*.tex`（李群篇）
   > 历史改名（`B_algbra`→`B_algebra`、`M_addtion`→`M_addition`、计算必修 `G1`–`G9`→`P1`–`P9`）
-  > 见 `docs/doc-checkup.md` §历史改名记录；见到旧名按新名理解。
+  > 见 `docs/runbook/doc-checkup.md` §历史改名记录；见到旧名按新名理解。
 - `§NN.N` = **编译后**的全局章节号（`main.pdf` 里的编号），见下方警告
-- `L0`–`L5` = **已废弃**的 NS 学习路线关卡（2026-10-23 被十段表取代，十段表见 `route-math.md`）。
+- `L0`–`L5` = **已废弃**的 NS 学习路线关卡（2026-10-23 被十段表取代，十段表见 `docs/reference/route-math.md`）。
   旧文里见到按层理解即可，**不要再使用**。
 - `V1.1`–`V6.4` = **已退役**的验收项编号（2026-10-26）。对照表见 `docs/standard/02-redlines.md` §4，
   **只为读懂旧日志存在，不表示任何计划**。
-- `Gate A/B/C` = `dev-progress.md` 的小项目启动门槛（数学与工程的**双条件**）
+- `Gate A/B/C` = `docs/status/dev-progress.md` 的小项目启动门槛（数学与工程的**双条件**）
 
 > **两个必须区分的东西**
 > 1. **验收项写 `V*`，笔记代号写字母+数字**。历史上验收项用过 `A1`、`B1`、`E1` 这类裸字母编号，
@@ -180,8 +163,8 @@ bl image generate --model qwen-image-3.0-pro --watermark false --size "2048*2048
 | 场合 | 写法 |
 |---|---|
 | 聊天回复 | LaTeX 渲染：**一律用单行行内 `$…$`**（2026-10-26 用户定：行内禁 Unicode/ASCII 混排公式，如 `J^i_j`）；不输出裸 LaTeX 源码。**`$$…$$` 不许跨行**，见下方渲染坑 |
-| 数学内容文档：`.ipynb`、`learning.md` | KaTeX：行内 `$…$`、行间 `$$…$$` |
-| 工程文档：`docs/standard/02-redlines.md`、`docs/pitfalls.md`、`dev-progress.md`、`NOW.md`、`AGENTS.md`、`README.md`、`docs/*.md` | ASCII：`A^T`（转置）、`A^H`（共轭转置）、`[A,B] = AB − BA`（对易子） |
+| 数学内容文档：`.ipynb`、`docs/reference/learning.md` | KaTeX：行内 `$…$`、行间 `$$…$$` |
+| 工程文档：`docs/standard/02-redlines.md`、`docs/runbook/pitfalls.md`、`docs/status/dev-progress.md`、`NOW.md`、`AGENTS.md`、`README.md`、`docs/*.md` | ASCII：`A^T`（转置）、`A^H`（共轭转置）、`[A,B] = AB − BA`（对易子） |
 | C++ 代码与注释 | 同上一行（ASCII） |
 
 **工程文档的统一细则（2026-09-22 起生效）**
@@ -287,14 +270,14 @@ bl image generate --model qwen-image-3.0-pro --watermark false --size "2048*2048
 - **git 危险操作已于 2026-10-30 被无条件允许** ⇒ **沙箱不再拦，命令会真的执行**。
   风险位置因此翻转：从「命令被拒」变成「命令成功且不可逆」。
   **破坏性命令（`reset --hard` / `clean` / `checkout .` / `push --force` / `branch -D` / `stash clear`）
-  执行前必读 `docs/env-git.md` §三**：分级禁令、四步仪式、reflog 救不了什么。
+  执行前必读 `docs/runbook/env-git.md` §三**：分级禁令、四步仪式、reflog 救不了什么。
   两条最容易出事的：**`git clean -fdx` 会删掉 6 个独立子仓 + `third_party/`**；
   **`git add -A` 在多 agent 并行时会截胡别人的改动**。
 - **（备用）git 写操作偶发被拒**：`commit` / `update-index` / `branch -D` / `worktree remove` 报
   `unable to unlink .../.git/index.lock: Operation not permitted`，并级联出
   `Another git process seems to be running`（看着像随机失败，其实是前一次失败的回声）。
   **处理**：用 shell `rm -f` 删掉**具体那一个**锁文件 → **立刻重跑**，循环 3–8 次基本必过。
-  细节（成因、锁文件清单、worktree 补法）→ `docs/env-git.md` §二；skill `gitsandbox-write-workaround`。
+  细节（成因、锁文件清单、worktree 补法）→ `docs/runbook/env-git.md` §二；skill `gitsandbox-write-workaround`。
 - 全仓递归 `grep` / `ls -R` 容易被沙箱拒绝 → 改用结构化的文件检索工具。
 - **`git add -A` 会带进不该进的东西**：`graphics/.cache/`（clangd 索引）、`__pycache__`、
   临时残留（如 `README.mdXXXXXX` 这种「主名 + 随机 6 字符」的原子写入残留）。暂存后必看 `git status`。
@@ -312,7 +295,7 @@ bl image generate --model qwen-image-3.0-pro --watermark false --size "2048*2048
   一键入口 `run_tests.sh`；`demo/apps/` 为**附加区**——现象演示，不注册 ctest，用 `run_apps.sh` 跑；
   `test/` 是早期 C 实验与 notebook，与 ctest 无关）
 - `learning-todo/`：**产物存档仓**（独立 git 仓，父仓不跟踪）。实际只有 `README.md` + `imgs/`
-  （图 59 MB）。**文档不放这里** —— 2026-10-26 已全部搬回父仓 `docs/`；数学日志 → `docs/math-log.md`。
+  （图 59 MB）。**文档不放这里** —— 2026-10-26 已全部搬回父仓 `docs/`；数学日志 → `docs/status/math-log.md`。
 - `learning-viz/`：职责**收窄为计算/生成层**（Flask `/api/viz/*` + ImGui/matplotlib 本地渲染）；
   **不再承担笔记转换**（`notes_pipeline` 已移出）
 - `learning-web/`：笔记 web 化的全部落地：`build/`（转换，Python）+ `graph/`（语义边真源）
@@ -322,7 +305,7 @@ bl image generate --model qwen-image-3.0-pro --watermark false --size "2048*2048
   真源约定见其内部文件地图）。**只追加 ipynb，不改已有单元**
 - `learning-408/`：408 实践代码汇总仓。本体只保留一份**主题 → 代码导航**（`README.md`），
   三个实践子仓 `jos/`（操作系统）、`cs144/`（网络）、`csapp/`（组成）被其 `.gitignore` 忽略、各自独立管理
-- `docs/`：外移文档（`env-git.md` 环境坑、`doc-checkup.md` 低频体检清单）
+- `docs/`：外移文档（`docs/runbook/env-git.md` 环境坑、`docs/runbook/doc-checkup.md` 低频体检清单）
 - **四个子仓与父仓的关系、路径坑**见第七节；依赖约定：**子仓都不建自己的 `pyproject.toml`**，
   `uv add` 会写进**父仓** `pyproject.toml` + `uv.lock`
 
@@ -345,7 +328,7 @@ bl image generate --model qwen-image-3.0-pro --watermark false --size "2048*2048
 
 **危险操作的自我审查（2026-10-30 用户无条件允许后新增，替代消失的沙箱闸门）**
 
-> 全文与事故档案 → `docs/env-git.md` §三。这里只放**每次提交都要过一遍**的四条。
+> 全文与事故档案 → `docs/runbook/env-git.md` §三。这里只放**每次提交都要过一遍**的四条。
 
 1. **机械允许 ≠ 被授权。** 判据只有一条：用户在这个会话里有没有要我做这件事。没要就不做。
 2. **一律按路径 `git add <file>`，禁止 `git add -A` / `git add .`。**
@@ -372,4 +355,4 @@ bl image generate --model qwen-image-3.0-pro --watermark false --size "2048*2048
 ## 十二、文档体检
 
 **低频**（每次大改文档后，或每月一次），不必每个 session 做。7 类历史漂移、对应改法、
-以及历史改名记录（`B_algbra`、`G1`–`G9`、`notebook/` 等）→ `docs/doc-checkup.md`。
+以及历史改名记录（`B_algbra`、`G1`–`G9`、`notebook/` 等）→ `docs/runbook/doc-checkup.md`。
