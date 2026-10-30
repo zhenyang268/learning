@@ -21,6 +21,7 @@
 | `graphics/acceptance.md` | **验收判据规范**（怎么算通过；含已退役 `V*` 编号对照） | 写/改任何 ctest 用例前 |
 | `graphics/numeric-contract.md` | **数值契约**（`D7`/`D12`/`D16`/`D19` 完整内容：除零两层、容差体系、错误类型三分、布局形状）。接管已删除 `matrix.md` 的契约部分 | 写任何 `src/` 数值代码前；看到源码里裸 `D12`/`§10.8` 引用时 |
 | `graphics/test-map.md` | **接口 ↔ 测试可追溯图**（31 个自由函数 + 13 个 `Matrix` 成员 → 权威用例 → 判据编号；含**闸门漏项两条**） | 想知道"某接口被什么测了"、新增入口/用例、或怀疑覆盖有洞时 |
+| `graphics/test-standard.md` | **数值测试标准（唯一上位规范）**：误差分析规程（误差量选择 / 误差来源四分 / **阈值反推四步** / 后向≠前向 / 收敛阶 / 多 seed 口径）、覆盖率规程（三指标 / **三类未解释行** / 采集口径 / 为什么不追 MC/DC）、**门禁 G1–G8**、注入对照规程、12 条反模式、工业对标映射（IEEE 754 / Higham / LAPACK / ASME V&V 20 / NASA-STD-7009 / DO-178C） | **写或改任何测试前**；判断"这条判据够不够标准"、阈值该怎么定、覆盖率数字该怎么解释时 |
 | `graphics/demo/README.md` | **验收体系导读 + 目录规范 + gtest 写法规范（§5.7，唯一真源）**：三层各防什么事故（smoke 管编译 / ctest 管算法 / apps 与 pyapps 看现象）+ 命名与输出硬契约 + `TEST`/`TYPED_TEST` 怎么选 / `EXPECT_EXACT_THROW` / 计数口径 + 加东西的检查表 | 往 `demo/` 加任何文件前；写或改 gtest 用例前；或想快速知道"某个用例保护了什么" |
 | `docs/pitfalls.md` | **口径与踩坑**（判据病态、共轴掩盖、holonomy 口径、泛型域、实例化才叫落地） | 判据出怪数、或怀疑"实现错"时 |
 | `docs/prompt-gtest-migration.md` | **迁移流程 prompt（已近尾声，只剩 `core/tensor`）**：机械映射表 / 每文件流程含注入对照 / 改公共 `CMakeLists.txt` 的并发注意事项。**写法规则不在这里，在 `graphics/demo/README.md` §5.7** | 要把某个 `demo/` 用例迁到 gtest 时，**整份**交给执行者 |
@@ -237,6 +238,9 @@ bl image generate --model qwen-image-3.0-pro --watermark false --size "2048*2048
 
 - 介绍语言特性或设计写法时，**先讲它背后解决了什么问题**，再讲语法。
 - C++ 使用 C++20；矩阵与线代的既定设计以**各头文件顶部注释** + `graphics/acceptance.md` §0 为准，不要擅自改动（红线见第九节）。
+- **写 / 改任何测试前先过 `graphics/test-standard.md`**（门禁 G1–G8）：阈值必须有误差预算依据、
+  异常判精确类型、覆盖率只看未解释行、每用例至少一次注入对照。说不清"这条判据为什么是这个数"
+  就是没做完 —— 这一条对 `graphics/` 全部测试生效，不只 `demo/`。
 
 ### `graphics/src/**/*.hpp` 注释结构（2026-10-29 定，三段式）
 
