@@ -29,7 +29,6 @@
 | **Onboarding / Context pack** | `docs/context/agent-context.md` | agent（换工具 / 换机器） | 稳定。**只聚合跨会话必需项，不复制技术细节** |
 | **Reference / 查阅表**<br>Handbook, API reference | `docs/reference/route-math.md`<br>`docs/reference/math-to-code.md`<br>`docs/reference/baseline-levels.md`<br>`docs/reference/interview-map.md`<br>`docs/reference/eng-competency.md`<br>`docs/reference/learning.md`<br>`graphics/demo/pyapps/tensor-convention.md` | 人 | 稳定。**只写「是什么」**，禁写进度与时间 |
 | **Runbook / 排障**<br>RUNBOOK, TROUBLESHOOTING | `docs/runbook/env-git.md`<br>`docs/runbook/pitfalls.md`<br>`docs/runbook/doc-checkup.md` | 人 + agent | **追加为主**。踩到新坑就加一条，不改旧条目 |
-| **Playbook / SOP**<br>作业指导书 | `docs/playbook/prompt-gtest-migration.md` | agent | **任务期有效**。任务收尾后降级为历史，不追着改 |
 | **Status / Roadmap**<br>ROADMAP, STATUS | `NOW.md`（滚动）<br>`docs/status/dev-progress.md`<br>`docs/status/engineering-readiness.md`<br>`docs/status/math-log.md` | 人 + agent | **会腐化，各有触发条件**（见 §3）。这类是唯一需要主动维护的 |
 | **Log / Postmortem**<br>CHANGELOG, incident log | `CHANGELOG.md`<br>`docs/logs/<YYYY-MM>.md`<br>`docs/logs/dev-progress-status-2026-10-15.md` | 人 | **append-only，最新在上，不改旧条目** |
 | **兄弟仓（不属本仓）** | `learning-web/AGENTS.md`<br>`learning-web/DESIGN.md`<br>`11408-notebook/{LEARNING,PROGRESS,AGENTS}.md`<br>`learning-408/README.md` | 人 | 各自仓内维护；**只能用绝对路径访问** |
@@ -103,7 +102,8 @@
 
 ### 2026-10-31：按工业文件类型分目录
 
-14 个文件从「根目录 + `docs/` 平铺」收进 `docs/{context,reference,runbook,playbook,status}/`，
+14 个文件从「根目录 + `docs/` 平铺」收进 `docs/{context,reference,runbook,playbook,status}/`
+（`playbook/` 同日随迁移收口删除，见 §6 表末行），
 **`git mv` 保留历史，只搬不改**（内容另提交）。同时新增本文件、`CONTRIBUTING.md`、`CHANGELOG.md`。
 
 - 引用一律改写成**根相对路径**（`docs/reference/route-math.md`），不写 `../`，不随引用文件所在深度失效。
@@ -118,7 +118,7 @@
 | `learning.md`（根） | `docs/reference/learning.md` |
 | `docs/route-math.md` / `math-to-code.md` / `baseline-levels.md` / `interview-map.md` / `eng-competency.md` | `docs/reference/…` |
 | `docs/env-git.md` / `pitfalls.md` / `doc-checkup.md` | `docs/runbook/…` |
-| `docs/prompt-gtest-migration.md` | `docs/playbook/…` |
+| `docs/prompt-gtest-migration.md` | `docs/playbook/…` → **2026-10-31 已删除**（迁移收口：写法规则在 `docs/standard/04-test-writing.md` §5.7，git 侧在 `docs/runbook/env-git.md` §3.5） |
 | `dev-progress.md`（根） / `docs/engineering-readiness.md` / `docs/math-log.md` | `docs/status/…` |
 
 ### 2026-10-31（同日，更早）：五份真源合成 `docs/standard/`

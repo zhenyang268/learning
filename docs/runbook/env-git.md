@@ -207,8 +207,8 @@ reflog 一次都没用上（`AGENTS.md` §二 记着这两起）。
 
 ## 3.5 多 agent 并行时的额外约束
 
-现在有多个 agent 在同一个仓里干活（例如按 `docs/playbook/prompt-gtest-migration.md` 迁移测试用例）。
-git 的索引是**共享状态**，两个 agent 同时 `git add` 会互相截胡：
+现在有多个 agent 在同一个仓里干活（同时改不同文件）。git 的索引是**共享状态**，
+两个 agent 同时 `git add` 会互相截胡：
 
 - **同一个仓，同一时刻只允许一个写操作序列**（`add` → `commit` 之间不许别人插进来）。
 - 写操作前先 `git status --short`：**看到不认识的改动就停下**，
@@ -216,6 +216,16 @@ git 的索引是**共享状态**，两个 agent 同时 `git add` 会互相截胡
 - **禁止 `git add -A` / `git add .`**：一律按路径显式 `git add <file>`。
   这既是防截胡，也是防把 `third_party/` 之类意外内容带进索引（`.gitignore` 改过之后尤其要复核）。
 - 冲突处理：不认识的改动 → **报告，不动**。
+
+**两个常用安全动作（粒度到文件，不波及别人的改动）**：
+
+| 想干什么 | 用 | 不要用 |
+|---|---|---|
+| 撤销**某一个**文件的改动（例如注入对照后还原 `src/`） | `git checkout -- <具体文件>` | `git checkout .` / `git restore .` / `git reset --hard` |
+| 先看清是谁改的再决定 | `git status --short` + `git diff -- <文件>` | 直接 `reset --hard` |
+
+> 注入对照的完整规程（注入什么、必须哪几条变红、怎么还原）在
+> `docs/standard/03-test-standard.md` 的「注入对照规程」。本节只管 git 那一侧的粒度。
 
 ## 3.6 事故档案（本仓真实发生过的，都是「命令成功了」）
 
