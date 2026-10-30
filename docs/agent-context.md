@@ -121,6 +121,7 @@
 | 「数学对象怎么变成代码」 | `docs/math-to-code.md` |
 | **「代码必须满足什么」** | `graphics/numeric-contract.md`（除零两层 `D12`、容差体系、错误类型三分、布局） |
 | 「怎么验」 | `graphics/acceptance.md`（判据五条、闸门与注入、红线） |
+| **「测试该达到什么标准」** | `graphics/test-standard.md`（**上位规范**：误差分析与阈值反推四步 / 覆盖率三类未解释行 / 门禁 G1–G8 / 注入规程 / 12 条反模式 / 工业对标） |
 | 「已经验了什么、还差什么」 | `graphics/test-map.md`（接口 → 用例 → 判据编号） |
 | 「验收体系怎么组织」 | `graphics/demo/README.md`（三层各防什么事故 + 目录规范 + 排障） |
 | 「踩过什么坑」 | `docs/pitfalls.md` |
