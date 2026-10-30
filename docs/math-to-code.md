@@ -3,8 +3,8 @@
 > **定位**：只回答两个问题 —— **「这个数学对象该以什么形态进代码」** 与 **「它给我哪条可执行判据」**。
 > **不写**：任务、顺序、期限、优先级 → 那些只进根 `NOW.md`。
 >
-> 相关：数学地图 → `docs/route-math.md`；判据规范 → `graphics/acceptance.md`；
-> 容差与错误类型 → `graphics/numeric-contract.md`；踩坑 → `docs/pitfalls.md`。
+> 相关：数学地图 → `docs/route-math.md`；判据规范 → `docs/standard/02-redlines.md`；
+> 容差与错误类型 → `docs/standard/01-numerics.md`；踩坑 → `docs/pitfalls.md`。
 
 ---
 
@@ -100,7 +100,7 @@ FEM 必须用一次。所以顺序是：**先选离散化 → 再问这条定理
 **读法**：L1 = 写代码；L2 = 装配时别写错；L3 = 测试里断言；L4 = 不进代码。
 
 > 每条的"条件"里必须含 **规模 / 容差 / 基线**。没有条件的数字在评审时等于没数字
-> （口径见 `graphics/acceptance.md` §1 与 `graphics/numeric-contract.md` §4）。
+> （口径见 `docs/standard/02-redlines.md` §1 与 `docs/standard/01-numerics.md` §4）。
 
 ---
 

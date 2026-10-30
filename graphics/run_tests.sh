@@ -13,7 +13,7 @@
 #   ./run_tests.sh --test-only  只跑测试, 不重新配置/构建 (需先构建过)
 #   ./run_tests.sh --coverage   带覆盖率构建并跑测试, 出 gcovr 报告
 #                               (默认构建目录换成 build-cov, 不污染日常构建;
-#                                分母只算 src/, 见 demo/README.md §5)
+#                                分母只算 src/, 见 docs/standard/04-test-writing.md §5)
 #   ./run_tests.sh -h           帮助
 #
 # 退出码: 0 全绿 | 1 配置/构建失败 | 2 有用例失败 | 64 参数错误
@@ -175,7 +175,7 @@ rc_test=$?
 # --- 4.5) 覆盖率 (可选) ----------------------------------------------------
 # 口径: 分母只算 src/。demo/ 是判据本身, 算进去会把"测试写了多少行"当成覆盖率。
 # **不要把这个百分比当质量指标**: 模板未实例化的分支天然是 0%,
-# 正确用法是看 demo/README.md §5 的「未解释行」——每一行未覆盖必须能说出理由。
+# 正确用法是看 docs/standard/04-test-writing.md §5 的「未解释行」——每一行未覆盖必须能说出理由。
 if [ "$COVERAGE" = 1 ]; then
     step "覆盖率 (gcovr; 分母只算 src/)"
     GCOVR_BIN="$(command -v gcovr || true)"

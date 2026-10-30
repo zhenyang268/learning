@@ -1,7 +1,7 @@
-# test-map.md — 接口 ↔ 测试的可追溯路径（`graphics/`）
+# 05 · 接口 ↔ 测试的可追溯路径（`graphics/`）— 谁被谁测了
 
 > **定位**：只回答「这个接口被什么测了、测到什么程度、用什么阈值」。
-> **不写**怎么做（`acceptance.md`）｜**不写**数值契约（`numeric-contract.md`）｜
+> **不写**怎么做（`docs/standard/02-redlines.md`）｜**不写**数值契约（`docs/standard/01-numerics.md`）｜
 > **不写**进度与排期（根 `NOW.md`）。
 >
 > **为什么要有这份文件**：`demo/` 下的 17 个 ctest **不是悬垂的测试脚本**，
@@ -25,12 +25,12 @@
 所以 `EntryTable` 的 40 条**不等于**「全部接口」，它只等于「当时被登记的那些」。这是本文最重要的一个事实。
 
 **任何一层的断点都是真问题**：
-- 第 1 层漏项 → 接口从未被编译器见过（`acceptance.md` §2 闸门的意义）
+- 第 1 层漏项 → 接口从未被编译器见过（`docs/standard/02-redlines.md` §2 闸门的意义）
 - 第 2 层缺失 → 接口只有「跑得通」级验证，没有权威阈值
 - 第 3 层是 `[P]` 占位 → **如实记录「它现在不可用」**，而不是假装可用
 
-> **⚠️ 这里的「三层」与 `demo/README.md` 的「三层」不是一回事**（名字撞了）：
-> 本文按**追溯链**切（接口 → 用例 → 判据），`demo/README.md` 按**职责**切
+> **⚠️ 这里的「三层」与 `docs/standard/04-test-writing.md` 的「三层」不是一回事**（名字撞了）：
+> 本文按**追溯链**切（接口 → 用例 → 判据），`docs/standard/04-test-writing.md` 按**职责**切
 > （smoke 管编译 / ctest 管算法 / apps 看现象）。
 > **本文管「谁测了谁」，那边管「怎么放、怎么写」。**
 
@@ -108,7 +108,7 @@
 | `is_orthogonal` | ★ | `inverse` ③ | 正交（旋转）→ `A^T` |
 | `is_positive_definite` | ★ | `cholesky` ⑥ | **判据本体 = Cholesky 走通** |
 | `lu_inverse` | ★ | `inverse` ① | |
-| `diagonal_inverse` | ○ | `smoke [B]` only | **无专项判据** —— 但它有独立奇异判据（`numeric-contract.md` §3.1） |
+| `diagonal_inverse` | ○ | `smoke [B]` only | **无专项判据** —— 但它有独立奇异判据（`docs/standard/01-numerics.md` §3.1） |
 | `cholesky_inverse` | ★ | `inverse` ⑦ | SPD 档，与 LU 路径对拍 |
 | `qr_inverse` | ★ | `inverse` ⑧ | `A⁻¹ = R⁻¹·Q^H`；**必查 `Q^H` 不是 `Q^T`**（实域等价，复域错） |
 
@@ -134,7 +134,7 @@
 | `svd(A)` | ★ | `svd` ①–⑥ | 重构 `1e-8`；正交 `1e-12`；**独立交叉验证 `Σσ² = ‖A‖_F²`**（长方阵也成立）；`σ` 非负降序；秩亏 → `U` 走正交补 |
 
 **注**：SVD 走 `A^HA`，**可信线 `σ/σ_max ≳ 1e-6`**，`< 1e-8` 当 0
-（`numeric-contract.md` §4.3 ③）。
+（`docs/standard/01-numerics.md` §4.3 ③）。
 
 ### 2.6 `linalg/qr.hpp`（3）
 
@@ -178,7 +178,7 @@
 **⚠️ `smoke.cpp` 既没 include `so3.hpp`，也没有它的 `EntryTable` 条目** —— 见 §4.1 漏项 ②。
 （好在 `so3` 有 51 项专项判据且实/复各实例化过，**实际风险低**，但闸门的完整性声明不成立。）
 
-**已知判据盲区**（`so3.cpp` 与 `acceptance.md` §2 都记了）：
+**已知判据盲区**（`so3.cpp` 与 `docs/standard/02-redlines.md` §2 都记了）：
 `Hat³ = −|u|²Hat` 与 `Vee∘Hat = id` **抓不到 `Hat` 的整体符号翻转**
 （两边都是奇次，翻号互相抵消）⇒ **符号必须靠六个非对角位置逐位比对 + `Cross` 对拍钉。**
 
@@ -220,9 +220,9 @@
 | **③ 独立不变量** | 有没有一条**与实现无关**的守恒量 | `Σσ²=‖A‖_F²`、`Σλ=tr(A)`、`det(exp X)=exp(tr X)` | **实现路径**（最强判据） |
 | **④ 解析对拍** | 手算的闭式解对不对 | `2×2` 闭式特征值；`2×2` Hermitian 的 `L`；`|R11|,|R22|` | 数值方法（有闭式就用闭式） |
 | **⑤ 跨实现对拍** | 两条**独立代码路径**是否一致 | SVD vs `eig(A^HA)`；`Cross` 手写三分量 vs `Matrix` 乘法；三个 QR 分解 | 单一实现的 bug |
-| **⑥ 异常路径** | 该抛的是否抛、抛对类型 | 奇异/非方阵/`m<n`/空矩阵全 throw；**类型符合 `numeric-contract.md` §5** | — |
+| **⑥ 异常路径** | 该抛的是否抛、抛对类型 | 奇异/非方阵/`m<n`/空矩阵全 throw；**类型符合 `docs/standard/01-numerics.md` §5** | — |
 
-**判据强度排序**（`acceptance.md` §1 第 2 条的精神）：
+**判据强度排序**（`docs/standard/02-redlines.md` §1 第 2 条的精神）：
 
 > **③ 独立不变量 > ⑤ 跨实现对拍 > ④ 解析对拍 > ② 重构 > ① 结构性 > ⑥ 异常**
 
@@ -266,7 +266,7 @@
 
 **实际风险：低但存在。** `so3` 有 51 项专项判据，且实/复各实例化过 ——
 所以不是「从未被编译器见过」，只是**失去了「后续改动仍被实例化」的保障**。
-（闸门防的正是这个：`acceptance.md` §2 原文「将来某人给某入口加了新的模板分支、
+（闸门防的正是这个：`docs/standard/02-redlines.md` §2 原文「将来某人给某入口加了新的模板分支、
 或某个入口失去全部调用方之后再被改坏，专项用例都发现不了，本文件能」。）
 
 **修法**：`#include "linalg/so3.hpp"` + `EntryTable` 三条 + `GateCount()` 三行 +
@@ -335,7 +335,7 @@ uv run python -c "import re;s=open('graphics/src/core/tensor.hpp',encoding='utf-
 
 ### 5.1 新增公开入口（`src/` 侧）
 
-- [ ] **`numeric-contract.md` §8 九条全过**（形状检查/数值检查/容差参数/`abs2`/实复实例化/`Dual<Complex>` 实例化…）
+- [ ] **`docs/standard/01-numerics.md` §8 九条全过**（形状检查/数值检查/容差参数/`abs2`/实复实例化/`Dual<Complex>` 实例化…）
 - [ ] `smoke.cpp` **三处**：`EntryTable` 一行 + `GateCount()` 一行 + `kEntryCount` 计数
       （**§4.1 两条漏项就是漏了这一步**）
 - [ ] 新增**头文件**时额外补 `#include`（`so3.hpp` 的漏法）
@@ -344,10 +344,10 @@ uv run python -c "import re;s=open('graphics/src/core/tensor.hpp',encoding='utf-
 
 ### 5.2 新增一个 ctest 用例
 
-- [ ] **头部注释先写判据**（`acceptance.md` §1「判据先行」）：
-      编号 `①②③…` + **每条的具体阈值** + 「为什么是这个量级」（`numeric-contract.md` §4.2）
+- [ ] **头部注释先写判据**（`docs/standard/02-redlines.md` §1「判据先行」）：
+      编号 `①②③…` + **每条的具体阈值** + 「为什么是这个量级」（`docs/standard/01-numerics.md` §4.2）
 - [ ] 覆盖 §3 的六种类型中**能用的全部**，尤其是 **③ 独立不变量**
-- [ ] **实/复各实例化一次**（`acceptance.md` §1 第 1 条，此坑已 5 次）
+- [ ] **实/复各实例化一次**（`docs/standard/02-redlines.md` §1 第 1 条，此坑已 5 次）
 - [ ] **病态输入必列**：`n=0/1`、近奇异、零阵、尺度悬殊
 - [ ] **判据函数与批量循环包 `try`**（异常会 terminate，退出码 134）
 - [ ] `CMakeLists.txt` 注册 `add_test`
@@ -382,7 +382,7 @@ done
 2. 回到该用例头部的「判据」编号，找到**它属于 ①②③ 哪一条**
 3. 按那一类的**阈值依据**判断是「实现错」还是「判据病态」
    - ① 结构性（要求精确 0）红 → **几乎一定是实现错**
-   - ③ 独立不变量红 → 先查判据的量级（`numeric-contract.md` §4.2）
+   - ③ 独立不变量红 → 先查判据的量级（`docs/standard/01-numerics.md` §4.2）
 4. 仍判断不了 → 跑 `run_tests.sh -w` 看 `-Wall -Wextra` 的模板告警
 
 **退出码**：`0` 全过 / `1` 有 FAIL。`run_tests.sh` 用 ctest 聚合，
@@ -394,12 +394,12 @@ done
 
 | 问题 | 去哪 |
 |---|---|
-| 「多少算对」「判据五条」「闸门与注入」 | `acceptance.md` |
-| 「除零/容差/错误类型/布局」这些**硬约束** | `numeric-contract.md` |
+| 「多少算对」「判据五条」「闸门与注入」 | `docs/standard/02-redlines.md` |
+| 「除零/容差/错误类型/布局」这些**硬约束** | `docs/standard/01-numerics.md` |
 | 「这个接口被什么测了、判据多少项」 | **本文** |
 | 「接下来做什么」 | 根 `NOW.md` |
 | 「数学路线上这个件对应哪一段」 | `docs/route-math.md` |
 | 「这个件的工程水平算几档」 | `docs/baseline-levels.md` + `docs/eng-competency.md` |
 
-**一句话**：`acceptance.md` 说**怎么验**，`numeric-contract.md` 说**必须满足什么**，
+**一句话**：`docs/standard/02-redlines.md` 说**怎么验**，`docs/standard/01-numerics.md` 说**必须满足什么**，
 本文说**已经验了什么、还差什么**。

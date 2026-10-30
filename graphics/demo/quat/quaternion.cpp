@@ -24,7 +24,7 @@
 // float 的阈值放宽到 ~1e-5 (float eps ≈ 1.2e-7, sin/cos 相对误差 ~1e-7)。
 //
 // 框架: googletest + TYPED_TEST (2026-10-30 迁移) —— 双域由 TYPED_TEST_SUITE 保证,
-// 不再靠手写两遍调用; 判据编号 [X#] 通过 SCOPED_TRACE 保留, 与 test-map.md 对得上。
+// 不再靠手写两遍调用; 判据编号 [X#] 通过 SCOPED_TRACE 保留, 与 docs/standard/05-traceability.md 对得上。
 //
 // ---------------------------------------------------------------------------
 // 已知盲区 (写下来防误判)
@@ -38,7 +38,7 @@
 //    只测 R=I 是无效判据 (那时 tr=3, 永远走分支 1)。
 //
 // ---------------------------------------------------------------------------
-// 判据边界表 (格式见 demo/README.md §4.3.1)
+// 判据边界表 (格式见 docs/standard/04-test-writing.md §4.3.1)
 // ---------------------------------------------------------------------------
 //   段 | 阈值                    | 边界 / 病态输入            | 专抓什么错
 //  ----|-------------------------|----------------------------|----------------------
@@ -132,7 +132,7 @@ Quaternion<T> QY(T theta)
     return Quaternion<T>(std::cos(h), T(0), std::sin(h), T(0));
 }
 
-// 判据编号保留: [X#] 标签进 SCOPED_TRACE, 失败时与 test-map.md 直接对上
+// 判据编号保留: [X#] 标签进 SCOPED_TRACE, 失败时与 docs/standard/05-traceability.md 直接对上
 #define STEP(label) SCOPED_TRACE(label)
 #define CHECK_TRUE(label, cond)      \
     do {                             \

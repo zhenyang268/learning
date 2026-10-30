@@ -4,8 +4,8 @@
 > 给 agent 的协作规约、目录分层与硬规则全部在 **`AGENTS.md`**（每 session 自动加载），本文不重复。
 >
 > **真源约定**：**现在做什么 → `NOW.md`**（唯一滚动文件）｜ 进度与历史 → `dev-progress.md` ｜
-> 验收判据 → `graphics/acceptance.md` ｜ 数学地图 → `docs/route-math.md` ｜
-> 红线 → `graphics/acceptance.md` §0，设计理由 → 各头文件顶部注释 ｜ 踩坑与口径 → `docs/pitfalls.md`。
+> 验收判据 → `docs/standard/02-redlines.md` ｜ 数学地图 → `docs/route-math.md` ｜
+> 红线 → `docs/standard/02-redlines.md` §0，设计理由 → 各头文件顶部注释 ｜ 踩坑与口径 → `docs/pitfalls.md`。
 >
 > **不再维护大阶段计划**（阶段 1–6 / 八刀 / 扇面切片 / 六阶段读书表已于 2026-10-26 全部退役）。
 > 要做的事只进 `NOW.md`，1–3 周为限，过期整篇重写。理由见 `AGENTS.md` §一「文档分三类」。
@@ -167,10 +167,10 @@ learning/                        viz/                        web/
 
 | 文件 | 回答什么 |
 |---|---|
-| `graphics/acceptance.md` | **怎么验**：判据五条、闸门与注入、历史 `V*` 编号对照 |
-| `graphics/numeric-contract.md` | **代码必须满足什么**：除零两层、容差体系、错误类型三分、布局形状 |
-| `graphics/test-map.md` | **已经验了什么、还差什么**：31 个自由函数 → 权威用例 → 判据编号；含闸门漏项 |
-| `graphics/demo/README.md` | **验收体系导读**：三层各防什么事故 + 目录规范 + 加东西的检查表 |
+| `docs/standard/02-redlines.md` | **怎么验**：判据五条、闸门与注入、历史 `V*` 编号对照 |
+| `docs/standard/01-numerics.md` | **代码必须满足什么**：除零两层、容差体系、错误类型三分、布局形状 |
+| `docs/standard/05-traceability.md` | **已经验了什么、还差什么**：31 个自由函数 → 权威用例 → 判据编号；含闸门漏项 |
+| `docs/standard/04-test-writing.md` | **验收体系导读**：三层各防什么事故 + 目录规范 + 加东西的检查表 |
 | `docs/pitfalls.md` | **踩过的坑**：判据病态、共轴掩盖 bug、holonomy 口径、泛型域、实例化才叫落地 |
 
 **⑤ 环境与维护（低频）**
@@ -184,5 +184,5 @@ learning/                        viz/                        web/
 
 > **已删除文件的去向表**（`matrix.md` / `plan.md` / `interview-depth.md` / 四个 `*-plan.md`）
 > **只在 `AGENTS.md` §一「已删除」那张表里维护**，本文不重复。要点只有两条：
-> `docs/matrix.md` 的数值契约 → `graphics/numeric-contract.md`；
+> `docs/matrix.md` 的数值契约 → `docs/standard/01-numerics.md`；
 > `docs/logs/` 里的历史条目仍按旧路径引用，**属历史记录，不修**。

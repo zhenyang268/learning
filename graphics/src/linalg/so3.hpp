@@ -38,7 +38,7 @@
 //     Vector<T>, 不是固定 3 的 Vector3 —— 那条与本节不冲突。
 //     原则同源: **容器保持哑的, 能力做成薄层自由函数**
 //     (契约: 不造"胖" Tensor 类; 容器放行, 运算仍进自由函数 ——
-//      真源见 acceptance.md 红线 #4)。
+//      真源见 docs/standard/02-redlines.md 红线 #4)。
 //   · Hat **不归一化**: hat(λu) = λ·hat(u) 是线性的, 归一化会破坏线性,
 //       而 Rodrigues 需要 θ 单独乘在外面。要归一化的是
 //       Quaternion::FromAxisAngle (那里是半角, 归一化是语义的一部分)。

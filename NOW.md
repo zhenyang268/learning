@@ -6,7 +6,7 @@
 > **不写阶段、不写月份、不写"长期目标"** —— 那些一律视为噪音。
 >
 > **本文件不重复别处的规范**：验收阈值 → 各 `demo/*.cpp` 头部「判据边界表」；
-> 判据方法论 → `graphics/demo/README.md` §4；数值契约 → `graphics/numeric-contract.md`。
+> 判据方法论 → `docs/standard/04-test-writing.md` §4；数值契约 → `docs/standard/01-numerics.md`。
 > 这里只写**做什么、什么算做完、不做什么、待定**（一条一句）。**不给先后顺序**（2026-10-30 用户定）。
 
 **本期起点**：2026-10-29（第四次重写。原六条中 quat 已完成并入日志，故本期为五条 + 一条并行线）
@@ -47,7 +47,7 @@
      约束：头注释把「单线程、最简单版本」定为**设计目标，不是待补的欠债**。
 - **不做**：指标收缩 / 乘法 / einsum **一律不进这个类**（是 `src/math/` 的自由函数）；
   不做编译期 rank（会把「不同 rank 的 view 互转」堵死）；不做并发 / 引用计数 / COW / 表达式模板。
-- **注意**：设计口径的真源是 `graphics/src/core/tensor.hpp` 头注释 + `graphics/acceptance.md` §0
+- **注意**：设计口径的真源是 `graphics/src/core/tensor.hpp` 头注释 + `docs/standard/02-redlines.md` §0
   （原 `docs/matrix.md` 已于 2026-10-28 删除，不要按旧路径找）。
 
 ---
@@ -99,7 +99,7 @@
 - **不做**：任意长度（混合基 / Bluestein）、多维 FFT、实数 rfft、窗函数、频谱估计。
 - **注意**：必须能吃 `Complex<T>`（库已有 `core/complex.hpp`）；实数 `T` 域也要能编过。
   阈值均为**初判据，实现后按实测收紧**。
-- **符号与归一化已定案**：`graphics/numeric-contract.md` §11（**D20**）。
+- **符号与归一化已定案**：`docs/standard/01-numerics.md` §11（**D20**）。
   归一化跟 `numpy.fft`（正向不归一化、逆带 `1/N`），**不选酉变换**；
   高斯不动点用 `exp(-pi*x^2)`，其阈值必须实测后填（连续恒等式，离散只是近似）。
 - **卷积不进 `Einsum`**：它带平移核，不是纯下标收缩；要进得先 Toeplitz 展开成 N×N，
@@ -154,7 +154,7 @@
 唯一还是 legacy 的是 **`core/tensor`** —— 它**迁移与实现合并做**：
 24 条 `[P]` 是「断言仍 throw」的占位，先迁到 gtest 再实现等于写两遍。
 
-迁移中新发现的**契约缺口**（要不要补由你定，均已登记 `graphics/test-map.md` §4.3）：
+迁移中新发现的**契约缺口**（要不要补由你定，均已登记 `docs/standard/05-traceability.md` §4.3）：
 `expm_pade` 的非方阵/空矩阵 throw、`inverse` 的 `diagonal_inverse` 近奇异与三个
 `logic_error` 分支、`eigen` 的 `eig_symmetric` 守卫与 Jacobi 迭代上限、`svd` 的内部错误、
 `jacobian` 3 参数版的两个守卫、`grad_graph` 里 `Cos`/`Log` 的局部导数分支。
@@ -219,7 +219,7 @@
    - `Tensor` 三个待定：`strides_` 单一真源 / 广播是否进 `operator+` / 内联容量 4 —— 见「张量」条
 
    > 已于 2026-10-30 结清：erf / ppf 落点（`special.hpp` + `prob.hpp`）、
-   > 傅里叶符号与归一化（`numeric-contract.md` D20）、`prob.hpp` 是否依赖 `autodiff`（不依赖）。
+   > 傅里叶符号与归一化（`docs/standard/01-numerics.md` D20）、`prob.hpp` 是否依赖 `autodiff`（不依赖）。
 
 ---
 

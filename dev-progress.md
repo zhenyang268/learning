@@ -6,7 +6,7 @@
 > - 本文只回答**「整体现在大致在哪」**（§0 现状表）+ Gate 门槛（§2）+ 里程碑（§5）。
 > - **「接下来做什么」只在根 `NOW.md`** —— 本文不写下一步、不写顺序。
 > - **日志正文不在本文**：进度日志按月归档在 `docs/logs/<YYYY-MM>.md`（append-only，最新在上）。
-> - **验收判据** → `graphics/acceptance.md`；**数学路线** → `docs/route-math.md`；
+> - **验收判据** → `docs/standard/02-redlines.md`；**数学路线** → `docs/route-math.md`；
 >   **设计理由** → 各头文件顶部注释；**踩坑** → `docs/pitfalls.md`。
 >
 > 分工（2026-10-23 用户明确）：**AI 只负责整个工程与文档** —— 排期 / 定门槛 / 验收阈值 /
@@ -23,7 +23,7 @@
 | 线 | 现状（只写既成事实） |
 |---|---|
 | **数学** | 段 0（测度与积分）在推进。路线（十段 / 看懂线 / 边界）→ `docs/route-math.md`；明细日志 → `docs/math-log.md` |
-| **工程** | `graphics` HEAD `742099d`，ctest **17/17**（其中 `tensor` 一项是 24 条占位判据「如实钉住仍不可用」⇒ **有效覆盖 16/17**）。**测试基础设施 2026-10-30 换代**：依赖走 `graphics/deps.manifest` + `scripts/fetch_deps.sh`（gtest 1.15.2，pin sha256）；用例注册分 `graphics_add_gtest` / `graphics_add_legacy_test` 两套，**已迁移 2/17**（`scalar_traits`、`quaternion`，后者用 `TYPED_TEST` 保 double/float 双域）；覆盖率走 `./graphics/run_tests.sh --coverage`（gcovr，分母只算 `src/`，首次实测行 **79.2%** / 分支 35.7%）；Python 侧 `uv run pytest` 有 3 条 RK4 数值判据（`pyapps/tests/`）。`tensor` 的 24 条判据仍是"断言 throw"占位（文件里 `throw` 语句 **35 处**、`待实现` 63 处，2026-10-30 实测，只数语句不数注释）；`quat` **已全部落地**（9 个入口无占位，剩 5 处 `throw` 全是契约性：2 处 `domain_error` + 3 处 `invalid_argument`），验收 **160 项**。**`src/math/` 目录不存在**（`ode.hpp` 未建）。**2026-10-28 核实：`/tmp/tensor.full.{hpp,cpp}` 与 `.wip-tensor/` 均已空 —— 该 887 行备份已于 10-25 按用户指示删除，实现张量须从零，勿再找** |
+| **工程** | `graphics` HEAD `a7f6da4`，ctest **17/17**（其中 `tensor` 一项是 24 条占位判据「如实钉住仍不可用」⇒ **有效覆盖 16/17**）。**测试基础设施 2026-10-30 换代完成**：依赖走 `graphics/deps.manifest` + `scripts/fetch_deps.sh`（gtest 1.15.2，pin sha256）；用例注册分 `graphics_add_gtest` / `graphics_add_legacy_test` 两套，**已迁移 16/17**（唯一 legacy 是 `tensor`，迁移与实现合并做；`quaternion` 用 `TYPED_TEST` 保 double/float 双域）；覆盖率走 `./graphics/run_tests.sh --coverage`（gcovr，分母只算 `src/`，首次实测行 **79.2%** / 分支 35.7%）；Python 侧 `uv run pytest` 有 3 条 RK4 数值判据（`pyapps/tests/`）。`tensor` 的 24 条判据仍是"断言 throw"占位（文件里 `throw` **语句** **37 处** —— 其中 36 处是「待实现」占位、1 处是 `invalid_argument` 契约检查；`待实现` 63 处。2026-10-30 复测，只数语句不数注释）；`quat` **已全部落地**（9 个入口无占位，剩 5 处 `throw` 全是契约性：2 处 `domain_error` + 3 处 `invalid_argument`），验收 **160 项**。**`src/math/` 目录不存在**（`ode.hpp` 未建）。**2026-10-28 核实：`/tmp/tensor.full.{hpp,cpp}` 与 `.wip-tensor/` 均已空 —— 该 887 行备份已于 10-25 按用户指示删除，实现张量须从零，勿再找** |
 | **pyapps** | G1–G6（球面）+ R1–R6（旋转）十二脚本已落地、复跑通过，图 13 张 → `learning-todo/imgs/{geo,rot}/` |
 | **笔记** | `math-notebook/main.pdf` 112 页；编译必须 `-pdfxe`（`-pdf` 会卡在交互输入） |
 | **笔记 web 化** | 已完成（318/318，2026-10-04 收工），不再推进 |
@@ -31,7 +31,7 @@
 | **小项目** | 未解锁（Gate A 差一个积分器 —— `math/ode.hpp`） |
 
 > **已删除（2026-10-26）**：`graphics/plan.md`、`learning-todo/{math-plan,fan-plan,lie-plan,stage1-wrapup}.md`
-> 连同文档迁走后留下的跳转页，全部删除。内容现在在根 `NOW.md` / `graphics/acceptance.md` /
+> 连同文档迁走后留下的跳转页，全部删除。内容现在在根 `NOW.md` / `docs/standard/02-redlines.md` /
 > `docs/route-math.md` / `docs/pitfalls.md` / `docs/interview-map.md`。
 > （`docs/interview-depth.md` 也已于 2026-10-28 并入 `interview-map.md` §5/§6。）
 > `docs/logs/` 里的历史条目仍按旧路径引用 —— **属历史记录，不要修**。

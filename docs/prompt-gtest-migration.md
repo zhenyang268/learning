@@ -6,7 +6,7 @@
 >
 > **状态**：`demo/` 的 17 个 ctest 用例里 16 个已迁完，只剩 `core/tensor`
 > （**迁移与实现合并做**，见硬规则 7）。
-> **gtest 写法规范的真源是 `graphics/demo/README.md` §5.7** ——
+> **gtest 写法规范的真源是 `docs/standard/04-test-writing.md` §5.7** ——
 > `TEST`/`TYPED_TEST` 怎么选、`EXPECT_EXACT_THROW`、`ADD_FAILURE`、`-d` 的计数口径、
 > `smoke` 登记表为什么不能改 `TYPED_TEST` 等**都在那一节，本文不重复**。
 > 本文件只管**迁移这件事的流程**：逐文件、每个文件必做注入对照、改公共 `CMakeLists.txt` 的并发注意事项。
@@ -53,7 +53,7 @@
 
 按顺序读，不要跳：
 
-1. `/Users/apple/develop/learning/graphics/demo/README.md` —— **§5.7 两套框架并存**（迁移规矩）+ **§4.3.1 判据边界表**（三列：阈值 / 病态输入 / 专抓什么错）
+1. `/Users/apple/develop/learning/docs/standard/04-test-writing.md` —— **§5.7 两套框架并存**（迁移规矩）+ **§4.3.1 判据边界表**（三列：阈值 / 病态输入 / 专抓什么错）
 2. `/Users/apple/develop/learning/graphics/demo/gtest_common.hpp` —— 文件头解释了「为什么判异常必须用 `EXPECT_EXACT_THROW`」
 3. `/Users/apple/develop/learning/graphics/demo/quat/quaternion.cpp`（样板）
 4. 你要迁的那个文件**的头部注释** —— 判据边界表、已知盲区、分域纪律都写在那里
@@ -93,7 +93,7 @@
 6. **不许 `FetchContent`、不许 `gtest_discover_tests`。**
    依赖由 `graphics/scripts/fetch_deps.sh` 预下载（已 pin sha256）；
    一个可执行文件必须仍是 1 个 ctest 用例（`gtest_discover_tests` 会把 17 项拆成几百项，
-   `graphics/test-map.md` 的映射表立刻失效）。
+   `docs/standard/05-traceability.md` 的映射表立刻失效）。
 7. **`tensor.cpp` 禁止单独迁移。** 它的 24 条 `[P]` 是「断言实现仍 throw」的占位判据，
    先迁到 gtest 再实现等于把占位写两遍 —— 它的迁移必须和 `tensor.hpp` 的实现合并做。
 8. **不许改 `graphics/src/`。** 迁移是纯测试层工作。如果你在迁移中发现
@@ -176,6 +176,6 @@
 
 - 不要顺手「优化」判据：不合并、不减少迭代次数、不把 `1e-6` 调成 `1e-5`。
 - 不要给 `src/` 补注释（那是另一条线的工作，会撞车）。
-- 不要改 `graphics/test-map.md` 以外的文档来「解释」你的改动 —— 该文件 §4.3 有一列「框架」，
+- 不要改 `docs/standard/05-traceability.md` 以外的文档来「解释」你的改动 —— 该文件 §4.3 有一列「框架」，
   迁移完成后把对应行改成 `gtest` 即可。
 - 不要一次迁移超过 2 个文件。注入对照要一个个做，批量做必然漏。

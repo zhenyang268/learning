@@ -1,8 +1,8 @@
-# numeric-contract.md — 数值契约（`graphics/`）
+# 01 · 数值契约（`graphics/`）— 实现必须满足什么
 
 > **定位**：只写「代码必须满足什么」，**不写做什么、不写顺序、不写进度**。
 > 本文是 **`docs/matrix.md`（1197 行，2026-10-28 删除）里数值契约部分的接管者**。
-> 排期见根 `NOW.md`｜怎么算通过见 `acceptance.md`｜接口↔测试追溯见 `test-map.md`｜
+> 排期见根 `NOW.md`｜怎么算通过见 `docs/standard/02-redlines.md`｜接口↔测试追溯见 `docs/standard/05-traceability.md`｜
 > 数学路线见 `docs/route-math.md`。
 >
 > **为什么要有这份文件**：`matrix.md` 删掉后，源码里还留着 60 多处 `matrix.md §N` 的引用
@@ -51,13 +51,13 @@
 1. **比较一律走 `abs2`**，不比较 `T` 本身（`Complex` 无全序，`Dual` 比较无意义）。
    需要真实 ∞ 范数时才 `sqrt`，且**只在打印/打分路径**，不进算法分支。
 2. **共轭走 `ScalarTraits<T>::conj`**，算法层写 `x * conj(y)` 而不是 `if constexpr (is_complex)`。
-   实复差异**只存在于 traits 特化**，算法层零分支（呼应 `acceptance.md` 红线 #1）。
+   实复差异**只存在于 traits 特化**，算法层零分支（呼应 `docs/standard/02-redlines.md` 红线 #1）。
 3. **取实部走 `ScalarTraits<T>::real(x)`**，判据函数内部统一 `double(real(x))` 再比。
    源码里 `demo/linalg/svd.cpp:41` 的 `Re()` 就是这个口径。
 
 **为什么这条重要**：`Dual<T>` 的「比较」会退化成比 value 槽，`Complex<T>` 无全序。
 一旦在算法层写 `a < b`，模板在 `Dual` 域实例化时**要么编不过、要么静默比错的槽**。
-后者更危险——`acceptance.md` §1 第 1 条「分域探针」记录的 5 次事故全属此类。
+后者更危险——`docs/standard/02-redlines.md` §1 第 1 条「分域探针」记录的 5 次事故全属此类。
 
 **已知盲区（必须知道）**：`abs2` 会把相位信息扔掉。两个**仅差相位**的复数被判为相等。
 所以**不能**用 `abs2` 判「复向量是否相同」，只能判「模长是否相同」——
@@ -150,10 +150,10 @@ typename ScalarTraits<T>::real_t DefaultTol(int n)
 用全局 `Tol`（通常是 float 的 eps）判 double 的奇异性，会**把良定矩阵误判成奇异**。
 
 **③ `DefaultTol` 是「唯一性/失败」判据，不是「秩」判据**。
-用 `8n·eps` 判秩亏历史上只对 **73/100**（见 `acceptance.md` §1 第 4 条与下文 §4.3）。
+用 `8n·eps` 判秩亏历史上只对 **73/100**（见 `docs/standard/02-redlines.md` §1 第 4 条与下文 §4.3）。
 
 > 本节是**阈值数据表**；"这个数字怎么算出来的 / 允许的余量区间"见
-> `test-standard.md` §1.3（阈值反推四步，`R = e_tol/e_worst ∈ [1e1, 1e6]`）。
+> `docs/standard/03-test-standard.md` §1.3（阈值反推四步，`R = e_tol/e_worst ∈ [1e1, 1e6]`）。
 
 ### 4.2 阈值分级表（按「离机器精度几步」定，不是拍脑袋）
 
@@ -189,7 +189,7 @@ typename ScalarTraits<T>::real_t DefaultTol(int n)
 | `acos((tr(R)−1)/2)` 量旋转角 | θ→0/π 时导数发散，给 1e-8 **假误差** | `atan2(‖vee(R−R^T)‖/2, (tr−1)/2)` |
 | 恒等式抓符号翻转 | `Hat³ = −|u|²Hat` 与 `Vee∘Hat = id` **两边同奇次，翻号抵消** | 六个非对角位置**逐位比对** + `Cross` 对拍 |
 
-**这是 `acceptance.md` §1 第 4 条那个"判据可能自身病态"的完整案例集**。
+**这是 `docs/standard/02-redlines.md` §1 第 4 条那个"判据可能自身病态"的完整案例集**。
 遇到「实现明明对但判据红」时，先怀疑判据，再怀疑实现。
 
 ---
@@ -214,14 +214,14 @@ typename ScalarTraits<T>::real_t DefaultTol(int n)
    **生产路径上出现 `logic_error` 就是 bug**，不要 `catch` 它继续跑。
 3. **不拿「空矩阵 / 0×0」当错误码**。`D12` 相关记录明确：
    `0×0` 走 `invalid_argument` 显式抛，**不返回空矩阵表示失败**
-   （静默返回是 `acceptance.md` §0.6 反例 N4「失败时静默返回错误结果」）。
+   （静默返回是 `docs/standard/02-redlines.md` §0.6 反例 N4「失败时静默返回错误结果」）。
 
 **必查清单**：每个公开入口至少要有
 - 一条**形状检查**（`invalid_argument`）
 - 一条**数值检查**（`runtime_error`）—— 若该算法有奇异可能
 
 `demo/linalg/smoke.cpp` 的 `[A]` 段只保证「能实例化」，**不保证这两条存在**。
-哪条缺失，见 `test-map.md` §4 的覆盖表。
+哪条缺失，见 `docs/standard/05-traceability.md` §4 的覆盖表。
 
 ---
 
@@ -256,7 +256,7 @@ typename ScalarTraits<T>::real_t DefaultTol(int n)
 
 ## 7. 泛型域契约（`double` / `Complex` / `Dual` 同源）
 
-呼应 `acceptance.md` 红线 #1 与 #5。这一节是**编译期**约束，不是运行期。
+呼应 `docs/standard/02-redlines.md` 红线 #1 与 #5。这一节是**编译期**约束，不是运行期。
 
 ### 7.1 `real_t` 与 `T` 不能直接相乘
 
@@ -303,12 +303,12 @@ ScalarTraits<T>::fromReal(x) * y
 - [ ] **数值检查** → `runtime_error`（若算法有奇异可能；§3.1 推论）
 - [ ] **容差是参数**，不是内部魔数（§3.2；`§10.8①` 不写 `1e-9` 这类魔数）
 - [ ] **比较走 `abs2`**，共轭走 `conj`（§2 D7）
-- [ ] **实复零分支**：`double` / `Complex<double>` 各实例化一次（`acceptance.md` §1 第 1 条）
+- [ ] **实复零分支**：`double` / `Complex<double>` 各实例化一次（`docs/standard/02-redlines.md` §1 第 1 条）
 - [ ] **`Dual<Complex>` 也实例化**（泛型域最后一格，最易漏）
 - [ ] **`smoke.cpp` 补两处**：`EntryTable` 一行 + `GateCount()` 一行 + `kEntryCount` 计数
       （三处，漏一处闸门静默失效）
 - [ ] **对应 ctest 补真判据**（不是「断言它 throw」的占位）
-- [ ] **`test-map.md` 的接口表补一行**
+- [ ] **`docs/standard/05-traceability.md` 的接口表补一行**
 
 ---
 
@@ -319,17 +319,17 @@ ScalarTraits<T>::fromReal(x) * y
 
 | 旧章节 | 内容性质 | 现在在哪 |
 |---|---|---|
-| `§1.2` / `§1.3` | `Scalar` / `CommutativeScalar` concept 契约 | §7 + `acceptance.md` 红线 #1 |
+| `§1.2` / `§1.3` | `Scalar` / `CommutativeScalar` concept 契约 | §7 + `docs/standard/02-redlines.md` 红线 #1 |
 | `§1.4` | 数值细则（容差放标量层） | §4.1 |
-| `§2.2` / `§2.3` / `§2.4` | `Matrix` 哑容器、构造歧义、容差不随尺度缩放 | `acceptance.md` 红线 #2 + §4.1③ |
+| `§2.2` / `§2.3` / `§2.4` | `Matrix` 哑容器、构造歧义、容差不随尺度缩放 | `docs/standard/02-redlines.md` 红线 #2 + §4.1③ |
 | `§3.2` / `§3.3` | 结构探测、SPD 检测 = Cholesky 走通 | `src/linalg/inverse.hpp` 头注释（**理由**） |
 | `§3.6` | expm 判据必须相对 | §4.3④ |
-| `§3.7` | 不给 `Matrix` 存运行期结构标签 | `acceptance.md` 红线 #2/#3 |
-| `§6` | Tensor 哑容器（第三次订正） | `acceptance.md` 红线 #4 + `tensor.hpp` 头注释 |
+| `§3.7` | 不给 `Matrix` 存运行期结构标签 | `docs/standard/02-redlines.md` 红线 #2/#3 |
+| `§6` | Tensor 哑容器（第三次订正） | `docs/standard/02-redlines.md` 红线 #4 + `tensor.hpp` 头注释 |
 | `§7.1` / `§7.2` / `§7.5` | Dual 常数通道、复数求导图景、建图拆链 | `src/core/scalar.hpp` + `src/autodiff/*` 头注释（**理由**） |
 | `§10.8` | 不写魔数（`1e-9`） | §3.2 + §8 检查表 |
-| `§10.9` | **判据先行** + 判据独立于实现路径 | `acceptance.md` §1 第 2 条（方法论）+ `test-map.md` §1 |
-| `决策 #21` | `Tensor` 立项 | `acceptance.md` 红线 #4 |
+| `§10.9` | **判据先行** + 判据独立于实现路径 | `docs/standard/02-redlines.md` §1 第 2 条（方法论）+ `docs/standard/05-traceability.md` §1 |
+| `决策 #21` | `Tensor` 立项 | `docs/standard/02-redlines.md` 红线 #4 |
 
 ---
 

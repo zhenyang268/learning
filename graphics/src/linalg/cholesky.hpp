@@ -29,7 +29,7 @@
 //   而 `similar` 的其它入口 (expm / FromAxisAngle) 用的是 `domain_error`。
 //   两者语义上都算"输入不在定义域", **是 runtime_error 用错了**。
 //   改它会动到已有用例的 catch 分支, 故此处**如实记录不改**, 新代码请用
-//   `domain_error` (见 numeric-contract.md §5 三分)。
+//   `domain_error` (见 docs/standard/01-numerics.md §5 三分)。
 //
 // 前置条件: Hermitian **由调用方保证** —— 本函数只读下三角, 不检查
 //   A(i,j) == conj(A(j,i))。传一个非 Hermitian 矩阵进来不会报错,
@@ -69,7 +69,7 @@
 //   而 `conj` 对 Dual 是逐分量的, 于是 Dual 矩阵也能正确传播导数。
 //   ⇒ 凡是**要传播导数**的地方, 用 x*conj(x) 而不是 abs2;
 //     凡是**纯数值判据** (比主元、判收敛), 才用 abs2。
-//   这两者容易混 —— 判据用 abs2、传播用 conj (numeric-contract.md §2)。
+//   这两者容易混 —— 判据用 abs2、传播用 conj (docs/standard/01-numerics.md §2)。
 // ===========================================================================
 
 template <CommutativeScalar T>

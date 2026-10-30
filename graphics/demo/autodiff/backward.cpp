@@ -8,29 +8,6 @@
 // 就是**静默出错**。而 `compute_graph.cpp` 只跑 Forward，所以这些错**一个都测不出来**。
 // 本用例把修好之后的行为钉住。
 //
-// ---------------------------------------------------------------------------
-// 原实现里的 bug 清单 (全部实测确认; 修法见 grad_graph.hpp 内联注释)
-// ---------------------------------------------------------------------------
-//   [架构] ComputationGraph::Backward() 直接 throw 拒绝执行
-//          —— 理由写的是"adjoint 从没按形状初始化", 注释是对的, 但既然知道了就该初始化。
-//   [架构] GradNode::adjoint 从不按形状初始化 (默认 0x0), 而所有分支都写 `node1->adjoint += ...`
-//          ⇒ 第一个节点就抛 Matrix dimension mismatch。
-//   [静默] `case Mult` **缺失** —— Forward 里 Mult ≡ CWiseMult (同一个 cwiseProduct),
-//          但 Backward 只写了 CWiseMult ⇒ **乘法节点反向静默 no-op** (不抛错、不做事)。
-//   [静默] `case Output` **缺失** ⇒ 透传节点不回传伴随, 静默 no-op。
-//   [静默] `case Transpose`: `node1->adjoint = node1->matrix.Transpose();`
-//          —— 两头都错: 用了**原值** (而非上游伴随), 又用 `=` 覆盖 (而非 `+=` 累加)。
-//   [抛异常] `case Divide`: `adjoint * node2->matrix.Transpose()` —— 逐元素除法误写成矩阵乘。
-//   [抛异常] `case MultAll`: 1×n 的 adjoint1 与 1×1 的上游伴随做 cwiseProduct, 维度不匹配;
-//            且 MultAllBackward 返回的 Dual 把偏导放在 derive 分量, 需先 Derive 提取。
-//   [抛异常] `case Function`/`MatrixFunction`: `adjoint * Derive(Apply(...))` 用了矩阵乘
-//            (1×n · 1×n 不合法), 逐元素函数应为逐元素乘。
-//   [语义错] `Derive(Apply(A, f))` 得到的是 **f'(x)·A.derive** (依赖外部种子), 不是 f'(x)。
-//            种子为 0 ⇒ 局部导数全 0。故改用 `LocalDeriv` (直接算 f'(value), 与种子无关)。
-//   [静默] `case Sigmoid/Relu/Tanh/Softmax` **case 写了但 body 是空的** —— 比缺 case 更隐蔽,
-//          `-Wswitch` 抓不到。**本次未动** (Forward 侧本来就是 throw 占位)。
-//   [注释过期] `case Inverse` 的 Forward 仍 throw "待 linalg::Inverse 落地 (阶段 1)",
-//          而 linalg::Inverse 早在 V1.2 落地验收了。
 //
 // 本用例覆盖 [A]~[D]; [E] **如实断言占位算子仍不可用** (不假装它可用 —— 照抄 smoke.cpp 的规矩)。
 //
@@ -47,7 +24,7 @@
 //   · 判据编号 [A1]–[F] 全部保留, 通过 SCOPED_TRACE 携带。
 //
 // ---------------------------------------------------------------------------
-// 判据边界表 (格式见 demo/README.md §4.3.1)
+// 判据边界表 (格式见 docs/standard/04-test-writing.md §4.3.1)
 // ---------------------------------------------------------------------------
 //   段 | 阈值                          | 边界 / 病态输入              | 专抓什么错
 //  ----|-------------------------------|------------------------------|--------------------------

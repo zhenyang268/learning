@@ -104,12 +104,12 @@ HR 与面试官扫一份 gap 简历的顺序是固定的，**不过关就没有�
 
 | 清单说 | 实际 | 证据 |
 |---|---|---|
-| 系统/集成测试 ✅ | **❌ 没有 ST/IT 层** | `demo/README.md` 三层 = smoke(管编译) / ctest(管算法) / apps+pyapps(看现象)。没有系统层，因为**没有系统** |
+| 系统/集成测试 ✅ | **❌ 没有 ST/IT 层** | `docs/standard/04-test-writing.md` 三层 = smoke(管编译) / ctest(管算法) / apps+pyapps(看现象)。没有系统层，因为**没有系统** |
 | benchmark 脚本 ✅ 在做 | **❌ 代码未开工** | `learning-benchmark/` 零源码 |
-| 数学注记 ⚠️ P0「每模块一页」 | **✅ 且更强** | 18/19 个 hpp 的 ③ 段 + 符号表；另有 `numeric-contract.md` |
+| 数学注记 ⚠️ P0「每模块一页」 | **✅ 且更强** | 18/19 个 hpp 的 ③ 段 + 符号表；另有 `docs/standard/01-numerics.md` |
 | 依赖声明锁定 ⚠️ P1 | **✅ 更强** | `deps.manifest` pin sha256 + `uv.lock` |
 | 许可证 ❌ P1 | **✅ 已有** | `LICENSE` = Apache 2.0 |
-| 错误处理 ✅「try-catch 已有」 | **严重低估** | 不是 try-catch，是**错误类型三分契约**（D12 + `numeric-contract.md` §5），用例用 `EXPECT_EXACT_THROW` 精确到子类 |
+| 错误处理 ✅「try-catch 已有」 | **严重低估** | 不是 try-catch，是**错误类型三分契约**（D12 + `docs/standard/01-numerics.md` §5），用例用 `EXPECT_EXACT_THROW` 精确到子类 |
 
 ### 3.2 它说对了的
 

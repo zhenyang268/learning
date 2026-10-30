@@ -119,11 +119,12 @@
 | 「工程四赛道检查点」 | `docs/eng-competency.md`（CAE/HPC/几何/渲染；**不重写三档定义**） |
 | 「数学学什么、什么顺序」 | `docs/route-math.md`（十段地图 + 看懂线）；题库 → `learning.md` |
 | 「数学对象怎么变成代码」 | `docs/math-to-code.md` |
-| **「代码必须满足什么」** | `graphics/numeric-contract.md`（除零两层 `D12`、容差体系、错误类型三分、布局） |
-| 「怎么验」 | `graphics/acceptance.md`（判据五条、闸门与注入、红线） |
-| **「测试该达到什么标准」** | `graphics/test-standard.md`（**上位规范**：误差分析与阈值反推四步 / 覆盖率三类未解释行 / 门禁 G1–G8 / 注入规程 / 12 条反模式 / 工业对标） |
-| 「已经验了什么、还差什么」 | `graphics/test-map.md`（接口 → 用例 → 判据编号） |
-| 「验收体系怎么组织」 | `graphics/demo/README.md`（三层各防什么事故 + 目录规范 + 排障） |
+| **「代码必须满足什么」** | `docs/standard/01-numerics.md`（除零两层 `D12`、容差体系、错误类型三分、布局） |
+| **「规范和标准在哪」** | **`docs/standard/`（开发手册，五章）**：01 数值契约 / 02 红线+判据来历 / 03 测试标准 / 04 用例怎么写 / 05 可追溯。**入口是 `docs/standard/README.md`** |
+| 「怎么验」 | `docs/standard/02-redlines.md`（判据五条、闸门与注入、红线） |
+| **「测试该达到什么标准」** | `docs/standard/03-test-standard.md`（**上位规范**：误差分析与阈值反推四步 / 覆盖率三类未解释行 / 门禁 G1–G8 / 注入规程 / 12 条反模式 / 工业对标） |
+| 「已经验了什么、还差什么」 | `docs/standard/05-traceability.md`（接口 → 用例 → 判据编号） |
+| 「验收体系怎么组织」 | `docs/standard/04-test-writing.md`（三层各防什么事故 + 目录规范 + 排障） |
 | 「踩过什么坑」 | `docs/pitfalls.md` |
 | 「git 环境坑 / remote 口径」 | `docs/env-git.md` |
 | 日志 | 进度 → `docs/logs/<YYYY-MM>.md`；数学 → `docs/math-log.md` |

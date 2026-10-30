@@ -20,7 +20,7 @@
 //       Abs2 对任意形状都成立。
 //
 // 关键口径:
-//   · Dot **共轭第一个参数** —— 与 abs2 同口径 (numeric-contract.md D7)。
+//   · Dot **共轭第一个参数** —— 与 abs2 同口径 (docs/standard/01-numerics.md D7)。
 //   · 一切比较走 Abs2、阈值也取平方 (abs2 <= tol*tol), 避免开方引入误差。
 //     要真实 Frobenius 范数时才 sqrt, 且只在打印/打分路径。
 //

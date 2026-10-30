@@ -58,7 +58,7 @@
 // 【abs2 / real 为什么只看 value 槽】
 //   一切数值判据 (选主元、判收敛、比正定性) 只在**实数域**发生, 不带
 //   epsilon 分量 —— epsilon 是"导数方向的标记", 拿它参与大小比较没有意义。
-//   见 numeric-contract.md D7。
+//   见 docs/standard/01-numerics.md D7。
 //
 // 【容差为什么放这里而不放 core/common.hpp】
 //   common.hpp 里那个 `Tol = EPSILON` 是 **float** 的 eps (1.19e-7),

@@ -59,7 +59,7 @@
 // 【容差为什么不在这里定义】
 //   DefaultTol<T>(n) 在 core/scalar.hpp —— solve / inverse / cholesky / eigen /
 //   svd 共用同一份。放在这里会让其它文件为了取容差而 include solve.hpp,
-//   形成不必要的依赖链。见 numeric-contract.md §4。
+//   形成不必要的依赖链。见 docs/standard/01-numerics.md §4。
 // ===========================================================================
 
 #include <stdexcept>

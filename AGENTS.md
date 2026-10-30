@@ -18,13 +18,14 @@
 | `docs/route-math.md` | 数学**地图**（十段、依赖顺序、每段"看懂线"、不做的边界、Lee 读法） | 讲数学、判断先后顺序时 |
 | `docs/math-to-code.md` | **数学对象 → 代码形态映射**：离散化第一刀、用法四层 L1–L4、**有无截断误差**的硬分界、强制带判据的映射表、可复用 prompt | 要写一个新的数学件，或判断"这条定理该不该进代码、以什么形态进"时 |
 | `learning.md` | 数学**手推题库**（12 阶段经典问题）。**只是题，不含路线** | 讲数学题时，**只读相关阶段** |
-| `graphics/acceptance.md` | **验收判据规范**（怎么算通过；含已退役 `V*` 编号对照） | 写/改任何 ctest 用例前 |
-| `graphics/numeric-contract.md` | **数值契约**（`D7`/`D12`/`D16`/`D19` 完整内容：除零两层、容差体系、错误类型三分、布局形状）。接管已删除 `matrix.md` 的契约部分 | 写任何 `src/` 数值代码前；看到源码里裸 `D12`/`§10.8` 引用时 |
-| `graphics/test-map.md` | **接口 ↔ 测试可追溯图**（31 个自由函数 + 13 个 `Matrix` 成员 → 权威用例 → 判据编号；含**闸门漏项两条**） | 想知道"某接口被什么测了"、新增入口/用例、或怀疑覆盖有洞时 |
-| `graphics/test-standard.md` | **数值测试标准（唯一上位规范）**：误差分析规程（误差量选择 / 误差来源四分 / **阈值反推四步** / 后向≠前向 / 收敛阶 / 多 seed 口径）、覆盖率规程（三指标 / **三类未解释行** / 采集口径 / 为什么不追 MC/DC）、**门禁 G1–G8**、注入对照规程、12 条反模式、工业对标映射（IEEE 754 / Higham / LAPACK / ASME V&V 20 / NASA-STD-7009 / DO-178C） | **写或改任何测试前**；判断"这条判据够不够标准"、阈值该怎么定、覆盖率数字该怎么解释时 |
-| `graphics/demo/README.md` | **验收体系导读 + 目录规范 + gtest 写法规范（§5.7，唯一真源）**：三层各防什么事故（smoke 管编译 / ctest 管算法 / apps 与 pyapps 看现象）+ 命名与输出硬契约 + `TEST`/`TYPED_TEST` 怎么选 / `EXPECT_EXACT_THROW` / 计数口径 + 加东西的检查表 | 往 `demo/` 加任何文件前；写或改 gtest 用例前；或想快速知道"某个用例保护了什么" |
+| **`docs/standard/README.md`** | **开发手册门户（唯一入口）**：五章索引（01 数值契约 / 02 红线 / 03 测试标准 / 04 用例怎么写 / 05 可追溯）、按任务选入口、**冲突优先级**（红线 > 契约 > 标准 > 格式）、"一条事实只在一个文件里定义"的分工表、工业界组织方式对照 | **不知道某条规矩该去哪一章时，先读这个** |
+| `docs/standard/02-redlines.md` | **设计红线 + 判据来历**：红线 #1–#5（违反即 bug）+ 判据五条为什么长这样（踩坑提炼）+ 已退役 `V*` 编号对照 | 写/改任何 `src/` 或 ctest 用例前 |
+| `docs/standard/01-numerics.md` | **数值契约**（`D7`/`D12`/`D16`/`D19` 完整内容：除零两层、容差体系、错误类型三分、布局形状）。接管已删除 `matrix.md` 的契约部分 | 写任何 `src/` 数值代码前；看到源码里裸 `D12`/`§10.8` 引用时 |
+| `docs/standard/05-traceability.md` | **接口 ↔ 测试可追溯图**（31 个自由函数 + 13 个 `Matrix` 成员 → 权威用例 → 判据编号；含**闸门漏项两条**） | 想知道"某接口被什么测了"、新增入口/用例、或怀疑覆盖有洞时 |
+| `docs/standard/03-test-standard.md` | **数值测试标准（唯一上位规范）**：误差分析规程（误差量选择 / 误差来源四分 / **阈值反推四步** / 后向≠前向 / 收敛阶 / 多 seed 口径）、覆盖率规程（三指标 / **三类未解释行** / 采集口径 / 为什么不追 MC/DC）、**门禁 G1–G8**、注入对照规程、12 条反模式、工业对标映射（IEEE 754 / Higham / LAPACK / ASME V&V 20 / NASA-STD-7009 / DO-178C） | **写或改任何测试前**；判断"这条判据够不够标准"、阈值该怎么定、覆盖率数字该怎么解释时 |
+| `docs/standard/04-test-writing.md` | **验收体系导读 + 目录规范 + gtest 写法规范（§5.7，唯一真源）**：三层各防什么事故（smoke 管编译 / ctest 管算法 / apps 与 pyapps 看现象）+ 命名与输出硬契约 + `TEST`/`TYPED_TEST` 怎么选 / `EXPECT_EXACT_THROW` / 计数口径 + 加东西的检查表 | 往 `demo/` 加任何文件前；写或改 gtest 用例前；或想快速知道"某个用例保护了什么" |
 | `docs/pitfalls.md` | **口径与踩坑**（判据病态、共轴掩盖、holonomy 口径、泛型域、实例化才叫落地） | 判据出怪数、或怀疑"实现错"时 |
-| `docs/prompt-gtest-migration.md` | **迁移流程 prompt（已近尾声，只剩 `core/tensor`）**：机械映射表 / 每文件流程含注入对照 / 改公共 `CMakeLists.txt` 的并发注意事项。**写法规则不在这里，在 `graphics/demo/README.md` §5.7** | 要把某个 `demo/` 用例迁到 gtest 时，**整份**交给执行者 |
+| `docs/prompt-gtest-migration.md` | **迁移流程 prompt（已近尾声，只剩 `core/tensor`）**：机械映射表 / 每文件流程含注入对照 / 改公共 `CMakeLists.txt` 的并发注意事项。**写法规则不在这里，在 `docs/standard/04-test-writing.md` §5.7** | 要把某个 `demo/` 用例迁到 gtest 时，**整份**交给执行者 |
 | `docs/eng-competency.md` | **工程能力 60/80 基线**（四赛道检查点、赛道重叠矩阵、本仓现状对照）。**只管"能做出来"** | 评估"这个件做到什么程度算过关"，或对岗位要求时 |
 | `docs/baseline-levels.md` | **四线 × 三档（60/80/90）× 两把尺子**（学习 vs 工程）。覆盖 **数学 / 数学物理 / CG / CS**；含**反例判据（§0.6 一票否决）**与**验证机制（§0.7）** | 自我评估"我到哪一档了"、区分"读懂"与"做出来"、找**降档信号**时 |
 | `docs/interview-map.md` | **三方向 × 学科线的档位要求**（C++ 后端 / 算法测开 / CG）。回答"为了这个方向的面试，每条线要到哪一档"；**§5 面试深度 6 问 + §6 明确不做**（原 `interview-depth.md` 已并入） | 准备某个方向的面试、判断"这块要不要补"时 |
@@ -43,13 +44,13 @@
 >
 > | 已删除 | 内容现在在哪 |
 > |---|---|
-> | `learning-todo/matrix.md`、`docs/matrix.md` | **已彻底删除**。三处接管：红线 → `acceptance.md` §0；**数值契约（除零/容差/错误类型/布局）→ `graphics/numeric-contract.md`**；张量契约 → `tensor.hpp` 头注释。**源码里的 `matrix.md §N` 是历史出处，不是可跳转链接**，解码表见 `numeric-contract.md` §9 |
+> | `learning-todo/matrix.md`、`docs/matrix.md` | **已彻底删除**。三处接管：红线 → `docs/standard/02-redlines.md` §0；**数值契约（除零/容差/错误类型/布局）→ `docs/standard/01-numerics.md`**；张量契约 → `tensor.hpp` 头注释。**源码里的 `matrix.md §N` 是历史出处，不是可跳转链接**，解码表见 `docs/standard/01-numerics.md` §9 |
 > | `learning-todo/route-math.md` | `docs/route-math.md` |
 > | `learning-todo/interview-depth.md` → `docs/interview-depth.md` | **两处都已删除（2026-10-28）**：并入 **`docs/interview-map.md` §5（面试深度 6 问）/ §6（不做）** |
 > | `learning-todo/ns-progress.md` | `docs/math-log.md` |
 > | `learning-todo/{math-plan,fan-plan,lie-plan}.md` | `docs/route-math.md`（口径警告在 `docs/pitfalls.md`） |
 > | `learning-todo/stage1-wrapup.md` | `NOW.md` + `docs/interview-map.md` |
-> | `graphics/plan.md` | 红线 → `graphics/acceptance.md` §0；`V*` 编号对照 → §4 |
+> | `graphics/plan.md` | 红线 → `docs/standard/02-redlines.md` §0；`V*` 编号对照 → §4 |
 >
 > **`docs/logs/` 与 `docs/math-log.md` 的历史条目仍按这些旧路径引用** —— 那些引用现在指向
 > 不存在的文件，**属于历史记录，不要修**（改历史等于造假）。
@@ -57,7 +58,7 @@
 **真源约定（避免重复维护）**：同一条事实只在一个文件里定义，别处只引用不重述。
 各主题的真源已在上表「内容」列标出，此处不再逐条复述。只额外强调三条：
 **引用 408 实践代码前必读 `learning-408/README.md`**（不许凭记忆编造路径）；
-**git 环境坑只写在 `docs/env-git.md`**；**判据与踩坑只写在 `graphics/acceptance.md` + `docs/pitfalls.md`**。
+**git 环境坑只写在 `docs/env-git.md`**；**判据与踩坑只写在 `docs/standard/02-redlines.md` + `docs/pitfalls.md`**。
 
 ### 文档分三类（2026-10-26 定 —— 这是防腐化条款）
 
@@ -67,7 +68,7 @@
 | 类 | 文件 | 允许写什么 |
 |---|---|---|
 | **滚动** | `NOW.md`（**唯一**） | 可以写"接下来做什么"。1–3 周一版，过期**整篇重写**，不追加、不归档、不留历史 |
-| **契约/参考** | `graphics/{acceptance,numeric-contract,test-map}.md`、`graphics/demo/README.md`、`docs/pitfalls.md`、`docs/route-math.md`、`docs/interview-map.md`、`tensor-convention.md`、`docs/*.md`、`README.md` | **只写"是什么"。禁止写：下一步、阶段编号、月份、时间表、进度、验收关卡** |
+| **契约/参考** | `docs/standard/`（01–05，**开发手册**）、`docs/pitfalls.md`、`docs/route-math.md`、`docs/interview-map.md`、`tensor-convention.md`、`docs/*.md`、`README.md` | **只写"是什么"。禁止写：下一步、阶段编号、月份、时间表、进度、验收关卡** |
 | **就绪度台账** | `docs/engineering-readiness.md`（**唯一**） | 允许写**状态（带实测日期）+ 判据 + 阻塞关系**；`P0/P1/P2` 只表示「谁挡住谁」，**不表示先后安排**。**仍禁写**时间、排期、阶段编号、月份。**每行必须带「现状」列** —— 缺了它就不是台账，是愿望清单。**更新触发**：某行状态变了就只改那一行 + 改日期，**不做定期整体重写**（台账腐化的唯一形态是「状态变了但没改」） |
 | **历史** | `docs/logs/<YYYY-MM>.md`（按月的进度日志）、`docs/math-log.md`（数学线日志）、`math-notebook/*.tex`、`learning-todo/imgs/` | append-only，可写日期与既成事实 |
 
@@ -94,9 +95,9 @@
 3. **旧路径不保留跳转页**（2026-10-26 用户改口径）。删/迁后 `docs/logs/` 里的历史引用会指向不存在的
    文件 —— **那是历史记录，不许修，也不必补兼容层**。
    **删前唯一必做的检查**：这个文件是否兼任**契约真源**（红线 / 判据 / 阈值 / 编号）？
-   是则先把那部分原样搬走（`graphics/acceptance.md` §0）再删。
+   是则先把那部分原样搬走（`docs/standard/02-redlines.md` §0）再删。
    实例：`graphics/plan.md` 看着是"阶段计划"，实际 §0 是**设计红线 #1–#5 的唯一真源**，
-   已抢救进 `graphics/acceptance.md` §0。⇒ **"看起来是计划"≠"只有计划"。**
+   已抢救进 `docs/standard/02-redlines.md` §0。⇒ **"看起来是计划"≠"只有计划"。**
 
 ---
 
@@ -162,7 +163,7 @@ bl image generate --model qwen-image-3.0-pro --watermark false --size "2048*2048
 - `§NN.N` = **编译后**的全局章节号（`main.pdf` 里的编号），见下方警告
 - `L0`–`L5` = **已废弃**的 NS 学习路线关卡（2026-10-23 被十段表取代，十段表见 `route-math.md`）。
   旧文里见到按层理解即可，**不要再使用**。
-- `V1.1`–`V6.4` = **已退役**的验收项编号（2026-10-26）。对照表见 `graphics/acceptance.md` §4，
+- `V1.1`–`V6.4` = **已退役**的验收项编号（2026-10-26）。对照表见 `docs/standard/02-redlines.md` §4，
   **只为读懂旧日志存在，不表示任何计划**。
 - `Gate A/B/C` = `dev-progress.md` 的小项目启动门槛（数学与工程的**双条件**）
 
@@ -180,7 +181,7 @@ bl image generate --model qwen-image-3.0-pro --watermark false --size "2048*2048
 |---|---|
 | 聊天回复 | LaTeX 渲染：**一律用单行行内 `$…$`**（2026-10-26 用户定：行内禁 Unicode/ASCII 混排公式，如 `J^i_j`）；不输出裸 LaTeX 源码。**`$$…$$` 不许跨行**，见下方渲染坑 |
 | 数学内容文档：`.ipynb`、`learning.md` | KaTeX：行内 `$…$`、行间 `$$…$$` |
-| 工程文档：`graphics/acceptance.md`、`docs/pitfalls.md`、`dev-progress.md`、`NOW.md`、`AGENTS.md`、`README.md`、`docs/*.md` | ASCII：`A^T`（转置）、`A^H`（共轭转置）、`[A,B] = AB − BA`（对易子） |
+| 工程文档：`docs/standard/02-redlines.md`、`docs/pitfalls.md`、`dev-progress.md`、`NOW.md`、`AGENTS.md`、`README.md`、`docs/*.md` | ASCII：`A^T`（转置）、`A^H`（共轭转置）、`[A,B] = AB − BA`（对易子） |
 | C++ 代码与注释 | 同上一行（ASCII） |
 
 **工程文档的统一细则（2026-09-22 起生效）**
@@ -237,8 +238,8 @@ bl image generate --model qwen-image-3.0-pro --watermark false --size "2048*2048
 ### 编程
 
 - 介绍语言特性或设计写法时，**先讲它背后解决了什么问题**，再讲语法。
-- C++ 使用 C++20；矩阵与线代的既定设计以**各头文件顶部注释** + `graphics/acceptance.md` §0 为准，不要擅自改动（红线见第九节）。
-- **写 / 改任何测试前先过 `graphics/test-standard.md`**（门禁 G1–G8）：阈值必须有误差预算依据、
+- C++ 使用 C++20；矩阵与线代的既定设计以**各头文件顶部注释** + `docs/standard/02-redlines.md` §0 为准，不要擅自改动（红线见第九节）。
+- **写 / 改任何测试前先过 `docs/standard/03-test-standard.md`**（门禁 G1–G8）：阈值必须有误差预算依据、
   异常判精确类型、覆盖率只看未解释行、每用例至少一次注入对照。说不清"这条判据为什么是这个数"
   就是没做完 —— 这一条对 `graphics/` 全部测试生效，不只 `demo/`。
 
@@ -263,11 +264,11 @@ bl image generate --model qwen-image-3.0-pro --watermark false --size "2048*2048
 4. **公式编号用「文件专属前缀 + 序号」**：`(Q1)` 四元数、`(MA1)` 矩阵、
    `(SO1)` so(3)、`(C1)` cholesky… **前缀必须全局唯一**，不许两个文件共用 `(M1)`。
 5. 引用已删除文件的旧编号（`matrix.md §N`）一律改写为**文件名或内联说明**，
-   不留指向不存在文件的指针（对照表见 `graphics/numeric-contract.md` §9）。
+   不留指向不存在文件的指针（对照表见 `docs/standard/01-numerics.md` §9）。
 6. 内容确实没有数学的极小文件（如 `scalar_traits.hpp` 只有一条前向声明）
    可以不加 ③ 段，但**必须在 ① 段说明为什么没有**。
 
-写判据时配套的「判据边界表」见 `graphics/demo/README.md` §4.3.1。
+写判据时配套的「判据边界表」见 `docs/standard/04-test-writing.md` §4.3.1。
 
 ---
 
@@ -331,7 +332,7 @@ bl image generate --model qwen-image-3.0-pro --watermark false --size "2048*2048
 
 - **四个子仓不属于父仓**：`learning-todo/`、`learning-viz/`、`learning-web/`、`learning-408/` 的改动只能在各自仓内提交。
 - **`Matrix<T>` 的既定设计**（哑容器、不加缓存层、不把算法塞进类、实复差异只走 traits）：
-  这些已在**各头文件顶部注释**里定稿。需要改设计，**先改注释或 `acceptance.md` §0 并写清理由**，再动代码。
+  这些已在**各头文件顶部注释**里定稿。需要改设计，**先改注释或 `docs/standard/02-redlines.md` §0 并写清理由**，再动代码。
 - **已写好的 `.ipynb` 单元**：只追加新单元，不重写旧单元。
 - **`math-notebook/` 下的笔记**：非明确指示，不要修改。
 

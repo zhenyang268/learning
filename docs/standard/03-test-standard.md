@@ -1,4 +1,4 @@
-# test-standard.md — 数值测试标准（`graphics/` 所有测试的唯一上位规范）
+# 03 · 数值测试标准（`graphics/` 所有测试的唯一上位规范）— 测什么、达到什么算过、怎么证明
 
 > **本文回答三件事**：**测什么**（判据规格）、**达到什么才算过**（门禁 G1–G8）、
 > **怎么证明它真的在测**（误差预算 + 注入对照）。
@@ -7,7 +7,7 @@
 > 那些在 §0 的分工表里各归其位。**同一条事实只在一个文件里定义**，
 > 本文只定义"标准"，格式与数据一律引用。
 >
-> **冲突优先级**：`acceptance.md` §0 设计红线 **>** 本文 **>** 各格式 / 数据文件。
+> **冲突优先级**：`docs/standard/02-redlines.md` §0 设计红线 **>** 本文 **>** 各格式 / 数据文件。
 > 红线是"违反即 bug"；本文是"违反即测试不合格"。
 
 ---
@@ -16,17 +16,17 @@
 
 | 内容 | 真源 |
 |---|---|
-| 设计红线 #1–#5（违反即 bug） | `acceptance.md` §0 |
-| 判据五条（踩坑提炼，按发生次数排序） | `acceptance.md` §1 |
-| 实例化闸门 + 注入对照的**收尾流程** | `acceptance.md` §2 |
-| 容差/阈值的**具体数字**与分级 | `numeric-contract.md` §4.2 |
-| 病态数据口径、**判据自身病态**案例集 | `numeric-contract.md` §4.3–4.4 |
-| 错误类型三分（`invalid_argument` / `runtime_error` / `domain_error`） | `numeric-contract.md` §5 |
-| 判据边界表的**格式**（阈值 / 病态输入 / 专抓什么错） | `demo/README.md` §4.3.1 |
-| 分域（实/复、`double`/`float`） | `demo/README.md` §4.6 |
-| 覆盖率**工具口径**（命令、`gcovr`、从零重建） | `demo/README.md` §5.6 |
-| gtest 写法（`TEST` / `TYPED_TEST` / 异常宏） | `demo/README.md` §5.7 |
-| 未覆盖行的**登记表** | `test-map.md` §4.3 |
+| 设计红线 #1–#5（违反即 bug） | `docs/standard/02-redlines.md` §0 |
+| 判据五条（踩坑提炼，按发生次数排序） | `docs/standard/02-redlines.md` §1 |
+| 实例化闸门 + 注入对照的**收尾流程** | `docs/standard/02-redlines.md` §2 |
+| 容差/阈值的**具体数字**与分级 | `docs/standard/01-numerics.md` §4.2 |
+| 病态数据口径、**判据自身病态**案例集 | `docs/standard/01-numerics.md` §4.3–4.4 |
+| 错误类型三分（`invalid_argument` / `runtime_error` / `domain_error`） | `docs/standard/01-numerics.md` §5 |
+| 判据边界表的**格式**（阈值 / 病态输入 / 专抓什么错） | `docs/standard/04-test-writing.md` §4.3.1 |
+| 分域（实/复、`double`/`float`） | `docs/standard/04-test-writing.md` §4.6 |
+| 覆盖率**工具口径**（命令、`gcovr`、从零重建） | `docs/standard/04-test-writing.md` §5.6 |
+| gtest 写法（`TEST` / `TYPED_TEST` / 异常宏） | `docs/standard/04-test-writing.md` §5.7 |
+| 未覆盖行的**登记表** | `docs/standard/05-traceability.md` §4.3 |
 | **误差分析规程 / 覆盖率规程 / 门禁 / 注入规程 / 反模式 / 工业对标** | **本文** |
 
 ---
@@ -46,7 +46,7 @@
 - **R1.2** 量级随输入指数变化的一律**相对**。反例（真实踩过）：`expm` 用绝对差在
   `‖A‖ ≤ 100` 时报 **1.1e+29 假 FAIL**，而那正是正确结果的舍入。
 - **R1.3** 同一矩阵里量级悬殊（`1e9` 与 `1e-9` 并存）时**逐元素判**，不比 `‖·‖∞`
-  —— 小量错 100% 也只让 ∞ 范数变化 `1e-18`（`numeric-contract.md` §4.3）。
+  —— 小量错 100% 也只让 ∞ 范数变化 `1e-18`（`docs/standard/01-numerics.md` §4.3）。
 - **R1.4** 解方程类判据必须同时报**后向（残差）**与**前向（与解析/高精度解之差）**；
   只报残差的一条，必须在边界表写明"κ 有上界"，否则不算判据（见 §1.4）。
 
@@ -67,7 +67,7 @@
 4. **对实测**：算**余量倍数** `R = e_tol / e_worst`，要求 `R ∈ [1e1, 1e6]`
    （`R` 与 LAPACK 的 test ratio 互为倒数：那边是 `误差 /(n·eps·scale)`，越小越好）
 
-两句口诀（第二句是 `numeric-contract.md` §4.2 的原话）：
+两句口诀（第二句是 `docs/standard/01-numerics.md` §4.2 的原话）：
 
 > **没算过就不许改阈值。**
 > **余量 < 10× 是假红，> 1e6× 是没信息量。**
@@ -122,10 +122,10 @@
 
 ## 2. 判据规格（写用例时逐条对）
 
-`acceptance.md` §1 的"判据五条"是**来历**（踩坑提炼），本节是**可检查的条文**。
+`docs/standard/02-redlines.md` §1 的"判据五条"是**来历**（踩坑提炼），本节是**可检查的条文**。
 
 - **R2.1 编号**：每条判据有稳定编号（`[A1]`、`[G3]`…），编号进 `SCOPED_TRACE`，
-  且标签与断言在**同一个块内**（`demo/README.md` §5.7）。
+  且标签与断言在**同一个块内**（`docs/standard/04-test-writing.md` §5.7）。
 - **R2.2 独立性**：每个用例至少一条**独立于实现路径**的判据，取下列之一：
   独立不变量（`Σσ²=‖A‖_F²`、`det(exp X)=exp(tr X)`）/ 跨实现对拍 / 解析闭式 / 重构 / 结构零。
   **自证判据不算判据**（用被测代码的输出当参照）。
@@ -161,7 +161,7 @@
 
 | 类 | 合法条件 | 义务 |
 |---|---|---|
-| **未实例化** | 该模板分支在**任何**域都没被调用过 | 登记到 `test-map.md` §4.3 |
+| **未实例化** | 该模板分支在**任何**域都没被调用过 | 登记到 `docs/standard/05-traceability.md` §4.3 |
 | **契约性 throw** | 正常路径不该触发 | 必须被 `EXPECT_EXACT_THROW` 覆盖；覆盖不到 = **契约用例缺一条**，必须登记 |
 | **死代码** | 到不了的防御分支 | **不合法**：删掉，或补注入对照证明可达 |
 
@@ -196,7 +196,7 @@ DO-178C 的结构覆盖（statement / decision / MC/DC）针对的是**控制流
 | **G7 数值** | 阈值有 §1.3 预算依据，**余量倍数** `R ∈ [1e1, 1e6]`，或已写明例外 | 阈值无依据 / 越界未说明 |
 | **G8 分域** | 模板至少两域实例化（`double` + `float` 或 `Complex`） | 单域 |
 
-> G5 是**门不是文档**：`test-map.md` 的映射表只证明"谁被谁测"，不证明"测得住"。
+> G5 是**门不是文档**：`docs/standard/05-traceability.md` 的映射表只证明"谁被谁测"，不证明"测得住"。
 
 ---
 
@@ -213,7 +213,7 @@ DO-178C 的结构覆盖（statement / decision / MC/DC）针对的是**控制流
   → 复跑全绿 + `git status` 确认 `src/` 干净。
 - **R5.4 记录必须当轮真跑过**：注入表里写"红了几条"而没真跑，等于把日志变成预言
   （本仓发生过一次，已在日志里改正）。
-- 收尾流程（备份 / `shasum` 比对 / 残留检查）见 `acceptance.md` §2。
+- 收尾流程（备份 / `shasum` 比对 / 残留检查）见 `docs/standard/02-redlines.md` §2。
 
 ---
 
@@ -231,8 +231,8 @@ DO-178C 的结构覆盖（statement / decision / MC/DC）针对的是**控制流
 | 8 | 只判残差就宣称解准 | κ 大时前向误差远大于残差 | §1.4 |
 | 9 | 覆盖率当 KPI | 去补根本不缺的判据（假低值 5% vs 96%） | §3.2 |
 | 10 | 注入对照不做 | 用"看起来像测试"换掉"真能抓错" | G5 |
-| 11 | 手写输出漏标记 | `-d` 数到 0 项且不报错（静默失效） | `demo/README.md` §4.2 |
-| 12 | 判据自身病态 | `acos((tr−1)/2)` 在 θ→0 给假误差 | `numeric-contract.md` §4.4 |
+| 11 | 手写输出漏标记 | `-d` 数到 0 项且不报错（静默失效） | `docs/standard/04-test-writing.md` §4.2 |
+| 12 | 判据自身病态 | `acos((tr−1)/2)` 在 θ→0 给假误差 | `docs/standard/01-numerics.md` §4.4 |
 
 ---
 
@@ -240,7 +240,7 @@ DO-178C 的结构覆盖（statement / decision / MC/DC）针对的是**控制流
 
 | 出处 | 它要求什么 | 本仓落点 | 明确不做 |
 |---|---|---|---|
-| **IEEE 754-2019** | 舍入模式、次正规、NaN/Inf 传播、`abs2` 而非开方比较 | 除零两层（`numeric-contract.md` §3）、D7 实数域比较、NaN 也落进 `throw` | 不追逐位可复现（不控 FP contract） |
+| **IEEE 754-2019** | 舍入模式、次正规、NaN/Inf 传播、`abs2` 而非开方比较 | 除零两层（`docs/standard/01-numerics.md` §3）、D7 实数域比较、NaN 也落进 `throw` | 不追逐位可复现（不控 FP contract） |
 | **Higham, *Accuracy and Stability*（2002）** | 后向误差 + 条件数 + 误差预算 | §1.3 预算四步、§1.4 后向≠前向 | 不做形式化的前向误差界证明 |
 | **LAPACK Test Suite**（随机 + 边界 + test ratio） | 大规模随机族 + 结构族 + `误差/(n·eps·scale)` 归一化 | §1.6 多 seed；§1.3 的**余量倍数** `R=e_tol/e_worst` 取其倒数、边界表三列 | 不做过百万规模矩阵（Debug 构建跑不动） |
 | **ASME V&V 20-2009** | **verification**（数值误差）与 **validation**（模型误差）分离，UQ | 我们的"解析对拍 / 跨实现 / 不变量"全是 verification | 不做 validation —— 没有物理实测数据，不假装有 |
@@ -253,13 +253,13 @@ DO-178C 的结构覆盖（statement / decision / MC/DC）针对的是**控制流
 
 ## 8. 新增用例检查表（一页，抄进 PR 描述即可）
 
-- [ ] 接口已登记 `test-map.md` §2（入口 → 权威用例）
+- [ ] 接口已登记 `docs/standard/05-traceability.md` §2（入口 → 权威用例）
 - [ ] 文件头三段式：① API 契约 / ② 调用顺序与机制 / ③ 公式与符号表
 - [ ] 判据编号 + 边界表三列（阈值 / 病态输入 / 专抓什么错）
 - [ ] ≥1 条独立判据；异常三类；边界四态；两域实例化
 - [ ] 每条阈值能按 §1.3 反推（运算量 → 舍入地板 → 截断 → 预算），实测已回填
 - [ ] 注入对照：注什么 / 哪几条红 / 已还原 / `src/` 干净
-- [ ] `-d` 计数与 `test-map.md` 一致（gtest 报"用例 N 个"，不报断言数）
+- [ ] `-d` 计数与 `docs/standard/05-traceability.md` 一致（gtest 报"用例 N 个"，不报断言数）
 - [ ] 覆盖率：新增未解释行已归入三类并登记
 
 ---
