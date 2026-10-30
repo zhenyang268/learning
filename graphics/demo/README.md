@@ -469,31 +469,36 @@ n_bad="$(printf '%s\n' "$out" | grep -c '\[FAIL\]')"
 假的低值会让人去补根本不缺的判据 —— 比没有覆盖率更贵。
 （想增量跑就显式 `-b <dir>`，此时口径由你负责。）
 
-### 5.7 两套框架并存：gtest 与老 Checker
+### 5.7 gtest 写法规范（`demo/` 的唯一写法）
 
-2026-10-30 起 `demo/` 里两种写法共存，**一个文件只准用其中一种**：
+**本节是"gtest 用例该怎么写"的唯一真源**，别处只引用不重述。
+`demo/` 的默认写法是 gtest；**唯一例外**是 `core/tensor`（理由见末行）。
+硬线：**一个 `.cpp` = 一个可执行 = 一个 ctest 用例**，三者同名。
 
-| 写法 | 注册函数 | 长什么样 |
+| 项 | 规定 | 为什么 |
 |---|---|---|
-| gtest | `graphics_add_gtest(<名>)` | `TEST()` / `TYPED_TEST()`，**不写 `main`** |
-| 老写法 | `graphics_add_legacy_test(<名>)` | 自己带 `main` + `Checker` 计分板 |
+| 注册 | `graphics_add_gtest(<名>)`，**不写 `main`**（`GTest::gtest_main` 提供） | 老写法的 `main` + `Checker` 计分板已退役 |
+| 依赖 | **不许 `FetchContent`**；依赖走 `graphics/scripts/fetch_deps.sh` + `deps.manifest`（pin sha256） | 构建期联网 ⇒ 不可复现 |
+| ctest 粒度 | **禁止 `gtest_discover_tests`** | 它把 17 项拆成几百项，`../test-map.md` 的「接口 → 用例」映射当场失效 |
+| 单域 | `TEST(Suite, Name)` | —— |
+| 同一模板跑多个域 | `TYPED_TEST_SUITE` + `TYPED_TEST`；**阈值随域不同**就放进 fixture 静态成员或 `XxxTol<T>` 特化 | 老写法 `Run<double>(…)+Run<float>(…)` 手写两遍，漏一遍没人知道（单域探针误判过 5 次） |
+| 登记表例外 | `smoke.cpp [A]` 的 `EntryTable` 是**一张登记表**（取函数指针强制实例化），**不许**改成 `TYPED_TEST` | 改成 TYPED_TEST 会把「表 ↔ `kEntryCount`」的一一对应拆进两个实例，闸门失去"漏抄一行就红"的能力 |
+| 判据编号 | 原编号（`[A1]`/`[G3]`…）用 `SCOPED_TRACE` 携带，且**标签与断言在同一个块内**：`{ STEP("…"); EXPECT_…; }` | `SCOPED_TRACE` 的生命周期是整个块；分开写标签会**累积**（`docs/pitfalls.md` §十二） |
+| 判据强度 | 不许合并、不许删、不许放宽阈值；分域阈值照抄专项用例 | 换框架是**执行层**替换，不是判据重设计 |
+| 断言计数口径 | `run_tests.sh -d`：老用例报「**断言** N 项」、gtest 报「**用例** N 个」——**两列不可横比** | 横比会得出"迁移后判据变少"的假结论；要比就比判据编号与运行期条数 |
+| 异常判据 | 只用 `EXPECT_EXACT_THROW`（`gtest_common.hpp`）；**禁止 `EXPECT_THROW`** | `invalid_argument` / `out_of_range` 都派生自 `logic_error`，判基类会假绿 —— 契约判据的价值全在"抛哪一种" |
+| 不抛 | `EXPECT_NO_THROW`；**别用 `EXPECT_NO_THROW_STMT`** | 它实例化 `CheckExactThrow<std::exception>`，此时 `catch (const E&)` 与 `catch (const std::exception&)` 同型 ⇒ clang `-Wexceptions`（实测） |
+| helper 里的异常 | `RunXxx(...)` 之类的 `catch` 里写 `ADD_FAILURE()` 后 `return false` / `continue` | 让"意外抛出"记成**一条**失败，同段其余 seed 还能跑（等价于老 `ck.check(false, …)`） |
+| 数值消息 | `EXPECT_LT(got, tol) << "实测 " << …`，不把数字拼进标签 | 只在失败时打印，跑绿不刷屏 |
+| 唯一 legacy | `core/tensor` 用 `graphics_add_legacy_test` | 它的 24 条 `[P]` 是「断言仍 throw」的占位：**迁移与实现合并做**，先迁再实现等于把占位写两遍 |
 
-迁移期规矩（不是为了整洁，是为了不把牙拔掉）：
+配套两条口径：
 
-1. **逐文件迁移**。每迁完一个，必须把它在**「判据边界表」里记的注入对照重跑一遍**，
-   确认新框架仍抓得住同一个 bug，再动下一个。抓不住就地回退 ——
-   迁完不验，等于用「看起来是测试」换掉「真的能抓错」。
-2. **不许 `FetchContent`**。依赖预下载（`graphics/scripts/fetch_deps.sh` +
-   `graphics/deps.manifest` 里 pin 的 sha256）。构建期联网 ⇒ 不可复现。
-3. **异常判据只用 `EXPECT_EXACT_THROW`**（在 `gtest_common.hpp`）。
-   直接写 `EXPECT_THROW(stmt, std::logic_error)` 会被 `invalid_argument` /
-   `out_of_range` 冒充 —— 那是假绿。
-4. **`tensor.cpp` 不单独迁移**。它的 24 条 `[P]` 是「断言仍 throw」的占位，
-   先迁到 gtest 再实现等于写两遍 —— 迁移与实现合并做。
-
-**`-d` 明细模式两套都认**：`run_tests.sh` 第 5 段用正则同时匹配
-`[OK]`（老）与 `[       OK ]`（gtest，带空格填充）。只写 `\[OK\]` 会让 gtest 用例
-恒为「检查 0 项」且**不报错** —— 这是静默失效，与 `smoke` 漏登记同类。
+- **`-d` 明细两套格式都认**：`run_tests.sh` 用正则同时匹配 `[OK]`（老）与
+  `[       OK ]`（gtest，带空格填充）。只写 `\[OK\]` 会让 gtest 用例恒为「0 项」且**不报错**
+  —— 静默失效，与 `smoke` 漏登记同类。
+- **新增用例**照 §6 的「新增一个 ctest 用例」三步（`.cpp` + 目录 `CMakeLists.txt` + 父目录 `add_subdirectory`），
+  注册函数用 `graphics_add_gtest`；判据边界表按 §4.3.1 写在文件头。
 
 ---
 
