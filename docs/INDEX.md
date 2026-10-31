@@ -39,6 +39,7 @@
 
 | 你在干什么 | 先读 | 再读 |
 |---|---|---|
+| **定架构 / 引第三方库 / 定管线** | `docs/standard/02-redlines.md` **§0.0 基准 + §0.1 已定决策 A1–A8** | `01-numerics.md` 的依赖政策 |
 | 写 / 改 `src/` | `docs/standard/01-numerics.md` | `02-redlines.md`（红线）+ `05-traceability.md`（这接口该谁测） |
 | 写 / 改测试 | `docs/standard/03-test-standard.md` | `04-test-writing.md`（写法与工具） |
 | 判断「这块测够了没有」 | `05-traceability.md` | `03-test-standard.md` §3（三类未解释行） |

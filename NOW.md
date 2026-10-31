@@ -145,6 +145,21 @@
 
 ---
 
+## 并行线：可视化管线（已定架构，卡在 M1 前置验证）
+
+**架构定稿见 `docs/standard/02-redlines.md` §0.1（A1–A8）**，推理见 `docs/logs/2026-10.md` 2026-10-31 的 ADR。
+一句话：`graphics` 只产裸数组 → `viz`（Python + vtk）做 contour/cut/streamline 并导 glTF/.vtp → UE5 播放；
+运行期不跑求解器，按 A8 的判据选 Morph/VAT / Geometry Cache / 体积纹理。
+
+**两个前置验证（都不写代码，谁红先修谁）**：
+
+| # | 验证 | 过线条件 | 状态 |
+|---|---|---|---|
+| **M1** | Windows/MSVC 上构建 `graphics` | cmake 配置通过 + 17/17 全绿 + `/W4` 零告警 + `/utf-8` 中文注释不乱 | 未开始 |
+| **M0'** | `viz` 用 **Python 3.12** 装 vtk | `import vtk` 成功（3.14 大概率无轮子） | 未开始 |
+
+M1/M0' 都过之后才有 **M2**：`graphics` 导出裸数组（往返读回一致）→ `viz` 读数组 + contour → glTF/.vtp。
+
 ## 并行线：测试框架迁移（已完成，2026-10-30）
 
 基础设施：依赖脚本 `graphics/scripts/fetch_deps.sh`、gtest 接线、
