@@ -10,7 +10,6 @@
 ## 怎么刷新（文档收口时跑一次，整表重生成）
 
 ```bash
-# 逐文件取最后改动日，按「距今天数」降序（最久没动的排最前）
 for f in $(git ls-files '*.md' | grep -v '^11408-notebook\|^math-notebook\|^learning-408'); do
   printf '%-50s %s\n' "$f" "$(git log -1 --format=%ad --date=short -- "$f")"
 done | sort -k2
@@ -20,8 +19,6 @@ done | sort -k2
 
 | 天数 | 最后改动 | 类型 | 文档 |
 |---:|---|---|---|
-| — | — | Log | `docs/logs/math-log.md` |
-| 53 | 2026-09-08 | 其他 | `graphics/README` |
 | 8 | 2026-10-23 | 其他 | `graphics/demo/pyapps/rotation/report.md` |
 | 3 | 2026-10-28 | Log | `docs/logs/2026-09.md` |
 | 3 | 2026-10-28 | Log | `docs/logs/dev-progress-status-2026-10-15.md` |
@@ -34,6 +31,7 @@ done | sort -k2
 | 0 | 2026-10-31 | Index | `docs/INDEX.md` |
 | 0 | 2026-10-31 | Context | `docs/context/agent-context.md` |
 | 0 | 2026-10-31 | Log | `docs/logs/2026-10.md` |
+| 0 | 2026-10-31 | Log | `docs/logs/math-log.md` |
 | 0 | 2026-10-31 | Reference | `docs/reference/baseline-levels.md` |
 | 0 | 2026-10-31 | Reference | `docs/reference/eng-competency.md` |
 | 0 | 2026-10-31 | Reference | `docs/reference/interview-map.md` |
@@ -50,6 +48,7 @@ done | sort -k2
 | 0 | 2026-10-31 | Standard | `docs/standard/05-traceability.md` |
 | 0 | 2026-10-31 | Standard | `docs/standard/README.md` |
 | 0 | 2026-10-31 | Status | `docs/status/dev-progress.md` |
+| 0 | 2026-10-31 | Status | `docs/status/doc-register.md` |
 | 0 | 2026-10-31 | Status | `docs/status/engineering-readiness.md` |
 | 0 | 2026-10-31 | 其他 | `graphics/demo/pyapps/tensor-convention.md` |
 
