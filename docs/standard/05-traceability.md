@@ -36,32 +36,47 @@
 
 ---
 
-## 1. 全仓现状（2026-10-28 实测）
+## 1. 全仓现状（**台账节**：允许日期；刷新方法见本节末）
 
-**17 个 ctest，合计 1175 项判据，全绿。**
+**17 个 ctest = 16 个 gtest（合计 127 个 `TEST`）+ 1 个 legacy（`tensor`，24 条断言）。**
 
-| # | ctest | 判据数 | 覆盖模块 | 权威性 |
+| # | ctest | `TEST` 数 | 覆盖模块 | 权威性 |
 |---|---|---:|---|---|
-| 1 | `scalar_traits` | 44 | `core/scalar.hpp` + `core/complex.hpp` + `autodiff/dual.hpp` | **权威**（concept 契约 + `a*b==b*a` 单测） |
-| 2 | `tensor` | 24 | `core/tensor.hpp` | **占位**（`[P1]`–`[P24]` 全为「断言仍 throw」） |
-| 3 | `compute_graph` | 36 | `autodiff/grad_graph.hpp` | **权威**（含三方对拍） |
-| 4 | `apply` | 18 | `autodiff/jacobian.hpp` 的 `Apply` | 权威 |
-| 5 | `backward` | 31（迁移后 35） | `autodiff/grad_graph.hpp` 反向 | **权威**（最小闭环三方对拍；[E] 段按精确类型拆条） |
-| 6 | `jacobian` | 18 | `autodiff/jacobian.hpp` | 权威 |
-| 7 | `solve` | 34 | `linalg/solve.hpp` | **权威** |
-| 8 | `inverse` | 85 | `linalg/inverse.hpp` | **权威** |
-| 9 | `cholesky` | 98 | `linalg/cholesky.hpp` | **权威** |
-| 10 | `eigen` | 119（迁移后 124） | `linalg/eigen.hpp` | **权威**（λ 成对断言拆成两行） |
-| 11 | `svd` | 266 | `linalg/svd.hpp` | **权威**（判据最多） |
-| 12 | `qr` | 189 | `linalg/qr.hpp` | **权威**（三个分解各一遍） |
-| 13 | `dual_complex` | 22 | `linalg` × `autodiff` 交叉 | 权威 |
-| 14 | `expm` | 25 | `linalg/expm.hpp` | 权威（Taylor + Padé 互为对照） |
-| 15 | `so3` | 51 | `linalg/so3.hpp` | **权威**（两条代码路径对拍） |
-| 16 | `smoke` | 56 | **40 个公开入口** | **轻量**（阈值 `1e-10`，只判跑得通） |
-| 17 | `quaternion` | 59 | `quat/quaternion.hpp` | **混合**（`[A]/[B]` 权威，`[P]` 占位） |
+| 1 | `scalar_traits` | 18 | `core/scalar.hpp` + `core/complex.hpp` + `autodiff/dual.hpp` | **权威**（concept 契约 + `a*b==b*a` 单测） |
+| 2 | `tensor` | 24 条断言（legacy） | `core/tensor.hpp` | **占位**（`[P1]`–`[P24]` 全为「断言仍 throw」） |
+| 3 | `compute_graph` | 4 | `autodiff/grad_graph.hpp` | **权威**（含三方对拍） |
+| 4 | `apply` | 6 | `autodiff/jacobian.hpp` 的 `Apply` | 权威 |
+| 5 | `backward` | 7 | `autodiff/grad_graph.hpp` 反向 | **权威**（最小闭环三方对拍） |
+| 6 | `jacobian` | 11 | `autodiff/jacobian.hpp` | 权威 |
+| 7 | `solve` | 6 | `linalg/solve.hpp` | **权威** |
+| 8 | `inverse` | 8 | `linalg/inverse.hpp` | **权威** |
+| 9 | `cholesky` | 10 | `linalg/cholesky.hpp` | **权威** |
+| 10 | `eigen` | 5 | `linalg/eigen.hpp` | **权威** |
+| 11 | `svd` | 6 | `linalg/svd.hpp` | **权威**（判据最多） |
+| 12 | `qr` | 5 | `linalg/qr.hpp` | **权威**（三个分解各一遍） |
+| 13 | `dual_complex` | 6 | `linalg` × `autodiff` 交叉 | 权威 |
+| 14 | `expm` | 5 | `linalg/expm.hpp` | 权威（Taylor + Padé 互为对照） |
+| 15 | `so3` | 13 | `linalg/so3.hpp` | **权威**（两条代码路径对拍） |
+| 16 | `smoke` | 3 | **40 个公开入口** | **轻量**（阈值 `1e-10`，只判跑得通） |
+| 17 | `quaternion` | 14 | `quat/quaternion.hpp` | **权威**（`[A]/[B]` 全落地，**已无 `[P]` 段**） |
 
-**读法**：`smoke` 的 56 项**不是**给某个算法定阈值 ——
-它的 `[B]` 段每个入口只跑一次、阈值刻意放松（源码原话：「专项判据才是权威」）。
+**本节刻意不登记「判据数」**：它是运行期条数，任何拆分/合并都会变（上一版记
+`backward 31`、`eigen 119`，迁到 gtest 后是 35 / 124，于是「合计 1175」当场失真）。
+按 `docs/standard/03-test-standard.md` §2 的口径，**判据的强弱由编号与边界表决定，不由条数决定**。
+
+**`smoke` 的 3 个 `TEST` 不是给某个算法定阈值** —— 它的 `[B]` 段每个入口只跑一次、
+阈值刻意放松（源码原话：「专项判据才是权威」）；强弱看入口覆盖率（40 条）。
+
+**刷新（改完用例后跑一遍，把上表按输出改）**：
+
+```bash
+for b in graphics/build/demo/*/*; do
+  [ -x "$b" ] || continue
+  printf '%-22s %s\n' "${b#graphics/build/demo/}" "$("$b" --gtest_list_tests | grep -cE '^  ')"
+done
+```
+
+⚠ `tensor` 是 legacy：`--gtest_list_tests` 对它无效（会打出自己的计分板），按 24 条断言单记。
 
 ---
 
@@ -294,7 +309,7 @@
 | 用例 | 占位项数 | 对应 `src` 的 `throw` 语句 | 框架 |
 |---|---:|---|---|
 | `tensor` | 24（`[P1]`–`[P24]`）+ `[G]` 8 条已写好但未注册 | 35 处 `throw std::...` | legacy |
-| `quaternion` | **0**（2026-10-29 已全部落地，160 项判据） | 剩 5 处全是契约性：2 处 `domain_error` + 3 处 `invalid_argument` | **gtest**（2026-10-30） |
+| `quaternion` | **0**（`[P]` 段已全部落地，现存 14 个 `TEST`） | 剩 5 处全是契约性：2 处 `domain_error` + 3 处 `invalid_argument` | **gtest**（2026-10-30） |
 | `scalar_traits` | 0 | — | **gtest**（2026-10-30） |
 | `solve` | 0 | 4 处 `throw` 全有 `[E] Contract` 覆盖（2 `runtime_error` + 2 `invalid_argument`） | **gtest**（2026-10-30） |
 | `expm` | 0 | ⚠️ `expm_pade` 的 2 处 `invalid_argument`（非方阵 / 空矩阵，`expm.hpp:133,136`）**无契约判据** —— 覆盖率实测唯一的两行 0 命中，属「契约用例缺一条」 | **gtest**（2026-10-30） |

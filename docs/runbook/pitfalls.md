@@ -142,7 +142,7 @@ Matrix<Dual<T>> LocalDeriv(const Matrix<Dual<T>>& A, FunctionType f) {
 ```
 
 **"我本来以为 `Derive` 就是求导"** 是最常见的误解起点 —— 它给的是**方向导数**，
-方向由种子决定；只有全纯/线性场合才与方向无关（见 `docs/status/math-log.md` 的双种子口径）。
+方向由种子决定；只有全纯/线性场合才与方向无关（见 `docs/logs/math-log.md` 的双种子口径）。
 
 ## 十一、工具链的静默失败（本机专属，2026-10-14 / 10-28 两次踩）
 

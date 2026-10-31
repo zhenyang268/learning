@@ -214,7 +214,7 @@ typename ScalarTraits<T>::real_t DefaultTol(int n)
    **生产路径上出现 `logic_error` 就是 bug**，不要 `catch` 它继续跑。
 3. **不拿「空矩阵 / 0×0」当错误码**。`D12` 相关记录明确：
    `0×0` 走 `invalid_argument` 显式抛，**不返回空矩阵表示失败**
-   （静默返回是 `docs/standard/02-redlines.md` §0.6 反例 N4「失败时静默返回错误结果」）。
+   （静默返回错误结果是原 `matrix.md` §0.6 的反例 N4 —— 该文件已删，编号解码见本文 §9）。
 
 **必查清单**：每个公开入口至少要有
 - 一条**形状检查**（`invalid_argument`）

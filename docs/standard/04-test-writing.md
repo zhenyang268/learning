@@ -509,7 +509,7 @@ n_bad="$(printf '%s\n' "$out" | grep -c '\[FAIL\]')"
 
 ## 6. 新增东西的最短路径
 
-### 5.1 新增一个 ctest 用例
+### 6.1 新增一个 ctest 用例
 
 ```cmake
 # demo/<模块>/CMakeLists.txt —— 三个命令，缺 add_test 就进不了 ctest
@@ -525,7 +525,7 @@ add_test(NAME xxx COMMAND xxx)
 4. 在 docs/standard/05-traceability.md §2 的表里补一行（填【实测】判据数，见 §6.3）
 ```
 
-### 5.2 新增一个 app（只看现象）
+### 6.2 新增一个 app（只看现象）
 
 ```bash
 1. 在 demo/apps/ 建 xxx.cpp
@@ -533,7 +533,7 @@ add_test(NAME xxx COMMAND xxx)
 3. ./run_apps.sh xxx
 ```
 
-### 5.3 判据数别估算，跑一遍数
+### 6.3 判据数别估算，跑一遍数
 
 ```bash
 for t in core/scalar_traits linalg/svd ...; do
@@ -544,7 +544,7 @@ done
 **必须用 `grep -c '\[OK\]'`，不能用 `grep '检查'`** ——
 后者会漏掉 `scalar_traits` 和 `compute_graph`（它们没有末行汇总，见 §4.2）。
 
-### 5.4 改了 `src/` 之后
+### 6.4 改了 `src/` 之后
 
 **必跑全量，不许只跑改动那个用例。** 理由：
 `Acceptance` 之间共享 `core/`（`scalar.hpp` / `matrix.hpp`），
@@ -569,13 +569,16 @@ done
 
 ---
 
-## 8. 目录一览（当前 43 个文件，含本文）
+## 8. 目录一览（`graphics/demo/`）
+
+> **本章就是该目录原来的 `README.md`**（已搬进手册），目录里不再有 README。
+> 数文件的可复现命令：`find graphics/demo -type f | wc -l`。
 
 ```
-demo/                                       (43)
-├── README.md               ← 本文（导读与规范）
-├── common.hpp              ← 测试侧公共工具（量度 / 随机矩阵 / 记分板）。**不含被测实现**
+graphics/demo/                              (48 = 源码 45 + 运行产物 3)
 ├── CMakeLists.txt          ← 只有 5 行 add_subdirectory
+├── common.hpp              ← 测试侧公共工具（量度 / 随机矩阵 / 记分板）。**不含被测实现**
+├── gtest_common.hpp        ← `EXPECT_EXACT_THROW` 等宏（§5.7）；**gtest 用例都要 include 它**
 ├── core/        (3)        CMakeLists + scalar_traits  tensor
 ├── autodiff/    (5)        CMakeLists + compute_graph  apply  backward  jacobian
 ├── linalg/      (11)       CMakeLists + **10 个 .cpp**：
@@ -583,16 +586,21 @@ demo/                                       (43)
 │                             qr  dual_complex  expm  so3
 ├── quat/        (2)        CMakeLists + quaternion
 ├── apps/        (2)        CMakeLists + string_modes        ← 附加区，不注册 ctest
-└── pyapps/      (17)       sphere/(8)  rotation/(8)  + tensor-convention.md
-                                                             ← 纯 Python，不进 CMake
+└── pyapps/      (22)       sphere/(9)  rotation/(8)  tests/(2)  + tensor-convention.md
+                                                             ← 纯 Python，不进 CMake；
+                                                               `tests/` 是 pytest 架子
 ```
 
-**两处容易数错的**：
+**三个容易数错的地方**（都对，不是矛盾）：
 
-- 根目录 **3 个文件** = 本文 + `common.hpp` + `CMakeLists.txt`
+- 根目录 **3 个文件** = `CMakeLists.txt` + `common.hpp` + `gtest_common.hpp`
+  （**没有 README** —— 本章就是它，搬去手册了）
 - `linalg/` **11 个文件** = 1 个 CMakeLists + **10 个 `.cpp`**。
   而 §2.3 标题写「9 个」指的是**非 smoke 的专项用例** —— 10 个 `.cpp` 里 `smoke` 是闸门，
   它与其余 9 个的性质不同（§1 讲的就是它）。**别把这两个数字当成矛盾。**
+- `pyapps/` 的 **22** 里含 3 个 `__pycache__/*.pyc` 运行产物（**源码 19**：
+  sphere 8 + rotation 7 + `tests/` 2 + `tensor-convention.md` 1 + `sphere/_core.py`）。
+  数"内容"时用 `git status --ignored` 之外的源文件计数，别把 `.pyc` 算进文档。
 
 **目录本身就是文档**：`core/ autodiff/ linalg/ quat/` 一一对应 `src/` 下的同名目录。
 **找不到某个算法的用例，就说明它没有验收** —— 这是最快发现覆盖漏洞的方法。

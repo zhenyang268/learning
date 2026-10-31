@@ -22,7 +22,7 @@
 
 | 线 | 现状（只写既成事实） |
 |---|---|
-| **数学** | 段 0（测度与积分）在推进。路线（十段 / 看懂线 / 边界）→ `docs/reference/route-math.md`；明细日志 → `docs/status/math-log.md` |
+| **数学** | 段 0（测度与积分）在推进。路线（十段 / 看懂线 / 边界）→ `docs/reference/route-math.md`；明细日志 → `docs/logs/math-log.md` |
 | **工程** | `graphics` HEAD `a7f6da4`，ctest **17/17**（其中 `tensor` 一项是 24 条占位判据「如实钉住仍不可用」⇒ **有效覆盖 16/17**）。**测试基础设施 2026-10-30 换代完成**：依赖走 `graphics/deps.manifest` + `scripts/fetch_deps.sh`（gtest 1.15.2，pin sha256）；用例注册分 `graphics_add_gtest` / `graphics_add_legacy_test` 两套，**已迁移 16/17**（唯一 legacy 是 `tensor`，迁移与实现合并做；`quaternion` 用 `TYPED_TEST` 保 double/float 双域）；覆盖率走 `./graphics/run_tests.sh --coverage`（gcovr，分母只算 `src/`，首次实测行 **79.2%** / 分支 35.7%）；Python 侧 `uv run pytest` 有 3 条 RK4 数值判据（`pyapps/tests/`）。`tensor` 的 24 条判据仍是"断言 throw"占位（文件里 `throw` **语句** **37 处** —— 其中 36 处是「待实现」占位、1 处是 `invalid_argument` 契约检查；`待实现` 63 处。2026-10-30 复测，只数语句不数注释）；`quat` **已全部落地**（9 个入口无占位，剩 5 处 `throw` 全是契约性：2 处 `domain_error` + 3 处 `invalid_argument`），验收 **160 项**。**`src/math/` 目录不存在**（`ode.hpp` 未建）。**2026-10-28 核实：`/tmp/tensor.full.{hpp,cpp}` 与 `.wip-tensor/` 均已空 —— 该 887 行备份已于 10-25 按用户指示删除，实现张量须从零，勿再找** |
 | **pyapps** | G1–G6（球面）+ R1–R6（旋转）十二脚本已落地、复跑通过，图 13 张 → `learning-todo/imgs/{geo,rot}/` |
 | **笔记** | `math-notebook/main.pdf` 112 页；编译必须 `-pdfxe`（`-pdf` 会卡在交互输入） |
@@ -38,7 +38,7 @@
 
 > **2026-09-22 修正**：本表原先写「L1 第 3 关 —— 外测度已学、勒贝格积分刚学」，
 > 与当时数学线日志的「外测度 / Carathéodory **未接触**」**互相矛盾**。
-> 已改为**只留指针不做重复记录** —— 数学线的关卡状态一律以 `docs/status/math-log.md` 为准。
+> 已改为**只留指针不做重复记录** —— 数学线的关卡状态一律以 `docs/logs/math-log.md` 为准。
 > 同日用户确认：**外测度确已学**，滞后的是日志一侧，已一并更新。
 
 **更新方式**：每次会话用户报「学到哪 / 写到哪」→ 改上表 + 在第 6 节日志追加一条。

@@ -30,12 +30,12 @@
 > | `learning-todo/matrix.md`、`docs/matrix.md` | **已彻底删除**。三处接管：红线 → `docs/standard/02-redlines.md` §0；**数值契约（除零/容差/错误类型/布局）→ `docs/standard/01-numerics.md`**；张量契约 → `tensor.hpp` 头注释。**源码里的 `matrix.md §N` 是历史出处，不是可跳转链接**，解码表见 `docs/standard/01-numerics.md` §9 |
 > | `learning-todo/route-math.md` | `docs/reference/route-math.md` |
 > | `learning-todo/interview-depth.md` → `docs/interview-depth.md` | **两处都已删除（2026-10-28）**：并入 **`docs/reference/interview-map.md` §5（面试深度 6 问）/ §6（不做）** |
-> | `learning-todo/ns-progress.md` | `docs/status/math-log.md` |
+> | `learning-todo/ns-progress.md` | `docs/logs/math-log.md` |
 > | `learning-todo/{math-plan,fan-plan,lie-plan}.md` | `docs/reference/route-math.md`（口径警告在 `docs/runbook/pitfalls.md`） |
 > | `learning-todo/stage1-wrapup.md` | `NOW.md` + `docs/reference/interview-map.md` |
 > | `graphics/plan.md` | 红线 → `docs/standard/02-redlines.md` §0；`V*` 编号对照 → §4 |
 >
-> **`docs/logs/` 与 `docs/status/math-log.md` 的历史条目仍按这些旧路径引用** —— 那些引用现在指向
+> **`docs/logs/` 与 `docs/logs/math-log.md` 的历史条目仍按这些旧路径引用** —— 那些引用现在指向
 > 不存在的文件，**属于历史记录，不要修**（改历史等于造假）。
 
 **真源约定（避免重复维护）**：同一条事实只在一个文件里定义，别处只引用不重述。
@@ -53,7 +53,7 @@
 | **滚动** | `NOW.md`（**唯一**） | 可以写"接下来做什么"。1–3 周一版，过期**整篇重写**，不追加、不归档、不留历史 |
 | **契约/参考** | `README.md`、`CONTRIBUTING.md`、`docs/INDEX.md`（**唯一文档地图**）、`docs/standard/`（01–05 开发手册）、`docs/context/`、`docs/reference/`、`docs/runbook/`、`graphics/demo/pyapps/tensor-convention.md` | **只写"是什么"。禁止写：下一步、阶段编号、月份、时间表、进度、验收关卡**。**改这里任何文件的增删或改名，必须同步 `docs/INDEX.md` §1** |
 | **状态台账** | `docs/status/engineering-readiness.md`（就绪度，**唯一**）、`docs/status/dev-progress.md`（现状指针） | 允许写**状态（带实测日期）+ 判据 + 阻塞关系**；`P0/P1/P2` 只表示「谁挡住谁」，**不表示先后安排**。**仍禁写**时间、排期、阶段编号、月份。**每行必须带「现状」列** —— 缺了它就不是台账，是愿望清单。**更新触发**：某行状态变了就只改那一行 + 改日期，**不做定期整体重写**（台账腐化的唯一形态是「状态变了但没改」） |
-| **历史** | `docs/logs/<YYYY-MM>.md`（按月的进度日志）、`docs/status/math-log.md`（数学线日志）、`CHANGELOG.md`（对外可见的能力变化）、`math-notebook/*.tex`、`learning-todo/imgs/` | append-only，可写日期与既成事实 |
+| **历史** | `docs/logs/<YYYY-MM>.md`（按月的进度日志）、`docs/logs/math-log.md`（数学线日志）、`CHANGELOG.md`（对外可见的能力变化）、`math-notebook/*.tex`、`learning-todo/imgs/` | append-only，可写日期与既成事实 |
 
 > **产物不进父仓**：二进制/大文件（PNG、会话 ipynb）→ `learning-todo/`（独立仓）。
 > 判断标准：**能进 git 的文本 → 父仓；二进制/大产物 → learning-todo。**
@@ -295,7 +295,7 @@ bl image generate --model qwen-image-3.0-pro --watermark false --size "2048*2048
   一键入口 `run_tests.sh`；`demo/apps/` 为**附加区**——现象演示，不注册 ctest，用 `run_apps.sh` 跑；
   `test/` 是早期 C 实验与 notebook，与 ctest 无关）
 - `learning-todo/`：**产物存档仓**（独立 git 仓，父仓不跟踪）。实际只有 `README.md` + `imgs/`
-  （图 59 MB）。**文档不放这里** —— 2026-10-26 已全部搬回父仓 `docs/`；数学日志 → `docs/status/math-log.md`。
+  （图 59 MB）。**文档不放这里** —— 2026-10-26 已全部搬回父仓 `docs/`；数学日志 → `docs/logs/math-log.md`。
 - `learning-viz/`：职责**收窄为计算/生成层**（Flask `/api/viz/*` + ImGui/matplotlib 本地渲染）；
   **不再承担笔记转换**（`notes_pipeline` 已移出）
 - `learning-web/`：笔记 web 化的全部落地：`build/`（转换，Python）+ `graph/`（语义边真源）

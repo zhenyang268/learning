@@ -127,7 +127,7 @@
 | 「验收体系怎么组织」 | `docs/standard/04-test-writing.md`（三层各防什么事故 + 目录规范 + 排障） |
 | 「踩过什么坑」 | `docs/runbook/pitfalls.md` |
 | 「git 环境坑 / remote 口径」 | `docs/runbook/env-git.md` |
-| 日志 | 进度 → `docs/logs/<YYYY-MM>.md`；数学 → `docs/status/math-log.md` |
+| 日志 | 进度 → `docs/logs/<YYYY-MM>.md`；数学 → `docs/logs/math-log.md` |
 
 ### 5.3 子仓（各自独立 git）
 

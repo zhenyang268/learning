@@ -27,10 +27,10 @@
 | **Agent 契约**<br>CONTRIBUTING + Style Guide | `AGENTS.md`<br>`CONTRIBUTING.md` | agent（前者）<br>人 + agent（后者） | 稳定。改动要同步三处（见 §5） |
 | **Standard / 规约手册**<br>开发计划 + 验证计划（ISO/IEC/IEEE 12207 + 29119） | `docs/standard/README.md`<br>`docs/standard/01-numerics.md`<br>`docs/standard/02-redlines.md`<br>`docs/standard/03-test-standard.md`<br>`docs/standard/04-test-writing.md`<br>`docs/standard/05-traceability.md` | 人 + agent | 稳定。**不加第六份**，新内容先问归 01–05 哪一章 |
 | **Onboarding / Context pack** | `docs/context/agent-context.md` | agent（换工具 / 换机器） | 稳定。**只聚合跨会话必需项，不复制技术细节** |
-| **Reference / 查阅表**<br>Handbook, API reference | `docs/reference/route-math.md`<br>`docs/reference/math-to-code.md`<br>`docs/reference/baseline-levels.md`<br>`docs/reference/interview-map.md`<br>`docs/reference/eng-competency.md`<br>`docs/reference/learning.md`<br>`graphics/demo/pyapps/tensor-convention.md` | 人 | 稳定。**只写「是什么」**，禁写进度与时间 |
+| **Reference / 查阅表**<br>Handbook, API reference | `docs/reference/route-math.md`<br>`docs/reference/math-to-code.md`<br>`docs/reference/baseline-levels.md`<br>`docs/reference/interview-map.md`<br>`docs/reference/eng-competency.md`<br>`docs/reference/learning.md`（**Handbook：数学习题库，笔记类**，不参与判据/门禁纪律）<br>`graphics/demo/pyapps/tensor-convention.md` | 人 | 稳定。**只写「是什么」**，禁写进度与时间 |
 | **Runbook / 排障**<br>RUNBOOK, TROUBLESHOOTING | `docs/runbook/env-git.md`<br>`docs/runbook/pitfalls.md`<br>`docs/runbook/doc-checkup.md` | 人 + agent | **追加为主**。踩到新坑就加一条，不改旧条目 |
-| **Status / Roadmap**<br>ROADMAP, STATUS | `NOW.md`（滚动）<br>`docs/status/dev-progress.md`<br>`docs/status/engineering-readiness.md`<br>`docs/status/math-log.md` | 人 + agent | **会腐化，各有触发条件**（见 §3）。这类是唯一需要主动维护的 |
-| **Log / Postmortem**<br>CHANGELOG, incident log | `CHANGELOG.md`<br>`docs/logs/<YYYY-MM>.md`<br>`docs/logs/dev-progress-status-2026-10-15.md` | 人 | **append-only，最新在上，不改旧条目** |
+| **Status / Roadmap**<br>ROADMAP, STATUS | `NOW.md`（滚动）<br>`docs/status/dev-progress.md`<br>`docs/status/engineering-readiness.md`<br>`docs/status/doc-register.md`（哪份文档最久没动，git 口径） | 人 + agent | **会腐化，各有触发条件**（见 §3）。这类是唯一需要主动维护的 |
+| **Log / Postmortem**<br>CHANGELOG, incident log | `CHANGELOG.md`<br>`docs/logs/<YYYY-MM>.md`<br>`docs/logs/math-log.md`（数学线会话日志）<br>`docs/logs/dev-progress-status-2026-10-15.md` | 人 | **append-only，最新在上，不改旧条目** |
 | **兄弟仓（不属本仓）** | `learning-web/AGENTS.md`<br>`learning-web/DESIGN.md`<br>`11408-notebook/{LEARNING,PROGRESS,AGENTS}.md`<br>`learning-408/README.md` | 人 | 各自仓内维护；**只能用绝对路径访问** |
 
 ---
@@ -46,7 +46,7 @@
 | 交付 / 收口前 | `03-test-standard.md` §4 门禁 G1–G8 | 同章 §8 一页检查表 |
 | 想知道某条规矩的**来历** | `02-redlines.md` | `docs/runbook/pitfalls.md` |
 | **现在做什么** | `NOW.md` | `docs/status/dev-progress.md` §0 |
-| 学到哪了 | `docs/status/math-log.md` | `docs/reference/route-math.md`（该学什么） |
+| 学到哪了 | `docs/logs/math-log.md` | `docs/reference/route-math.md`（该学什么） |
 | 什么算「做到了」 | `docs/status/engineering-readiness.md` | `docs/reference/baseline-levels.md`（我到哪一档） |
 | git 出问题 / 要跑危险命令 | `docs/runbook/env-git.md` §三 | — |
 | 新会话 / 换工具 / 换机器 | `docs/context/agent-context.md` | — |
@@ -83,7 +83,7 @@
 | 接下来做什么（**唯一**） | `NOW.md` |
 | 现在大致在哪（不含下一步） | `docs/status/dev-progress.md` §0 |
 | 什么算做到了、求职证据 | `docs/status/engineering-readiness.md` |
-| 学过什么（数学线明细） | `docs/status/math-log.md` |
+| 学过什么（数学线明细） | `docs/logs/math-log.md` |
 | 哪天做过什么 | `docs/logs/<YYYY-MM>.md` |
 
 > **本文件只记「哪个文件是什么」，不复制任何事实。** 看到本文件里有具体数字或结论，就是写错了。
@@ -119,7 +119,7 @@
 | `docs/route-math.md` / `math-to-code.md` / `baseline-levels.md` / `interview-map.md` / `eng-competency.md` | `docs/reference/…` |
 | `docs/env-git.md` / `pitfalls.md` / `doc-checkup.md` | `docs/runbook/…` |
 | `docs/prompt-gtest-migration.md` | `docs/playbook/…` → **2026-10-31 已删除**（迁移收口：写法规则在 `docs/standard/04-test-writing.md` §5.7，git 侧在 `docs/runbook/env-git.md` §3.5） |
-| `dev-progress.md`（根） / `docs/engineering-readiness.md` / `docs/math-log.md` | `docs/status/…` |
+| `dev-progress.md`（根） / `docs/engineering-readiness.md` | `docs/status/…`；`docs/math-log.md` → `docs/logs/`（日志归日志） |
 
 ### 2026-10-31（同日，更早）：五份真源合成 `docs/standard/`
 

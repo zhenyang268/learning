@@ -5,7 +5,7 @@
 
 下面每一条都是本仓**已经发生过**的漂移类型，逐条带修过的例子，照单核对即可。
 
-1. **`docs/status/dev-progress.md` 的勾选/复述 ↔ `docs/status/math-log.md`**
+1. **`docs/status/dev-progress.md` 的勾选/复述 ↔ `docs/logs/math-log.md`**
    —— 数学线明细只能存在于后者，前者只留指针。（2026-09-23 修过一次：§4 的 `- [ ]` 清单长期挂着
    「外测度未学」，与 §0 指针矛盾。）
 2. **入口文件体积** —— `AGENTS.md` 目标 ≤ 15 KB。超阈值时把「低频 / 可外移的细节」搬进 `docs/`

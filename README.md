@@ -148,7 +148,7 @@ learning/                        viz/                        web/
 |---|---|
 | 知道**现在做什么** | `NOW.md`（全仓唯一滚动文件） |
 | 知道**代码 / 测试怎么写、怎么验** | `docs/standard/README.md`（开发手册 01–05 门户） |
-| 知道**学到哪 / 该学什么** | `docs/status/math-log.md`、`docs/reference/route-math.md` |
+| 知道**学到哪 / 该学什么** | `docs/logs/math-log.md`、`docs/reference/route-math.md` |
 | 知道**什么算「做到了」** | `docs/status/engineering-readiness.md`、`docs/reference/baseline-levels.md` |
 | **找某个具体文档** | `docs/INDEX.md` §1 |
 
