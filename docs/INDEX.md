@@ -27,7 +27,7 @@
 | **Agent 契约**<br>CONTRIBUTING + Style Guide | `AGENTS.md`<br>`CONTRIBUTING.md` | agent（前者）<br>人 + agent（后者） | 稳定。改动要同步三处（见 §5） |
 | **Standard / 规约手册**<br>开发计划 + 验证计划（ISO/IEC/IEEE 12207 + 29119） | `docs/standard/README.md`<br>`docs/standard/01-numerics.md`<br>`docs/standard/02-redlines.md`<br>`docs/standard/03-test-standard.md`<br>`docs/standard/04-test-writing.md`<br>`docs/standard/05-traceability.md` | 人 + agent | 稳定。**不加第六份**，新内容先问归 01–05 哪一章 |
 | **Onboarding / Context pack** | `docs/context/agent-context.md` | agent（换工具 / 换机器） | 稳定。**只聚合跨会话必需项，不复制技术细节** |
-| **Design / 设计说明**<br>SAD-lite, design doc | `docs/design/ue5-pipeline-v0.1.md`（C++→UE5 管线与游戏形态，**v0.1 未定稿**） | 人 + agent | **按里程碑迭代**；未定项用 `[待补]` 标注，定稿后转 v1.0 |
+| **Design / 设计说明**<br>SAD-lite, design doc | `docs/design/ue5-pipeline.md`（C++→UE5 管线 + 书柜框架 + 游戏形态，**v0.2 待确认**） | 人 + agent | **按里程碑迭代**；未定项用 `[待补]` 标注，定稿后转 v1.0 |
 | **Reference / 查阅表**<br>Handbook, API reference | `docs/reference/route-math.md`<br>`docs/reference/math-to-code.md`<br>`docs/reference/baseline-levels.md`<br>`docs/reference/interview-map.md`<br>`docs/reference/eng-competency.md`<br>`docs/reference/learning.md`（**Handbook：数学习题库，笔记类**，不参与判据/门禁纪律）<br>`graphics/demo/pyapps/tensor-convention.md` | 人 | 稳定。**只写「是什么」**，禁写进度与时间 |
 | **Runbook / 排障**<br>RUNBOOK, TROUBLESHOOTING | `docs/runbook/env-git.md`<br>`docs/runbook/pitfalls.md`<br>`docs/runbook/doc-checkup.md` | 人 + agent | **追加为主**。踩到新坑就加一条，不改旧条目 |
 | **Status / Roadmap**<br>ROADMAP, STATUS | `NOW.md`（滚动）<br>`docs/status/dev-progress.md`<br>`docs/status/engineering-readiness.md`<br>`docs/status/doc-register.md`（哪份文档最久没动，git 口径） | 人 + agent | **会腐化，各有触发条件**（见 §3）。这类是唯一需要主动维护的 |
