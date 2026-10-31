@@ -24,13 +24,13 @@ done | sort -k2
 | 3 | 2026-10-28 | Log | `docs/logs/dev-progress-status-2026-10-15.md` |
 | 3 | 2026-10-28 | 其他 | `graphics/demo/pyapps/sphere/report.md` |
 | 0 | 2026-10-31 | Agent 契约 | `AGENTS.md` |
-| 0 | 2026-10-31 | 其他 | `CHANGELOG.md` |
+| 0 | 2026-10-31 | Log | `CHANGELOG.md` |
 | 0 | 2026-10-31 | Agent 契约 | `CONTRIBUTING.md` |
-| 0 | 2026-10-31 | 其他 | `NOW.md` |
-| 0 | 2026-10-31 | 其他 | `README.md` |
-| 0 | 2026-10-31 | Compliance | `THIRD_PARTY.md` |
-| 0 | 2026-10-31 | Index | `docs/INDEX.md` |
-| 0 | 2026-10-31 | Context | `docs/context/agent-context.md` |
+| 0 | 2026-10-31 | Status | `NOW.md` |
+| 0 | 2026-10-31 | Index | `README.md` |
+| 0 | 2026-10-31 | 其他 | `THIRD_PARTY.md` |
+| 0 | 2026-10-31 | 其他 | `docs/INDEX.md` |
+| 0 | 2026-10-31 | Agent 契约 | `docs/context/agent-context.md` |
 | 0 | 2026-10-31 | Design | `docs/design/ue5-pipeline.md` |
 | 0 | 2026-10-31 | Log | `docs/logs/2026-10.md` |
 | 0 | 2026-10-31 | Log | `docs/logs/math-log.md` |
@@ -39,7 +39,6 @@ done | sort -k2
 | 0 | 2026-10-31 | Reference | `docs/reference/interview-map.md` |
 | 0 | 2026-10-31 | Reference | `docs/reference/learning.md` |
 | 0 | 2026-10-31 | Reference | `docs/reference/math-to-code.md` |
-| 0 | 2026-10-31 | Reference | `docs/reference/route-math.md` |
 | 0 | 2026-10-31 | Runbook | `docs/runbook/doc-checkup.md` |
 | 0 | 2026-10-31 | Runbook | `docs/runbook/env-git.md` |
 | 0 | 2026-10-31 | Runbook | `docs/runbook/pitfalls.md` |
@@ -53,6 +52,8 @@ done | sort -k2
 | 0 | 2026-10-31 | Status | `docs/status/doc-register.md` |
 | 0 | 2026-10-31 | Status | `docs/status/engineering-readiness.md` |
 | 0 | 2026-10-31 | 其他 | `graphics/demo/pyapps/tensor-convention.md` |
+| — | **未提交** | Reference | `docs/reference/capability-coverage.md` |
+| — | **未提交** | Reference | `docs/reference/math-criteria.md` |
 
 ## 读法与阈值
 

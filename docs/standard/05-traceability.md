@@ -413,7 +413,7 @@ done
 | 「除零/容差/错误类型/布局」这些**硬约束** | `docs/standard/01-numerics.md` |
 | 「这个接口被什么测了、判据多少项」 | **本文** |
 | 「接下来做什么」 | 根 `NOW.md` |
-| 「数学路线上这个件对应哪一段」 | `docs/reference/route-math.md` |
+| 「这个件由哪条 `E` / 哪个 `W` 承担」 | `docs/reference/capability-coverage.md` |
 | 「这个件的工程水平算几档」 | `docs/reference/baseline-levels.md` + `docs/reference/eng-competency.md` |
 
 **一句话**：`docs/standard/02-redlines.md` 说**怎么验**，`docs/standard/01-numerics.md` 说**必须满足什么**，

@@ -73,7 +73,7 @@ Python 侧：`uv run pytest` 必须通过。
 |---|---|
 | `docs/standard/` 任一章 | `docs/INDEX.md` §4 真源分工表、`docs/context/agent-context.md` §5 真源地图、`docs/logs/<月>.md` 记一条 |
 | 任何文件的**增删或改名** | `docs/INDEX.md` §1 两轴表与 §6 迁移沿革（**唯一文档地图**） |
-| 任何**口径或事实**变化 | `docs/logs/<月>.md`（最新在上）+ 对应真源文件 |
+| **口径**变化（推翻旧说法 / 改判据 / 改契约） | `docs/logs/<月>.md` **一行制**（最新在上）+ 对应真源文件；**格式与「什么值得写」→ `AGENTS.md` §一** |
 | 文档大改之后 | 过一遍 `docs/runbook/doc-checkup.md` |
 
 > **`docs/logs/` 里的旧路径不许改** —— 那是当时的真实状态，改历史等于造假。

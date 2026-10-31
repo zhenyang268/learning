@@ -3,7 +3,8 @@
 > **定位**：只写「代码必须满足什么」，**不写做什么、不写顺序、不写进度**。
 > 本文是 **`docs/matrix.md`（1197 行，2026-10-28 删除）里数值契约部分的接管者**。
 > 排期见根 `NOW.md`｜怎么算通过见 `docs/standard/02-redlines.md`｜接口↔测试追溯见 `docs/standard/05-traceability.md`｜
-> 数学路线见 `docs/reference/route-math.md`。
+> 数学**不再有路线**：某件工程物要哪些数学 → `docs/reference/capability-coverage.md` §2.7（`E` 层）；
+> 「什么叫看懂」与「什么不做」→ `docs/reference/math-criteria.md`。
 >
 > **为什么要有这份文件**：`matrix.md` 删掉后，源码里还留着 60 多处 `matrix.md §N` 的引用
 > （那是历史出处，不是可跳转链接）。这些引用背后**有一部分不是"理由"而是"契约"**——

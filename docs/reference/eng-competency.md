@@ -4,7 +4,7 @@
 > **不写**：顺序、期限、优先级、里程碑、阶段划分 —— 那些是计划，只允许出现在根 `NOW.md`。
 > **不写**：「你应该做什么」。只写判据，选择权在你。
 >
-> 相关：数学侧 → `docs/reference/route-math.md`；验收判据 → `docs/standard/02-redlines.md`；
+> 相关：数学侧判据 → `docs/reference/math-criteria.md`；验收判据 → `docs/standard/02-redlines.md`；
 > **面试问答与不做的边界 → `docs/reference/interview-map.md` §5 / §6**；踩坑 → `docs/runbook/pitfalls.md`。
 >
 > **⚠️ 本文件的覆盖边界（2026-10-28 澄清）**：本文只写**「工程 60/80」**（= 能做出来），

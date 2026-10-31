@@ -4,7 +4,7 @@
 > 给 agent 的协作规约、目录分层与硬规则全部在 **`AGENTS.md`**（每 session 自动加载），本文不重复。
 >
 > **真源约定**：**现在做什么 → `NOW.md`**（唯一滚动文件）｜ 进度与历史 → `docs/status/dev-progress.md` ｜
-> 验收判据 → `docs/standard/02-redlines.md` ｜ 数学地图 → `docs/reference/route-math.md` ｜
+> 验收判据 → `docs/standard/02-redlines.md` ｜ 数学判据 → `docs/reference/math-criteria.md` ｜
 > 红线 → `docs/standard/02-redlines.md` §0，设计理由 → 各头文件顶部注释 ｜ 踩坑与口径 → `docs/runbook/pitfalls.md`。
 >
 > **不再维护大阶段计划**（阶段 1–6 / 八刀 / 扇面切片 / 六阶段读书表已于 2026-10-26 全部退役）。
@@ -148,7 +148,7 @@ learning/                        viz/                        web/
 |---|---|
 | 知道**现在做什么** | `NOW.md`（全仓唯一滚动文件） |
 | 知道**代码 / 测试怎么写、怎么验** | `docs/standard/README.md`（开发手册 01–05 门户） |
-| 知道**学到哪 / 该学什么** | `docs/logs/math-log.md`、`docs/reference/route-math.md` |
+| 知道**学到哪** | `docs/logs/math-log.md` |
 | 知道**什么算「做到了」** | `docs/status/engineering-readiness.md`、`docs/reference/baseline-levels.md` |
 | **找某个具体文档** | `docs/INDEX.md` §1 |
 

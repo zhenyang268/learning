@@ -117,7 +117,7 @@
 | 「这个方向做到什么程度算 60/80/90」 | `docs/reference/baseline-levels.md`（**三档定义唯一真源** §0.2；四条学科线 §1–§4） |
 | 「某个岗位要求哪些能力到哪档」 | `docs/reference/interview-map.md`（三方向矩阵；§5 面试深度 6 问、§6 明确不做） |
 | 「工程四赛道检查点」 | `docs/reference/eng-competency.md`（CAE/HPC/几何/渲染；**不重写三档定义**） |
-| 「数学学什么、什么顺序」 | `docs/reference/route-math.md`（十段地图 + 看懂线）；题库 → `docs/reference/learning.md` |
+| 「数学怎么算看懂 / 什么不做」 | `docs/reference/math-criteria.md`；**数学没有路线**，某件工程物要哪些数学 → `docs/reference/capability-coverage.md` §2.7 |
 | 「数学对象怎么变成代码」 | `docs/reference/math-to-code.md` |
 | **「代码必须满足什么」** | `docs/standard/01-numerics.md`（除零两层 `D12`、容差体系、错误类型三分、布局） |
 | **「规范和标准在哪」** | **`docs/standard/`（开发手册，五章）**：01 数值契约 / 02 红线+判据来历 / 03 测试标准 / 04 用例怎么写 / 05 可追溯。**入口是 `docs/standard/README.md`** |
@@ -212,6 +212,6 @@ CodeBuddy 的用户级落点是 **`~/.codebuddy/CODEBUDDY.md`**（官方 6 级�
 ## 附：本文不复制的内容（去真源读）
 
 技术契约（`D7`/`D12`/`D16`/`D19` 的完整条文）· 容差阈值表 · 判据五条 ·
-31 个接口的测试映射 · 四线 × 三档的全部检查点 · 十段数学路线 · 历史日志正文。
+31 个接口的测试映射 · 四线 × 三档的全部检查点 · 25 条能力接口的完整表格 · 历史日志正文。
 
 **这些都在 §5 的指针里。复制进本文就等于制造第二份会漂移的副本。**

@@ -6,7 +6,7 @@
 > - 本文只回答**「整体现在大致在哪」**（§0 现状表）+ Gate 门槛（§2）+ 里程碑（§5）。
 > - **「接下来做什么」只在根 `NOW.md`** —— 本文不写下一步、不写顺序。
 > - **日志正文不在本文**：进度日志按月归档在 `docs/logs/<YYYY-MM>.md`（append-only，最新在上）。
-> - **验收判据** → `docs/standard/02-redlines.md`；**数学路线** → `docs/reference/route-math.md`；
+> - **验收判据** → `docs/standard/02-redlines.md`；**数学判据** → `docs/reference/math-criteria.md`；
 >   **设计理由** → 各头文件顶部注释；**踩坑** → `docs/runbook/pitfalls.md`。
 >
 > 分工（2026-10-23 用户明确）：**AI 只负责整个工程与文档** —— 排期 / 定门槛 / 验收阈值 /
@@ -22,7 +22,7 @@
 
 | 线 | 现状（只写既成事实） |
 |---|---|
-| **数学** | 段 0（测度与积分）在推进。路线（十段 / 看懂线 / 边界）→ `docs/reference/route-math.md`；明细日志 → `docs/logs/math-log.md` |
+| **数学** | **不再有路线**（十段表已于 2026-10-31 删除，口径：学到啥、用到啥、补啥）。判据与边界 → `docs/reference/math-criteria.md`；**某件工程物要哪些数学 → `docs/reference/capability-coverage.md` §2.7（`E` 层）**；明细日志 → `docs/logs/math-log.md` |
 | **工程** | `graphics` HEAD `a7f6da4`，ctest **17/17**（其中 `tensor` 一项是 24 条占位判据「如实钉住仍不可用」⇒ **有效覆盖 16/17**）。**测试基础设施 2026-10-30 换代完成**：依赖走 `graphics/deps.manifest` + `scripts/fetch_deps.sh`（gtest 1.15.2，pin sha256）；用例注册分 `graphics_add_gtest` / `graphics_add_legacy_test` 两套，**已迁移 16/17**（唯一 legacy 是 `tensor`，迁移与实现合并做；`quaternion` 用 `TYPED_TEST` 保 double/float 双域）；覆盖率走 `./graphics/run_tests.sh --coverage`（gcovr，分母只算 `src/`，首次实测行 **79.2%** / 分支 35.7%）；Python 侧 `uv run pytest` 有 3 条 RK4 数值判据（`pyapps/tests/`）。`tensor` 的 24 条判据仍是"断言 throw"占位（文件里 `throw` **语句** **37 处** —— 其中 36 处是「待实现」占位、1 处是 `invalid_argument` 契约检查；`待实现` 63 处。2026-10-30 复测，只数语句不数注释）；`quat` **已全部落地**（9 个入口无占位，剩 5 处 `throw` 全是契约性：2 处 `domain_error` + 3 处 `invalid_argument`），验收 **160 项**。**`src/math/` 目录不存在**（`ode.hpp` 未建）。**2026-10-28 核实：`/tmp/tensor.full.{hpp,cpp}` 与 `.wip-tensor/` 均已空 —— 该 887 行备份已于 10-25 按用户指示删除，实现张量须从零，勿再找** |
 | **pyapps** | G1–G6（球面）+ R1–R6（旋转）十二脚本已落地、复跑通过，图 13 张 → `learning-todo/imgs/{geo,rot}/` |
 | **笔记** | `math-notebook/main.pdf` 112 页；编译必须 `-pdfxe`（`-pdf` 会卡在交互输入） |
@@ -32,7 +32,7 @@
 
 > **已删除（2026-10-26）**：`graphics/plan.md`、`learning-todo/{math-plan,fan-plan,lie-plan,stage1-wrapup}.md`
 > 连同文档迁走后留下的跳转页，全部删除。内容现在在根 `NOW.md` / `docs/standard/02-redlines.md` /
-> `docs/reference/route-math.md` / `docs/runbook/pitfalls.md` / `docs/reference/interview-map.md`。
+> `docs/reference/math-criteria.md` / `docs/runbook/pitfalls.md` / `docs/reference/interview-map.md`。
 > （`docs/interview-depth.md` 也已于 2026-10-28 并入 `docs/reference/interview-map.md` §5/§6。）
 > `docs/logs/` 里的历史条目仍按旧路径引用 —— **属历史记录，不要修**。
 
@@ -53,13 +53,14 @@
 **规则**：
 
 1. **问「现在做什么」→ 只看根 `NOW.md`。** 任何 session 都**不许**从别的文件里反推待办。
-2. 「共用五件」（见 `docs/reference/route-math.md` §7）**不是待办**，是「数学段 → 工程件」的映射参考：
-   用来判断「这件东西属于哪一段」，**不决定先后**。
+2. 「主干五件」（`ode.hpp` / `pde.hpp` / `fourier.hpp` / `Tensor` / `LaplacianMatrix`）**不是待办**，
+   是「被多条 `S` 场景共用」的载体，归属见 `docs/reference/capability-coverage.md`（§2 载体 + §2.7 方程）。
+   **不决定先后**。
 3. 本文件 §4 里若还残留"下一版基线"之类**顺序性**内容，一律视为过期。发现即删，
    **不要搬进 `NOW.md`** —— 需要时由用户当次决定。
 
 **历史结论保留一句**（供考古）：三份清单唯一的交集是 **`math/ode.hpp`** —— 无论按哪种口径它都第一，
-因为它同时是 Gate A 的最后一块、变分段（段 5）的曲线出口、CAE 60 的第一件。
+因为它同时是 Gate A 的最后一块、变分/ODE 的曲线出口、CAE 60 的第一件。
 
 > **一句话**：**`ode.hpp` 是三份清单唯一的交集，因此无论看哪份它都排第一。**
 
@@ -75,19 +76,18 @@
 
 ## 2. 小项目启动门槛（Gate）
 
-> **⚠️ 2026-10-23 口径更新**：数学路线已改为 `docs/reference/route-math.md` 的**十段表**
-> （原 L0–L5 作废）。**真正的关卡从「L1 完成」挪到「段 5 变分两出口」** ——
-> 那里是「能读教材」与「能读场方程」的分界。
-> 下表按新段号重定义；旧 Gate A/B/C 的数学条件**作废**。
+> **2026-10-31 口径更新**：**数学不再有段号**（十段表已删除）。门槛改挂**能力接口 `IF-*`**
+> （定义见 `docs/reference/capability-coverage.md` §1）。这样门槛与工程件共用一个编号体系，
+> 不再出现「按段号对不上代码」的情况。旧 Gate 的「段 N」条件**作废**。
 
-| 门槛 | 数学（按 `docs/reference/route-math.md` 段号） | 工程 | 解锁的小项目 |
+| 门槛 | 能力接口（`IF-*`） | 工程（`E` / `W`） | 解锁的 `S` 场景 |
 |---|---|---|---|
-| **Gate A** | 段 0（测度积分）+ ODE 数值解直觉（Euler/RK4/Verlet） | matrix 改造 ✔ + 最小 linalg（LU/solve）+ **一个积分器（`ode.hpp`）** | 动力系统可视化：单摆 / 行星轨道 / 双摆 / N 体 |
-| **Gate B** | 段 1–2（概率三件 + L²/傅里叶）+ 段 5 前半（δ 规则、EL） | Gate A + FDM 基础（`pde.hpp`）+ `fourier.hpp` | PDE 可视化：热方程（图像模糊）、波动（鼓膜） |
-| **Gate C** ★真关卡 | **段 5 全程**（两出口 + 边界项 + Noether）+ 段 3–4（泛函/Sobolev） | 阶段 4 完整（`pde.hpp` + 边界条件组装 + CG） | 弱解类（通往 NS / 场方程） |
-| **Gate D** | 段 6–7（流形与张量场、联络与曲率） | `Tensor`/`TensorView` + `Einsum` 薄层 | GR 侧：测地线、曲率、场方程数值 |
+| **Gate A** | `IF-A1` 测度与积分交换 · `IF-B3` 时间积分 | `ode.hpp`（`E-ODE-1`/`E-ODE-2`，`W2`） | `S-MECH-3B` `S-MECH-CHAOS` `S-MECH-RIGID` |
+| **Gate B** | `IF-A2` $L^2$/正交基 · `IF-A3` 条件期望 · `IF-B1` 卷积 · `IF-B2` 采样 | `pde.hpp` + `fourier.hpp`（`W5` `W3`） | `S-HEAT` `S-WAVE-MODE` `S-OPT-DIFF` |
+| **Gate C** ★真关卡 | `IF-A4` 弱形式 · `IF-A5` 谱分解 · `IF-B4` 条件数 | `pde.hpp` + 边界组装 + CG（`W5a` `W5b`） | `S-ELEC` `S-FLUID` |
+| **Gate D** | `IF-C1` 李群 · `IF-C2` 张量 · `IF-C3` 微分几何 | `Tensor` + `geom.hpp`（`W1` `W7`） | `S-TENSOR` `S-GEO-SPHERE` `S-REL-GR` |
 
-> **第一个小项目定在 Gate A**；数学线继续按 `docs/reference/route-math.md` 的十段推进，不互相阻塞。
+> **第一个小项目定在 Gate A**；数学只在某个 `E` 需要时补，不再有独立推进节奏（2026-10-31 口径）。
 >
 > **共用的「主干五件」**（`ode.hpp` / `pde.hpp` / `fourier.hpp` / `Tensor+Einsum` /
 > `LaplacianMatrix`）是 **CG / GR / NS 三条支线全部共用**的。

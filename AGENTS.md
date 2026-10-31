@@ -11,42 +11,18 @@
 按任务选入口、「一条事实只在一个文件里定义」全仓分工表、冲突优先级）。
 **本节不再重复维护逐文件表** —— 同一张表维护两处必然漂移。
 
-只在此保留「三十秒分流」：
+**按任务找入口 → `docs/INDEX.md` §2**（含「现在做什么 / 写到哪 / 怎么验 / 找某份文档」全部分流）。
+**已删除路径 → `docs/INDEX.md` §6 迁移沿革** —— 那里是唯一一份，本节不重复；
+`docs/logs/` 里的旧路径引用**属历史记录，不要修**（改历史等于造假）。
 
-| 你要干什么 | 直接读 |
-|---|---|
-| 人，第一次看这个仓 | `README.md` |
-| agent，新会话开场 | 本文件 →（需要时）`docs/context/agent-context.md` |
-| **现在做什么**（全仓唯一滚动文件） | `NOW.md` |
-| 怎么写 / 怎么验（规约手册 01–05） | `docs/standard/README.md` |
-| 找某个具体文档、判断它属哪类 | `docs/INDEX.md` §1 |
-| 现在大致在哪 / 什么算做到了 | `docs/status/dev-progress.md`、`docs/status/engineering-readiness.md` |
-| 兄弟仓（独立 git 仓，**只能用绝对路径**） | `learning-web/`、`11408-notebook/`、`learning-408/` 各自的入口文件 |
-
-> **已删除（2026-10-26 / 10-28）** —— 下面这些路径**已不存在**，内容都已迁走，别再按旧路径找：
->
-> | 已删除 | 内容现在在哪 |
-> |---|---|
-> | `learning-todo/matrix.md`、`docs/matrix.md` | **已彻底删除**。三处接管：红线 → `docs/standard/02-redlines.md` §0；**数值契约（除零/容差/错误类型/布局）→ `docs/standard/01-numerics.md`**；张量契约 → `tensor.hpp` 头注释。**源码里的 `matrix.md §N` 是历史出处，不是可跳转链接**，解码表见 `docs/standard/01-numerics.md` §9 |
-> | `learning-todo/route-math.md` | `docs/reference/route-math.md` |
-> | `learning-todo/interview-depth.md` → `docs/interview-depth.md` | **两处都已删除（2026-10-28）**：并入 **`docs/reference/interview-map.md` §5（面试深度 6 问）/ §6（不做）** |
-> | `learning-todo/ns-progress.md` | `docs/logs/math-log.md` |
-> | `learning-todo/{math-plan,fan-plan,lie-plan}.md` | `docs/reference/route-math.md`（口径警告在 `docs/runbook/pitfalls.md`） |
-> | `learning-todo/stage1-wrapup.md` | `NOW.md` + `docs/reference/interview-map.md` |
-> | `graphics/plan.md` | 红线 → `docs/standard/02-redlines.md` §0；`V*` 编号对照 → §4 |
->
-> **`docs/logs/` 与 `docs/logs/math-log.md` 的历史条目仍按这些旧路径引用** —— 那些引用现在指向
-> 不存在的文件，**属于历史记录，不要修**（改历史等于造假）。
-
-**真源约定（避免重复维护）**：同一条事实只在一个文件里定义，别处只引用不重述。
-各主题的真源已在上表「内容」列标出，此处不再逐条复述。只额外强调三条：
-**引用 408 实践代码前必读 `learning-408/README.md`**（不许凭记忆编造路径）；
-**git 环境坑只写在 `docs/runbook/env-git.md`**；**判据与踩坑只写在 `docs/standard/02-redlines.md` + `docs/runbook/pitfalls.md`**。
+**真源约定**：同一条事实只在一个文件里定义，别处只引用不重述。全仓分工表 → `docs/INDEX.md` §4。
+三条最容易违反的：**引用 408 实践代码前必读 `learning-408/README.md`**（不许凭记忆编造路径）；
+**git 坑只在 `docs/runbook/env-git.md`**；**判据与踩坑只在 `02-redlines.md` + `pitfalls.md`**。
 
 ### 文档分三类（2026-10-26 定 —— 这是防腐化条款）
 
 用户原话：「大阶段的 plan 没有意义，我也不会按着他来。每段时间都要整理一次文档，没有意义。」
-据此把文档按**是否会腐化**分三类，越线即违规：
+据此按**是否会腐化**分三类，越线即违规：
 
 | 类 | 文件 | 允许写什么 |
 |---|---|---|
@@ -58,16 +34,19 @@
 > **产物不进父仓**：二进制/大文件（PNG、会话 ipynb）→ `learning-todo/`（独立仓）。
 > 判断标准：**能进 git 的文本 → 父仓；二进制/大产物 → learning-todo。**
 
-**日志写什么**（2026-10-28 用户要求精简。原话：「log 是不是只用持久化有用的信息？记录这么多 log 对于 agent 和我都没啥意义吧」）：
+**日志：一行制**（2026-10-31 用户定）。`docs/logs/` 的新条目只写一行：
 
-| 写 | 不写 |
-|---|---|
-| **踩了坑且下次会再踩**（现象 → 根因 → 解法） | 「我读了什么文件」「我改了哪几行」 |
-| **推翻了什么旧口径**（旧说法 → 新说法 → 为什么） | 过程的试错（除非试错本身有教训） |
-| **实测数字**（带条件：机器 / 规模 / 容差） | 计划与排期（那是 `NOW.md`） |
-| **误判与更正**（错在哪、怎么发现的） | 常规提交的流水账 |
+```
+- 2026-11-02 ｜ 一句话（做了什么 / 为什么） ｜ → 真源 §N
+```
 
-**判据一句话**：半年后的我看到这条，能不能少踩一次坑？不能就不写。
+**只写四类，全部带指针**：踩了坑（→ `pitfalls` §N）／推翻旧口径（→ `02`/`01` 编号）／
+实测数字（→ 真源）／误判与更正（→ 真源）。
+**不写**：「我读了什么文件」「我改了哪几行」、过程试错、计划排期、常规提交流水账。
+**判据**：半年后的我看到这条，能不能少踩一次坑？不能就不写。
+**唯一例外**：真源里没有的（动机、跨事件因果）可写 2–3 行，但必须标「无其它真源」——
+这是 log 存在的唯一理由（它按**事件**聚合，`git log` 按**改动**聚合）。
+**旧条目不改**（append-only），规则只约束 2026-10-31 之后。
 
 **禁止事项（硬规则）**：
 
@@ -75,12 +54,10 @@
    这类东西一律不再产生。要做的事只进 `NOW.md`，1–3 周为限。
 2. **不得周期性"整理文档"** —— 整理只在两种情况下发生：触犯 `docs/runbook/doc-checkup.md` 的某一条，
    或用户明确要求。**"定期梳理一遍"本身不是理由。**
-3. **旧路径不保留跳转页**（2026-10-26 用户改口径）。删/迁后 `docs/logs/` 里的历史引用会指向不存在的
-   文件 —— **那是历史记录，不许修，也不必补兼容层**。
-   **删前唯一必做的检查**：这个文件是否兼任**契约真源**（红线 / 判据 / 阈值 / 编号）？
-   是则先把那部分原样搬走（`docs/standard/02-redlines.md` §0）再删。
-   实例：`graphics/plan.md` 看着是"阶段计划"，实际 §0 是**设计红线 #1–#5 的唯一真源**，
-   已抢救进 `docs/standard/02-redlines.md` §0。⇒ **"看起来是计划"≠"只有计划"。**
+3. **旧路径不保留跳转页**。删/迁后 `docs/logs/` 的历史引用会指向不存在的文件 —— **那是历史记录，
+   不许修，也不必补兼容层**。**删前唯一必做的检查**：它是否兼任**契约真源**（红线 / 判据 / 阈值 / 编号）？
+   是则先把那部分搬走再删。实例：`graphics/plan.md` 看着是「阶段计划」，实际 §0 是**设计红线 #1–#5
+   的唯一真源**，已抢救进 `docs/standard/02-redlines.md` §0。⇒ **「看起来是计划」≠「只有计划」。**
 
 ---
 
@@ -97,15 +74,8 @@
 因此默认取向是：**严谨优先于速度，直觉优先于形式化。**
 特别复杂或纯技巧性的习题可以降级，但基础概念不允许含糊。
 
-### 工程落脚点与口径
-
-- **多仓结构与进度真源**：见 §一 文档地图 与 §七（子仓各自独立、父仓不跟踪、须绝对路径访问）。
-  用户原话：这些子仓「都是外部的子仓，只是放到一起方便编程」。
-- **不再提起的决定**：`graphics/` 定位偏窄这件事用户已明确决定「保持现状」——
-  **不要再提**，也不要在排期建议里隐含否定它。
-- **两条通用工程事故的本仓实例**（通用规则在用户级 `MEMORY.md`，实例见 `.workbuddy/memory/2026-10-17.md`）：
-  ① 「读—改—写」脚本不幂等 ⇒ `graphics/demo/linalg/expm.cpp` 的 `[E]` 段被插两遍、`redefinition` 构建失败；
-  ② 整文件 Write 覆盖未提交 WIP 后，靠 VSCode 本地历史恢复 `graphics/src/linalg/solve.hpp`（2026-10-14）。
+- **不再提起**：`graphics/` 定位偏窄这件事用户已决定「保持现状」，**不要再提**，
+  也不要在给建议时隐含否定它。
 
 ---
 
@@ -123,7 +93,6 @@ ctest --test-dir graphics/build --output-on-failure   # 跑 C++ 测试
                                             #   -c 从零构建 | -d 打各用例内部明细 | -w 开 -Wall -Wextra
                                             #   --coverage 出 gcovr 报告(分母只算 src/) | -h 帮助
 latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 math-notebook/ 下执行；引擎坑见 §七）
-bl image generate --model qwen-image-3.0-pro --watermark false --size "2048*2048"
 ```
 
 ---
@@ -144,17 +113,16 @@ bl image generate --model qwen-image-3.0-pro --watermark false --size "2048*2048
   > 历史改名（`B_algbra`→`B_algebra`、`M_addtion`→`M_addition`、计算必修 `G1`–`G9`→`P1`–`P9`）
   > 见 `docs/runbook/doc-checkup.md` §历史改名记录；见到旧名按新名理解。
 - `§NN.N` = **编译后**的全局章节号（`main.pdf` 里的编号），见下方警告
-- `L0`–`L5` = **已废弃**的 NS 学习路线关卡（2026-10-23 被十段表取代，十段表见 `docs/reference/route-math.md`）。
-  旧文里见到按层理解即可，**不要再使用**。
-- `V1.1`–`V6.4` = **已退役**的验收项编号（2026-10-26）。对照表见 `docs/standard/02-redlines.md` §4，
-  **只为读懂旧日志存在，不表示任何计划**。
-- `Gate A/B/C` = `docs/status/dev-progress.md` 的小项目启动门槛（数学与工程的**双条件**）
+- `L0`–`L5`、十段表、`V1.1`–`V6.4` = **全部已废弃 / 退役**，**只为读懂旧日志存在**（对照表
+  `docs/standard/02-redlines.md` §4）。**都不要再使用**：数学已无路线，只在某个 `E` 需要时补。
+- `Gate A/B/C` = `docs/status/dev-progress.md` 的小项目门槛（已改挂 `IF-*` 能力接口）
 
 > **两个必须区分的东西**
-> 1. **验收项写 `V*`，笔记代号写字母+数字**。历史上验收项用过 `A1`、`B1`、`E1` 这类裸字母编号，
->    与笔记代号（`B1`、`E1`…）撞名，是 agent 误读的主要来源，**已废弃**。
-> 2. `§NN.N` 是全局编译编号，**插入新的 `.tex` 就会整体位移**。引用时优先写文件内编号（`B1`、`G1.1`），
->    只有必须跨篇交叉引用时才用 `§`，并注明可能漂移。
+> 1. **验收项 / 能力接口写带前缀的编号**（`IF-*`、`M-E*`、`C-L*`、`E-*`、`W*`），
+>    **笔记代号是裸字母+数字**（`B1`、`E1`）。历史上验收项用过裸字母，与笔记代号撞名，
+>    是 agent 误读的主要来源 —— **新编号一律带前缀**。
+> 2. `§NN.N` 是全局编译编号，**插入新 `.tex` 会整体位移**。优先写文件内编号（`B1`、`G1.1`），
+>    只有必须跨篇引用时才用 `§` 并注明可能漂移。
 
 ---
 
@@ -172,21 +140,18 @@ bl image generate --model qwen-image-3.0-pro --watermark false --size "2048*2048
 - **上标一律用 `^`**，不用 Unicode 上标字符：写 `A^T`、`A^H`、`A^-1`、`n^2`、`h^4`、`O(n^2)`、`|ψ|^2`、`χ^2`，
   不写 `Aᵀ`、`Aᴴ`、`A⁻¹`、`n²`、`h⁴`、`O(n²)`、`|ψ|²`、`χ²`；`½` 写 `(1/2)`。
 - 其他符号（`∫ Σ ∇ Λ Φ θ ω μ π δ ε ∞ ≈ ≤ ≥ ⟨⟩ ‖·‖ · −`）保持现状 —— 它们不是"两套写法"，是标准数学排版字符。
-- **历史条目不动**：`ns-progress.md` 的会话日志是 append-only，旧条目里的 Unicode 写法保留原样；
-  **新写入的内容**按上面的细则来。
+- **历史条目不动**（日志 append-only，旧条目里的 Unicode 写法保留原样）；**新写入的内容**按上面的细则来。
 
 > 判定规则很简单：**给 agent / 终端读的用 ASCII，给 Jupyter 渲染的用 KaTeX。**
 > 同一份文档内不要混用两套写法。
 
-**聊天回复的渲染坑（2026-10-30 用户反馈「碰到好几次了」，硬规则）**
+**聊天回复的渲染坑（2026-10-30，硬规则，用户反馈「碰到好几次了」）**
 
-- **`$$…$$` 块不许跨行。** 渲染器按行切分，跨行的 `$$` 块会被截断成「未闭合的 `$`」，
-  报 `parse error: katex cannot use function '$' at position N`，整条消息的公式全不显示。
-- 因此**优先只用单行行内 `$…$`**，一条公式一行；需要「两个式子并列」就拆成两行，
-  不要用 `\qquad` 硬塞进同一个块。
-- 避免这些在部分渲染器上不稳的写法：`\displaystyle`、`\operatorname`、`\mathsf`、`\big(` / `\Big(`。
-  用 `\mathrm{}`、`\left(...\right)`、`\top` 代替。
-- 一条消息里公式很多时，**宁可变丑也不要跨行** —— 报错时用户拿不到任何公式。
+- **`$$…$$` 不许跨行**：渲染器按行切分，跨行块被截断成「未闭合的 `$`」，报
+  `parse error: katex cannot use function '$'`，**整条消息的公式全不显示**。
+  ⇒ 只用单行行内 `$…$`，一条公式一行；并列式子拆两行，不要用 `\qquad` 硬塞。
+- 避免不稳写法：`\displaystyle` / `\operatorname` / `\mathsf` / `\big(`。用 `\mathrm{}`、`\left(...\right)`、`\top`。
+- 公式多时**宁可变丑也不要跨行** —— 报错时用户拿不到任何公式。
 
 ---
 
@@ -210,18 +175,15 @@ bl image generate --model qwen-image-3.0-pro --watermark false --size "2048*2048
 
 ### 图像生成（阿里云百炼 CLI）
 
-- 目标是**自学导读 / 知识图谱**，不是海报：知识密度要高、字体不要大、不要醒目标题。
-- 一律使用 `bl image generate --model qwen-image-3.0-pro`（走 Token Plan 订阅）。
-  `qwen-image-3.0` 非 pro 版只扣免费额度且余额少，**不要默认使用**。
-- 产物保存到 `learning-todo/` 及子目录（图片默认 `learning-todo/imgs/`，可按主题分类，**最多两级子目录**）。
-- 尺寸参数含 `*` 时必须加引号（zsh 通配符）：`--size "2048*2048"`。
-- 生成后**必须读图校验**数学内容（公式、坐标轴刻度、箭头指向）；有错就重出，或明确告知用户瑕疵。
-- AI 生成图的坐标轴刻度数字经常乱码 → **讲义级精确配图改用 matplotlib 代码绘制**。
+- 目标是**自学导读 / 知识图谱**，不是海报：知识密度高、字号小、无醒目标题。
+- 一律 `bl image generate --model qwen-image-3.0-pro --size "2048*2048"`（`*` 必须加引号；
+  `qwen-image-3.0` 非 pro 版扣免费额度，**不要默认用**）。产物 → `learning-todo/imgs/`（**最多两级**子目录）。
+- 生成后**必须读图校验**数学内容；坐标轴刻度乱码是常态 ⇒ **讲义级精确配图改用 matplotlib 画**。
 
 ### 编程
 
 - 介绍语言特性或设计写法时，**先讲它背后解决了什么问题**，再讲语法。
-- C++ 使用 C++20；矩阵与线代的既定设计以**各头文件顶部注释** + `docs/standard/02-redlines.md` §0 为准，不要擅自改动（红线见第九节）。
+- C++ 使用 C++20；矩阵与线代的既定设计以**各头文件顶部注释** + `docs/standard/02-redlines.md` §0 为准，不要擅自改动（红线见 §九 + `02-redlines.md` §0）。
 - **许可是 GPL-3.0-or-later**：引任何第三方代码/库前先查许可（只收 BSD/MIT/Apache），登记进 `THIRD_PARTY.md`；**GPL/AGPL 库不得链进 UE**（与 Epic EULA 冲突）。外部贡献需先确认许可兼容（暂不接受未约定许可的 PR）。
 - **涉及架构的决定（分层 / 依赖方向 / 接口形态 / 数据格式 / 第三方库）先过「工业级基准」** ——`docs/standard/02-redlines.md` §0.0 的五个判别式：有对标物、依赖单向、说得清失败模式、可逆、有真源；并按 ADR-lite 记「选项 / 取舍 / 放弃项为什么不选 / 可逆性」。**说不清就不开工。**
 - **写 / 改任何测试前先过 `docs/standard/03-test-standard.md`**（门禁 G1–G8）：阈值必须有误差预算依据、
@@ -269,12 +231,8 @@ bl image generate --model qwen-image-3.0-pro --watermark false --size "2048*2048
   （如 `~/develop/learning/learning-todo/`）；**改动须在各自仓内提交**。
 - **LaTeX 必须走 xelatex**：`latexmk -pdfxe`。若用 `-pdf`（走 pdfLaTeX），ctex 会报
   `fontset 'mac' unavailable` 并**卡在交互输入**等键盘，命令永远不返回（2026-09-24 实测）。
-- **git 危险操作已于 2026-10-30 被无条件允许** ⇒ **沙箱不再拦，命令会真的执行**。
-  风险位置因此翻转：从「命令被拒」变成「命令成功且不可逆」。
-  **破坏性命令（`reset --hard` / `clean` / `checkout .` / `push --force` / `branch -D` / `stash clear`）
-  执行前必读 `docs/runbook/env-git.md` §三**：分级禁令、四步仪式、reflog 救不了什么。
-  两条最容易出事的：**`git clean -fdx` 会删掉 6 个独立子仓 + `third_party/`**；
-  **`git add -A` 在多 agent 并行时会截胡别人的改动**。
+- **git 危险操作已被无条件允许**（2026-10-30）⇒ 沙箱不再拦，命令**真的会执行**。
+  执行清单见 §十；成因与事故档案见 `docs/runbook/env-git.md` §三。
 - **（备用）git 写操作偶发被拒**：`commit` / `update-index` / `branch -D` / `worktree remove` 报
   `unable to unlink .../.git/index.lock: Operation not permitted`，并级联出
   `Another git process seems to be running`（看着像随机失败，其实是前一次失败的回声）。
@@ -298,16 +256,10 @@ bl image generate --model qwen-image-3.0-pro --watermark false --size "2048*2048
   `test/` 是早期 C 实验与 notebook，与 ctest 无关）
 - `learning-todo/`：**产物存档仓**（独立 git 仓，父仓不跟踪）。实际只有 `README.md` + `imgs/`
   （图 59 MB）。**文档不放这里** —— 2026-10-26 已全部搬回父仓 `docs/`；数学日志 → `docs/logs/math-log.md`。
-- `learning-viz/`：职责**收窄为计算/生成层**（Flask `/api/viz/*` + ImGui/matplotlib 本地渲染）；
-  **不再承担笔记转换**（`notes_pipeline` 已移出）
-- `learning-web/`：笔记 web 化的全部落地：`build/`（转换，Python）+ `graph/`（语义边真源）
-  + `src/`（Vite 外壳）+ `dist/`（产物，gitignore）
-- `11408-notebook/`：11408（政治/英一/数一/408）考研学习体系，五件套分工
-  （`AGENTS.md` 归档规约 + `LEARNING.md` 学习引擎 + `TOOLKIT.md` 图技能 + `modules/` 模块路线，
-  真源约定见其内部文件地图）。**只追加 ipynb，不改已有单元**
-- `learning-408/`：408 实践代码汇总仓。本体只保留一份**主题 → 代码导航**（`README.md`），
-  三个实践子仓 `jos/`（操作系统）、`cs144/`（网络）、`csapp/`（组成）被其 `.gitignore` 忽略、各自独立管理
-- `docs/`：外移文档（`docs/runbook/env-git.md` 环境坑、`docs/runbook/doc-checkup.md` 低频体检清单）
+- `learning-viz/`：计算/生成层（Flask `/api/viz/*` + ImGui/matplotlib）；**不承担笔记转换**
+- `learning-web/`：笔记 web 化（`build/` 转换 + `graph/` 语义边 + `src/` Vite + `dist/` 产物）
+- `11408-notebook/`：考研学习体系（五件套各司其职，真源见其 `AGENTS.md`）。**只追加 ipynb，不改旧单元**
+- `learning-408/`：408 实践代码导航（`jos/` `cs144/` `csapp/` 被其 `.gitignore` 忽略、各自独立管理）
 - **四个子仓与父仓的关系、路径坑**见第七节；依赖约定：**子仓都不建自己的 `pyproject.toml`**，
   `uv add` 会写进**父仓** `pyproject.toml` + `uv.lock`
 

@@ -14,11 +14,37 @@
 
 ---
 
-## 本期五条（做完就重写本文件）
+---
 
-**编号不代表先后。** 这五条彼此无依赖（`ode` 吃 `Matrix` 列向量，不吃 `Tensor`），
-先做哪个、并行几条由你自己安排。本文只写每条的「做什么 / 算做完 / 不做 / 待定」。
-第 2–4 条落在**新建的** `graphics/src/math/`；第 5 条是纯数学，不阻塞任何代码。
+## 0. 规划分诊表（**先看这张，否则会乱**）
+
+| 你要决定的事 | 唯一真源 | 其他文档 |
+|---|---|---|
+| **本期（1–3 周）做什么** | **本文件** | 一律不写 |
+| 某条能力由谁压到 / 还缺什么 | `docs/reference/capability-coverage.md` §3（`K1`–`K7` 体检） | 不重复 |
+| 某个场景（`S`）要哪些方程与代码 | 同上 §2.5（`S` 表）+ §2.7（`E` 表） | 不重复 |
+| 工程纪律（CI / SPDX / 复现性…）缺什么 | `docs/status/engineering-readiness.md` §5.5 | 不重复 |
+| 求职前必须补什么（`P0`） | 同上 §4 | 不重复 |
+| 管线怎么落 UE5、里程碑 | `docs/design/ue5-pipeline.md` §5 五张表 + §6 | 不重复 |
+| 什么算「看懂」数学 / 什么不做 | `docs/reference/math-criteria.md` §1 / §3 | 不重复 |
+| 实际上学到哪 | `docs/logs/math-log.md` | 不重复 |
+| 什么算「做到了」 | `docs/status/engineering-readiness.md` + `baseline-levels.md` | 不重复 |
+
+**一句话**：要「做什么」只看本文件；要「为什么缺、缺在哪」看 `capability-coverage`；要「怎么落 UE5」看 `ue5-pipeline`。
+
+**本期起点**：2026-10-31（第五次重写）。
+同日口径变更：① **数学不再有独立规划**（十段表已删除）；② 原第 5 条「测度关」按此删除 —— 数学不单列条目。
+
+---
+
+## 本期四条（做完就重写本文件）
+
+**编号不代表先后。** 四条彼此无依赖（`ode` 吃 `Matrix` 列向量，不吃 `Tensor`），
+先做哪个、并行几条由你自己安排。本文件只写每条的「做什么 / 算做完 / 不做 / 待定」。
+四条全部落在 `W1`–`W4`，与 `docs/reference/capability-coverage.md` §2 的载体编号一一对应。
+
+> 第 2–4 条要落在**新建的** `graphics/src/math/`。起手成本：header-only，`src/` 只是 include 路径 ——
+> 只需加 `demo/math/CMakeLists.txt` + `demo/CMakeLists.txt` 一行 `add_subdirectory`。
 
 ---
 
@@ -56,7 +82,7 @@
 
 **为什么不能延后**（四份文档唯一交集）：
 ① **Gate A 的最后一块**（`docs/status/dev-progress.md` §2）；
-② 变分段（段 5）的**曲线出口**（`docs/reference/route-math.md` §7）；
+② 变分的**曲线出口**（`capability-coverage` 的 `E-ODE-3`）；
 ③ **CAE 60 #3 + HPC 60 #4** 的共同要求（`docs/reference/eng-competency.md`）；
 ④ 数学物理工程 60 #1（`docs/reference/baseline-levels.md` §2.2）。
 **没有任何其它件能做到「一份时间喂四条线」。**
@@ -72,14 +98,14 @@
 - **算做完**：收敛阶测出来了（`h` 减半时 RK4 误差降约 16 倍、Verlet 约 4 倍）；
   与 `graphics/demo/pyapps/sphere/_core.py` 的手写 RK4 **逐点**对拍；
   保结构判据（辛格式能量有界振荡 vs 非辛单调漂移）两条曲线同图。
-- **不做**：自适应步长（RK45）、隐式方法（BDF/Radau）、事件检测 —— 都不在段 5 消费点上。
+- **不做**：自适应步长（RK45）、隐式方法（BDF/Radau）、事件检测 —— 都不在 `S-MECH-*` / `S-REL-*` 的消费点上。
 
 ---
 
 ### 3. `math/fourier.hpp` —— DFT / FFT / 卷积 / 傅里叶级数
 
-**为什么做**：① 它是数学**段 2（L^2 与傅里叶，枢纽）的工程出口** ——
-`docs/reference/route-math.md` §7 直接点名 `math/fourier.hpp`（卷积定理 `F(f*g) = F(f)F(g)`、Parseval）；
+**为什么做**：① 它是 $L^2$ 与傅里叶这条线的工程出口（`IF-A2` `IF-B1`）——
+`capability-coverage` 的 `E-FFT-1` / `E-CONV-1` 就是 `math/fourier.hpp`（卷积定理 `F(f*g) = F(f)F(g)`、Parseval）；
 ② `docs/reference/eng-competency.md` 现状表里「FFT / 卷积」一栏是 `无`，这是明确缺口；
 ③ 它和 `ode.hpp` 一起把 `src/math/` 的目录能力搭起来。
 
@@ -109,7 +135,7 @@
 
 ### 4. `math/` —— erf / 正态分布 / Box–Muller 采样
 
-**为什么做**：段 1「概率三件」的工程出口 —— `docs/reference/route-math.md` §7 点名
+**为什么做**：概率侧的工程出口 —— `capability-coverage` 的 `E-MC-1` / `E-IS-1` / `E-DIST-1` 点名
 `math/mc.hpp`（采样 / CLT）；`docs/reference/eng-competency.md` §4 把「随机采样 / 蒙特卡洛」
 列为 HPC 赛道检查点。
 
@@ -130,18 +156,6 @@
   用 `Dual` 求 `phi` 在 0 点的导数，与解析矩对拍。**库际零依赖，验证力一点不减。**
 - **跨文件三角判据**：两个高斯密度的 `Convolve` 结果，与 `phi_X * phi_Y` 的逆变换对拍 ——
   同时压 `fourier` 与 `prob` 两侧，任一边符号错都会红。这也是「一份时间喂两条线」的落点。
-
----
-
-### 5. 测度第 3 关收尾（数学，无代码）
-
-- **做什么**：Carathéodory 可测性判据 → Vitali 不可测集构造 → Lebesgue 积分四步构造。
-- **算做完**：能讲清「外测度 → 限制成测度」为什么需要 Carathéodory 判据；
-  Vitali 集为什么必须用选择公理。允许跳证明，**不允许跳定义**（`docs/reference/route-math.md` §1）。
-- **失败模式**：把 Carathéodory 判据当技术条件背下来 —— 讲不出「外测度不满足可数可加性，
-  所以必须先限制到可测集族」；或说 Vitali 集「取代表元没有构造性」却不提**选择公理**。
-- **位置**：明细记 `docs/logs/math-log.md`。
-- **排期性质**：不阻塞任何代码，也不进任何赛道；工程线卡住时它随时可做，反之不然。
 
 ---
 
@@ -201,20 +215,24 @@
 
 | 不做 | 理由 |
 |---|---|
-| 稀疏 CSR / SpMV / CG | CAE 入口，等 `ode.hpp` 与 `Tensor` 之后 |
+| 稀疏 CSR / SpMV / CG | 属 `W5b`（`E-LIN-2`），等 `W5a` 的装配先有；见 `capability-coverage` §3.1 |
 | Gauss–Legendre 求积 | **零行代码**。注意库里三个「Gauss」不是一回事（`docs/reference/eng-competency.md` §3 第 2 条） |
 | 渲染（BRDF/路径追踪/BVH）、几何（NURBS/半边） | 属其它赛道 |
-| GR 计算、G 系 C++ 化 | 依赖张量实现 |
+| GR 计算、G 系 C++ 化 | **边界已定**：只做固定背景度规（`E-GEO-1` / `E-TRANS-1`），不解场方程。见 `capability-coverage` §2.6 |
 | `einsum` 薄层 | 无消费者（张量侧的收缩产品还没定） |
+| 工程规范 / 能力缺口的补齐（11 条，台账 → `docs/status/engineering-readiness.md` §5.5） | **触发 = 第一版可演示验收产物落地**；此前只登记、不开工（2026-10-31 定） |
 
 ---
 
 ## 下一期候选（无序，按需挑，不承诺）
 
+> **候选场景的完整清单（17 个 `S` + 24 个 `E`）在 `docs/reference/capability-coverage.md` §2.5 / §2.7。**
+> 本表只留「投入产出比」的判断，不重复登记场景。
+
 | 候选 | 触发条件 | 一次投入喂几条线 |
 |---|---|---|
-| **稀疏 CSR + SpMV + CG + 1D Poisson FEM + Gauss–Legendre** | 本期五条完成后 | CAE 60 #1/#2 + HPC 60 #1/#2 |
-| **`math/pde.hpp` + `LaplacianMatrix` + CG** | 想开 Gate B（PDE 可视化） | CAE + 数学段 4–5 |
+| **稀疏 CSR + SpMV + CG + 1D Poisson FEM + Gauss–Legendre** | 本期四条完成后 | CAE 60 #1/#2 + HPC 60 #1/#2 |
+| **`math/pde.hpp` + `LaplacianMatrix` + CG**（`W5a` `W5b`） | 想开 Gate B（PDE 可视化） | CAE + `IF-A4` `IF-A5` `IF-B4` |
 | **微基准仓 M2**（变体铺开） | 该仓 G1 闸门过后 | HPC 求职主线 |
 | **李群刀 4–6**（exp 非单射 / SU(2) 双覆盖 / BCH 测阶） | 纯线代，成本最低 | 只在基线里，不喂赛道 |
 
