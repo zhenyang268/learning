@@ -145,20 +145,16 @@
 
 ---
 
-## 并行线：可视化管线（已定架构，卡在 M1 前置验证）
+## 接口前置：C++ 输出契约（**不占主线优先级**）
 
-**架构定稿见 `docs/standard/02-redlines.md` §0.1（A1–A8）**，推理见 `docs/logs/2026-10.md` 2026-10-31 的 ADR。
-一句话：`graphics` 只产裸数组 → `viz`（Python + vtk）做 contour/cut/streamline 并导 glTF/.vtp → UE5 播放；
-运行期不跑求解器，按 A8 的判据选 Morph/VAT / Geometry Cache / 体积纹理。
+**优先级仍按上面五条**（`tensor` → `ode` → `fourier` → `math` → 测度）。这一节只记一件不能等的事：
+**`graphics` 的输出格式现在就定**，否则等接 viz / UE5 时要返工。
 
-**两个前置验证（都不写代码，谁红先修谁）**：
-
-| # | 验证 | 过线条件 | 状态 |
-|---|---|---|---|
-| **M1** | Windows/MSVC 上构建 `graphics` | cmake 配置通过 + 17/17 全绿 + `/W4` 零告警 + `/utf-8` 中文注释不乱 | 未开始 |
-| **M0'** | `viz` 用 **Python 3.12** 装 vtk | `import vtk` 成功（3.14 大概率无轮子） | 未开始 |
-
-M1/M0' 都过之后才有 **M2**：`graphics` 导出裸数组（往返读回一致）→ `viz` 读数组 + contour → glTF/.vtp。
+- 契约真源：`docs/design/ue5-pipeline.md` **v0.1 定稿**（§0.0 说明分工，§5 五张表）
+- **现在生效的只有两条**：输出 = `.npy` + `meta.json`；`kind` 枚举 + 一个文件一种 kind（表 2）
+- 档位判定（表 1）现在只影响**接口形态**：需要实时算的主题 → 接口要能"每帧调用"；离线主题 → 能"一次算完落盘"
+- **不阻塞主线**：vtk 产物、书柜轴、UE5 资产形态（M2–M5）等真正接下游时再排
+- 风险（到时再验）：Windows/MSVC 构建、`viz` 的 Python 版本与 vtk 轮子
 
 ## 并行线：测试框架迁移（已完成，2026-10-30）
 
