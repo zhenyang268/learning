@@ -28,8 +28,10 @@ done | sort -k2
 | 0 | 2026-10-31 | Agent 契约 | `CONTRIBUTING.md` |
 | 0 | 2026-10-31 | 其他 | `NOW.md` |
 | 0 | 2026-10-31 | 其他 | `README.md` |
+| 0 | 2026-10-31 | Compliance | `THIRD_PARTY.md` |
 | 0 | 2026-10-31 | Index | `docs/INDEX.md` |
 | 0 | 2026-10-31 | Context | `docs/context/agent-context.md` |
+| 0 | 2026-10-31 | Design | `docs/design/ue5-pipeline.md` |
 | 0 | 2026-10-31 | Log | `docs/logs/2026-10.md` |
 | 0 | 2026-10-31 | Log | `docs/logs/math-log.md` |
 | 0 | 2026-10-31 | Reference | `docs/reference/baseline-levels.md` |
@@ -54,6 +56,6 @@ done | sort -k2
 
 ## 读法与阈值
 
-- **⚠ = Standard / Reference / Agent 契约 且 ≥ 30 天未动** —— 这类文档过期会直接误导实现与测试，先体检。
+- **⚠ = Standard / Reference / Design / Agent 契约 且 ≥ 30 天未动** —— 这类文档过期会直接误导实现与测试，先体检。
 - Log 类（`docs/logs/`）天然会「很久没动」，不是问题；Status 类看触发器（`docs/INDEX.md` §3）。
 - 天数大**不等于**坏：稳定契约本来就不该常改。判据是「内容是否仍成立」，不是「是否刚被改过」。

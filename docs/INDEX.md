@@ -27,6 +27,7 @@
 | **Agent 契约**<br>CONTRIBUTING + Style Guide | `AGENTS.md`<br>`CONTRIBUTING.md` | agent（前者）<br>人 + agent（后者） | 稳定。改动要同步三处（见 §5） |
 | **Standard / 规约手册**<br>开发计划 + 验证计划（ISO/IEC/IEEE 12207 + 29119） | `docs/standard/README.md`<br>`docs/standard/01-numerics.md`<br>`docs/standard/02-redlines.md`<br>`docs/standard/03-test-standard.md`<br>`docs/standard/04-test-writing.md`<br>`docs/standard/05-traceability.md` | 人 + agent | 稳定。**不加第六份**，新内容先问归 01–05 哪一章 |
 | **Onboarding / Context pack** | `docs/context/agent-context.md` | agent（换工具 / 换机器） | 稳定。**只聚合跨会话必需项，不复制技术细节** |
+| **Compliance / 合规**<br>NOTICE, third-party licenses | `THIRD_PARTY.md`（许可 GPL-3.0-or-later；vendored 清单 + 禁入清单 + 抄代码纪律）、根 `LICENSE` | 人 + agent | 加依赖时更新；引第三方前先查许可 |
 | **Design / 设计说明**<br>SAD-lite, design doc | `docs/design/ue5-pipeline.md`（**v0.1 定稿**：C++ 输出契约 + UE5/VTK 落地；**接口前置，不占主线优先级**） | 人 + agent | 稳定。改 `kind`/meta 字段要同步 `NOW.md` 与日志；落地里程碑不阻塞主线 |
 | **Reference / 查阅表**<br>Handbook, API reference | `docs/reference/route-math.md`<br>`docs/reference/math-to-code.md`<br>`docs/reference/baseline-levels.md`<br>`docs/reference/interview-map.md`<br>`docs/reference/eng-competency.md`<br>`docs/reference/learning.md`（**Handbook：数学习题库，笔记类**，不参与判据/门禁纪律）<br>`graphics/demo/pyapps/tensor-convention.md` | 人 | 稳定。**只写「是什么」**，禁写进度与时间 |
 | **Runbook / 排障**<br>RUNBOOK, TROUBLESHOOTING | `docs/runbook/env-git.md`<br>`docs/runbook/pitfalls.md`<br>`docs/runbook/doc-checkup.md` | 人 + agent | **追加为主**。踩到新坑就加一条，不改旧条目 |
