@@ -67,15 +67,18 @@ graphics/build-cov/
 graphics/test/cmath/pendulum
 graphics/test/cmath/pendulum1
 
-# 父仓不跟踪的目录（五个独立子仓 + 第三方源码）
+# 父仓不跟踪的目录（独立子仓 + 笔记总仓 + 第三方源码）
 #   ⚠️ 不加这几行时它们会一直显示为 ??；
 #   一旦误跑 `git add -A`，会被当作 embedded repo 写出 gitlink 进索引，
 #   而 AGENTS.md 第九节明确要求「无 .gitmodules、无 gitlink」。
 #   子仓改动一律在各自仓内提交，见 AGENTS.md 第七节。
+#
+#   2026-11-01：`math-notebook/` 与 `11408-notebook/` 合并为 `notebook/`
+#   （notebook/math 用 LaTeX、notebook/kaoyan 是嵌套独立仓、notebook/projects 是纯工程笔记）。
 learning-todo/
 learning-viz/
 learning-web/
 learning-benchmark/
-11408-notebook/
+notebook/
 learning-408/
 graphics/third_party/
