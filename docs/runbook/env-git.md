@@ -46,6 +46,9 @@ raft（~/develop/raft）        origin=zhenyang268  gitee=we_we_we
 **2026-11-01 合并**：`notebook` 由 `math-notebook/` + `11408-notebook/` 合并而成，
 remote 沿用 `11408-notebook` 的地址。原 `gitee/master` 只有一个 `init` 提交（`10db987`），
 与合并后历史无关 ⇒ **首次 push 必须 `--force`**（只推 gitee；GitHub 仓不存在）。
+**已执行（2026-11-01）**：`git push gitee master --force`，`10db987...68aa36e`；
+覆盖前已核实远程 33 个文件（15 ipynb + 四件套 + `modules/408/6824.md`）在本地均有对应
+（ipynb 全在 `kaoyan/_archive/ipynb/`），无内容丢失。
 
 **推送惯例**：日常 `git push gitee <branch>`；GitHub 手动推，不设自动同步
 （详见 `learning-benchmark/docs/bench-workflow.md` §3 的同口径表述）。
