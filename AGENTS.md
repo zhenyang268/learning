@@ -255,10 +255,11 @@ latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 notebook
 - `notebook/`：**笔记总仓**（独立 git 仓，父仓不跟踪）。三个子目录，三套技术栈互不干扰：
   - `notebook/math/`：LaTeX 数学笔记（`main.tex` 统一 `\input`，`latexmk -pdfxe` 编译 `main.pdf`；
     `diffrential/` 与 `li/` 是专题一、二，`bridges/` 是**专题三跨篇串讲**，读法为「回头贯通」）
-  - `notebook/kaoyan/`：11408 考研体系（五件套 + `syllabus/` `exam/` `projects/` `reviews/` `tools/`）；
-    **内嵌独立 git 仓**，真源见其 `AGENTS.md`
+  - `notebook/kaoyan/`：11408 考研体系，**三层** —— `syllabus/`（L1 考纲）→ `quick/`（L2 一小时速通，9 份）
+    → `exam/`（L3 一个 KP 一个文件）；另有 `projects/` `reviews/` `tools/` 与五件套。真源见其 `AGENTS.md`
   - `notebook/projects/`：与考纲无关的工程笔记（`cs149` / `cs231n` / `cs336` / `cmu11785` / `pku-cg`）；
-    与考纲相关的项目笔记仍在 `notebook/kaoyan/projects/`（受其 lint「对位考点」约束）
+    与考纲相关的项目笔记仍在 `notebook/kaoyan/projects/`（受其 lint「对位考点」约束）。
+    **两侧项目统一三件套**：`OUTLINE.md`（大纲 / 做不做）/ `QUICK.md`（一小时上手）/ `NOTES.md`（详细）
 - `graphics/`：C++ 图形/线代引擎（`src/` 头文件库；`demo/<模块>/` 为 ctest 验收用例，
   一键入口 `run_tests.sh`；`demo/apps/` 为**附加区**——现象演示，不注册 ctest，用 `run_apps.sh` 跑；
   `test/` 是早期 C 实验与 notebook，与 ctest 无关）
