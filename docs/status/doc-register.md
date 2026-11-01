@@ -10,7 +10,7 @@
 ## 怎么刷新（文档收口时跑一次，整表重生成）
 
 ```bash
-for f in $(git ls-files '*.md' | grep -v '^11408-notebook\|^math-notebook\|^learning-408'); do
+for f in $(git ls-files '*.md' | grep -v '^notebook/kaoyan\|^notebook/math\|^learning-408'); do
   printf '%-50s %s\n' "$f" "$(git log -1 --format=%ad --date=short -- "$f")"
 done | sort -k2
 ```

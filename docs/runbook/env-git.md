@@ -26,7 +26,7 @@ learning-todo                origin=zhenyang268  gitee=we_we_we
 learning-viz                 origin=zhenyang268  gitee=we_we_we
 learning-web                 origin=zhenyang268  gitee=we_we_we
 learning-408                 origin=zhenyang268  gitee=we_we_we
-11408-notebook               origin=zhenyang268  gitee=we_we_we
+notebook/kaoyan               origin=zhenyang268  gitee=we_we_we
 learning-benchmark           origin=zhenyang268  gitee=we_we_we
 raft（~/develop/raft）        origin=zhenyang268  gitee=we_we_we
 ```
@@ -37,7 +37,7 @@ raft（~/develop/raft）        origin=zhenyang268  gitee=we_we_we
    分支只跟踪 `origin/*`，删除不影响。
 2. `raft` 的 `origin` 原本指向 **Gitee**（与其他仓相反）⇒
    `origin` 改为 GitHub，另加 `gitee` 别名。
-3. `11408-notebook` 只有 `gitee` ⇒ 补 `origin`（GitHub）。
+3. `notebook/kaoyan` 只有 `gitee` ⇒ 补 `origin`（GitHub）。
 
 **推送惯例**：日常 `git push gitee <branch>`；GitHub 手动推，不设自动同步
 （详见 `learning-benchmark/docs/bench-workflow.md` §3 的同口径表述）。
@@ -47,7 +47,7 @@ raft（~/develop/raft）        origin=zhenyang268  gitee=we_we_we
 ```bash
 cd ~/develop
 for d in learning learning/learning-todo learning/learning-viz learning/learning-web \
-         learning/11408-notebook learning/learning-408 learning/learning-benchmark raft; do
+         learning/notebook/kaoyan learning/learning-408 learning/learning-benchmark raft; do
   printf "%-22s" "$(basename $d)"
   echo "origin=$(git -C $d remote get-url origin 2>/dev/null || echo MISSING)  \
 gitee=$(git -C $d remote get-url gitee 2>/dev/null || echo MISSING)"
@@ -159,7 +159,7 @@ git branch -D <branch>
 
 ```
 learning-todo/  learning-viz/  learning-web/  learning-benchmark/
-11408-notebook/ learning-408/  graphics/third_party/  .venv/  build/
+notebook/kaoyan/ learning-408/  graphics/third_party/  .venv/  build/
 ```
 
 `git clean -fdx` 的 `-x` 表示**连 ignored 一起删** ⇒ 它会：

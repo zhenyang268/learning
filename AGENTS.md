@@ -29,7 +29,7 @@
 | **滚动** | `NOW.md`（**唯一**） | 可以写"接下来做什么"。1–3 周一版，过期**整篇重写**，不追加、不归档、不留历史 |
 | **契约/参考** | `README.md`、`CONTRIBUTING.md`、`docs/INDEX.md`（**唯一文档地图**）、`docs/standard/`（01–05 开发手册）、`docs/context/`、`docs/reference/`、`docs/runbook/`、`graphics/demo/pyapps/tensor-convention.md` | **只写"是什么"。禁止写：下一步、阶段编号、月份、时间表、进度、验收关卡**。**改这里任何文件的增删或改名，必须同步 `docs/INDEX.md` §1** |
 | **状态台账** | `docs/status/engineering-readiness.md`（就绪度，**唯一**）、`docs/status/dev-progress.md`（现状指针） | 允许写**状态（带实测日期）+ 判据 + 阻塞关系**；`P0/P1/P2` 只表示「谁挡住谁」，**不表示先后安排**。**仍禁写**时间、排期、阶段编号、月份。**每行必须带「现状」列** —— 缺了它就不是台账，是愿望清单。**更新触发**：某行状态变了就只改那一行 + 改日期，**不做定期整体重写**（台账腐化的唯一形态是「状态变了但没改」） |
-| **历史** | `docs/logs/<YYYY-MM>.md`（按月的进度日志）、`docs/logs/math-log.md`（数学线日志）、`CHANGELOG.md`（对外可见的能力变化）、`math-notebook/*.tex`、`learning-todo/imgs/` | append-only，可写日期与既成事实 |
+| **历史** | `docs/logs/<YYYY-MM>.md`（按月的进度日志）、`docs/logs/math-log.md`（数学线日志）、`CHANGELOG.md`（对外可见的能力变化）、`notebook/math/*.tex`、`learning-todo/imgs/` | append-only，可写日期与既成事实 |
 
 > **产物不进父仓**：二进制/大文件（PNG、会话 ipynb）→ `learning-todo/`（独立仓）。
 > 判断标准：**能进 git 的文本 → 父仓；二进制/大产物 → learning-todo。**
@@ -92,7 +92,7 @@ ctest --test-dir graphics/build --output-on-failure   # 跑 C++ 测试
 ./graphics/run_tests.sh                     # C++ 测试一键入口(配置+构建+ctest)
                                             #   -c 从零构建 | -d 打各用例内部明细 | -w 开 -Wall -Wextra
                                             #   --coverage 出 gcovr 报告(分母只算 src/) | -h 帮助
-latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 math-notebook/ 下执行；引擎坑见 §七）
+latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 notebook/math/ 下执行；引擎坑见 §七）
 ```
 
 ---
@@ -101,15 +101,15 @@ latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 math-not
 
 项目文档里大量使用缩写引用，释义如下：
 
-- `B1` / `G3` / `G4` / `H5` / `E1` … = `math-notebook/<X>_*.tex` 内的 `\subsection{X#.}` 编号
+- `B1` / `G3` / `G4` / `H5` / `E1` … = `notebook/math/<X>_*.tex` 内的 `\subsection{X#.}` 编号
   （`A_analysis`→A、`B_algebra`→B、`C_partial`→C、`D_classic`→D、`E_Field`→E、
   `F_quantum`→F、`G_numeric`→G、`H_cg`→H、`I_fluid`→I、`J_rtx`→J、
   `K_Feyman`→K、`L_Feyman`→L、`M_addition`→M、`P_computation`→P、
   `Q_topology`→Q、`R_complex`→R）
-- `de1`–`de4` = `math-notebook/diffrential/de*.tex`（拉格朗日/哈密顿篇的「第 N 层」）
+- `de1`–`de4` = `notebook/math/diffrential/de*.tex`（拉格朗日/哈密顿篇的「第 N 层」）
   > ⚠️ 目录名 **`diffrential` 就是这么拼的**（少一个 `e`），是真实存在的目录，
   > **不要「修正」成 `differential`** —— 改了会直接找不到文件。
-- `lie1`–`lie3` = `math-notebook/li/lie*.tex`（李群篇）
+- `lie1`–`lie3` = `notebook/math/li/lie*.tex`（李群篇）
   > 历史改名（`B_algbra`→`B_algebra`、`M_addtion`→`M_addition`、计算必修 `G1`–`G9`→`P1`–`P9`）
   > 见 `docs/runbook/doc-checkup.md` §历史改名记录；见到旧名按新名理解。
 - `§NN.N` = **编译后**的全局章节号（`main.pdf` 里的编号），见下方警告
@@ -225,10 +225,12 @@ latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 math-not
   跑命令用 `uv run xxx`，装包用 `uv add xxx`。
   **禁止**使用系统 `python3`（`/usr/bin` 的 3.9.6）或裸 `pip install`。
   全局 `python3` 是 uv 托管的 3.14（`~/.local/bin`）；Homebrew python 已卸载，**不要再装回**。
-- **四子仓**：`learning-todo/`、`learning-viz/`、`learning-web/`、`learning-408/` 是**独立 git 仓**，各有自己的 remote，
+- **五子仓**：`learning-todo/`、`learning-viz/`、`learning-web/`、`learning-408/`、`notebook/` 是**独立 git 仓**，各有自己的 remote，
   父仓不跟踪（无 `.gitmodules`、无 gitlink）。
   → 它们在 `git worktree` 与新的 clone 中**都不出现**，必须用绝对路径访问
   （如 `~/develop/learning/learning-todo/`）；**改动须在各自仓内提交**。
+  **`notebook/` 内还嵌一层独立仓**：`notebook/kaoyan/` 有自己的 `.git` 与 remote，
+  在 `notebook/` 仓内被 `.gitignore` 忽略 ⇒ 改考研笔记要在 `notebook/kaoyan/` 里提交，不是 `notebook/`。
 - **LaTeX 必须走 xelatex**：`latexmk -pdfxe`。若用 `-pdf`（走 pdfLaTeX），ctex 会报
   `fontset 'mac' unavailable` 并**卡在交互输入**等键盘，命令永远不返回（2026-09-24 实测）。
 - **git 危险操作已被无条件允许**（2026-10-30）⇒ 沙箱不再拦，命令**真的会执行**。
@@ -250,7 +252,13 @@ latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 math-not
 
 > 各仓**职责与状态**见 `README.md` §仓库职责（真源）；本节只记 agent 操作时需要的内部结构。
 
-- `math-notebook/`：LaTeX 笔记（`.tex`，由 `main.tex` 统一 `\input`，已编译 `main.pdf`）
+- `notebook/`：**笔记总仓**（独立 git 仓，父仓不跟踪）。三个子目录，三套技术栈互不干扰：
+  - `notebook/math/`：LaTeX 数学笔记（`main.tex` 统一 `\input`，`latexmk -pdfxe` 编译 `main.pdf`；
+    `diffrential/` 与 `li/` 是专题一、二，`bridges/` 是**专题三跨篇串讲**，读法为「回头贯通」）
+  - `notebook/kaoyan/`：11408 考研体系（五件套 + `syllabus/` `exam/` `projects/` `reviews/` `tools/`）；
+    **内嵌独立 git 仓**，真源见其 `AGENTS.md`
+  - `notebook/projects/`：与考纲无关的工程笔记（`cs149` / `cs231n` / `cs336` / `cmu11785` / `pku-cg`）；
+    与考纲相关的项目笔记仍在 `notebook/kaoyan/projects/`（受其 lint「对位考点」约束）
 - `graphics/`：C++ 图形/线代引擎（`src/` 头文件库；`demo/<模块>/` 为 ctest 验收用例，
   一键入口 `run_tests.sh`；`demo/apps/` 为**附加区**——现象演示，不注册 ctest，用 `run_apps.sh` 跑；
   `test/` 是早期 C 实验与 notebook，与 ctest 无关）
@@ -258,20 +266,20 @@ latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 math-not
   （图 59 MB）。**文档不放这里** —— 2026-10-26 已全部搬回父仓 `docs/`；数学日志 → `docs/logs/math-log.md`。
 - `learning-viz/`：计算/生成层（Flask `/api/viz/*` + ImGui/matplotlib）；**不承担笔记转换**
 - `learning-web/`：笔记 web 化（`build/` 转换 + `graph/` 语义边 + `src/` Vite + `dist/` 产物）
-- `11408-notebook/`：考研学习体系（五件套各司其职，真源见其 `AGENTS.md`）。**只追加 ipynb，不改旧单元**
 - `learning-408/`：408 实践代码导航（`jos/` `cs144/` `csapp/` 被其 `.gitignore` 忽略、各自独立管理）
-- **四个子仓与父仓的关系、路径坑**见第七节；依赖约定：**子仓都不建自己的 `pyproject.toml`**，
+- **五个子仓与父仓的关系、路径坑**见第七节；依赖约定：**子仓都不建自己的 `pyproject.toml`**，
   `uv add` 会写进**父仓** `pyproject.toml` + `uv.lock`
 
 ---
 
 ## 九、不要修改（Do Not Modify）
 
-- **四个子仓不属于父仓**：`learning-todo/`、`learning-viz/`、`learning-web/`、`learning-408/` 的改动只能在各自仓内提交。
+- **五个子仓不属于父仓**：`learning-todo/`、`learning-viz/`、`learning-web/`、`learning-408/`、`notebook/`
+  的改动只能在各自仓内提交（`notebook/kaoyan/` 再嵌一层，见 §七）。
 - **`Matrix<T>` 的既定设计**（哑容器、不加缓存层、不把算法塞进类、实复差异只走 traits）：
   这些已在**各头文件顶部注释**里定稿。需要改设计，**先改注释或 `docs/standard/02-redlines.md` §0 并写清理由**，再动代码。
 - **已写好的 `.ipynb` 单元**：只追加新单元，不重写旧单元。
-- **`math-notebook/` 下的笔记**：非明确指示，不要修改。
+- **`notebook/math/` 下的笔记**：非明确指示，不要修改。
 
 ---
 
@@ -288,10 +296,11 @@ latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 math-not
 2. **一律按路径 `git add <file>`，禁止 `git add -A` / `git add .`。**
    多 agent 并行时那会截胡别人的改动；也会把意外内容带进索引。
    加完先 `git status --short` 复核一遍再 commit。
-3. **`git clean` 永远不加 `-x`。** 本仓 `.gitignore` 里登记了 6 个独立子仓
+3. **`git clean` 永远不加 `-x`。** 本仓 `.gitignore` 里登记了 6 个独立仓
    （`learning-todo/`、`learning-viz/`、`learning-web/`、`learning-benchmark/`、
-   `11408-notebook/`、`learning-408/`）+ `graphics/third_party/` + `.venv/`，
+   `notebook/`、`learning-408/`）+ `graphics/third_party/` + `.venv/`，
    `-x` 会把它们连同各自的历史一起删掉，父仓无法恢复。
+   **`notebook/kaoyan/` 是 `notebook/` 的内部子仓，同样会被删** —— 它不在父仓 `.gitignore` 里单独登记。
 4. **任何会丢工作区改动的操作**（`reset --hard` / `checkout .` / `restore .` / `stash drop`）：
    先 `git status --short` 看现场 → `git branch backup/pre-op-$(date +%H%M%S)` 建零成本快照 →
    **在会话里写出「我要执行 X，会丢失 Y」** → 才执行。

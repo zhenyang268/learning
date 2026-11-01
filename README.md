@@ -26,11 +26,13 @@ uv sync                 # Python 依赖
 
 > ⚠️ 只有一条必须在这里强调：**笔记编译必须用 `-pdfxe`（xelatex）**。
 > 用 `-pdf`（pdfLaTeX）时 ctex 会报 `fontset 'mac' unavailable` 并**卡在交互输入
-> 等键盘，命令永远不返回**（2026-09-24 实测）。目录是 `math-notebook/`，**不是** `notebook/`。
+> 等键盘，命令永远不返回**（2026-09-24 实测）。编译目录是 `notebook/math/`
+> （`notebook/` 是笔记总仓，`math/` 是其中 LaTeX 那一套，见 §仓库职责）。
 
-> **四个子仓（`learning-todo/`、`learning-viz/`、`learning-web/`、`learning-408/`）
+> **五个子仓（`learning-todo/`、`learning-viz/`、`learning-web/`、`learning-408/`、`notebook/`）
 > 不在本仓跟踪范围内**（无 `.gitmodules`、无 gitlink），新 clone 或 `git worktree` 里都不会出现。
 > 绝对路径通常是 `~/develop/learning/<仓名>/`，**必须按绝对路径访问，改动在各自仓内提交**。
+> `notebook/kaoyan/` 再嵌一层独立仓，在 `notebook/` 内被忽略。
 
 ---
 
@@ -50,10 +52,17 @@ uv sync                 # Python 依赖
 | `learning-viz` | https://github.com/zhenyang268/learning-viz.git | 计算/生成层。调 `learning` 接口，产完整结果（轨道、DAG）并本地渲染（ImGui / matplotlib）。 | 开发中 |
 | `learning-web` | https://github.com/zhenyang268/learning-web.git | 展示平台 + 笔记转换。统一外壳 + 模块注册；`build/` 把笔记转成知识图谱与阅读面。 | **已完成**（318/318） |
 | `learning-408` | 独立子仓（被 `.gitignore` 忽略，各自管理） | 408 实践代码汇总。本体只保留一份**主题 → 代码导航**（`README.md`），下辖 `jos/`（操作系统）、`cs144/`（网络）、`csapp/`（组成）三个实践子仓。 | 使用中 |
+| `notebook` | 独立子仓（被 `.gitignore` 忽略） | **笔记总仓**，2026-11-01 由 `math-notebook/` 与 `11408-notebook/` 合并而成。`math/`（LaTeX，含 `bridges/` 跨篇串讲）· `kaoyan/`（考研体系，内嵌独立仓）· `projects/`（与考纲无关的工程笔记）。一个目录 = 一个迁移单元。 | 使用中 |
 
-仓库内目录（**非子仓**）：`11408-notebook/` —— 11408 考研学习体系（五件套：归档规约
-`AGENTS.md` / 学习引擎 `LEARNING.md` / 图技能 `TOOLKIT.md` / 模块路线 `modules/`、进度仪表盘 `PROGRESS.md`），
-学习对话按规约归档为 `notes/` 下的 ipynb。**它只服务考研，与 408 实践代码仓是两回事**；
+**`notebook/` 的三层**（真源见该仓 `README.md`）：
+
+| 子目录 | 内容 | 技术栈 |
+|---|---|---|
+| `notebook/math/` | 数学笔记 A–R 各篇 + 专题一（微分方程）/ 二（李群）/ 三（跨篇串讲） | LaTeX，`latexmk -pdfxe` |
+| `notebook/kaoyan/` | 11408 考研体系：`syllabus/`（考纲 + KP 主键）、`exam/`（一个 KP = 一个文件）、`projects/`、`reviews/`、`tools/` + 五件套 | Markdown + KaTeX，`tools/lint.py` 校验 |
+| `notebook/projects/` | 与考纲无关的工程笔记（cs149 / cs231n / cs336 / cmu11785 / pku-cg） | Markdown + KaTeX |
+
+**`notebook/kaoyan/` 只服务考研，与 408 实践代码仓是两回事**；
 agent 默认不碰（用户 2026-10-17 明确「不用管考研线」）。
 
 ---
@@ -82,7 +91,10 @@ learning/  ──构建──▶  .so + python绑定  ──被调用──▶  
 ```
 learning/                        viz/                        web/
   graphics/    C++ 引擎            cpp/    ImGui/OpenGL         build/      笔记转换(Python)
-  math-notebook/ LaTeX 笔记        python/ app(Flask) / 模块      graph/      语义边真源(yaml)
+  notebook/    (子仓) 笔记总仓      python/ app(Flask) / 模块      graph/      语义边真源(yaml)
+    ├ math/       LaTeX 数学 + bridges/ 跨篇串讲
+    ├ kaoyan/     考研体系（内嵌独立仓）
+    └ projects/   工程笔记（与考纲无关）
   learning-todo/  (子仓) 存档       viz_modules/ 计算模块          src/        shell / renderers / viz / modules
   learning-408/   (子仓) 408 代码   contracts/ 契约 schema        dist/       产物(gitignore)
   NOW.md       近期要做什么（唯一滚动）

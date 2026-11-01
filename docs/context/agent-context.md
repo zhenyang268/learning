@@ -132,7 +132,7 @@
 ### 5.3 子仓（各自独立 git）
 
 `learning-todo`（产物/图片）· `learning-web`（笔记 web 化）· `learning-408`（408 实践，
-内含 `raft` 独立仓）· `11408-notebook`（考研，**不在 agent 任务范围**）· `learning-benchmark`（微基准）
+内含 `raft` 独立仓）· `notebook/kaoyan`（考研，**不在 agent 任务范围**）· `learning-benchmark`（微基准）
 
 **引 408 实践代码前必读 `learning-408/README.md`**，不许凭记忆编造路径。
 

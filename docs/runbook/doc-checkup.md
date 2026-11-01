@@ -14,13 +14,13 @@
 3. **状态措辞 ↔ 文件实际存在** —— 「空仓 / 待建 / 无提交」这类话，子仓一有提交就要同步
    根 `AGENTS.md` 第八节与 `README.md` 的仓库职责表。
 4. **待办草案 ↔ 已落地内容** —— `.opencode/plans/`、`learning-todo/` 里的草案一旦落进
-   `math-notebook/*.tex`，立刻标注「已完成」并指向真源，避免留下第二份过期等效数据。
+   `notebook/math/*.tex`，立刻标注「已完成」并指向真源，避免留下第二份过期等效数据。
 5. **代号层级** —— 出现 `X#.k.j` 三级写法即错误（只到两级）。
 6. **`docs/reference/learning.md`（约 46 KB）** —— 目前靠「只读相关阶段」的约定控制成本；若将来拆成目录分文件，
    所有引用它的文档要同步。
-7. **路径写错** —— 2026-10-17 修过一次：根 `AGENTS.md` 曾把笔记目录写成 `notebook/`，
-   实际是 `math-notebook/`（5 处引用全错）。**引用任何路径前先 `ls` 确认。**
-   尤其 `math-notebook/diffrential/` 这类「目录名本身拼写就有误」的真实目录，不要顺手改。
+7. **路径写错** —— 笔记目录改过两次：2026-10-17 曾把 `notebook/` 误改成 `math-notebook/`；
+   2026-11-01 又并回 `notebook/`（其下才是 `math/`）。**引用任何路径前先 `ls` 确认。**
+   尤其 `notebook/math/diffrential/` 这类「目录名本身拼写就有误」的真实目录，不要顺手改。
 
 ## 附：历史改名记录（代号 / 文件名）
 
@@ -33,3 +33,7 @@
 - 笔记目录 `notebook/` → 实为 `math-notebook/`（文档侧修正，2026-10-17）。
 - `math-notebook/diffrential/`：**名字就是这么拼的**（少一个 `e`），是真实目录，
   **不要「修正」成 `differential`** —— 改了直接找不到文件。
+  （2026-11-01 起该目录位于 `notebook/math/diffrential/`，拼写仍未变。）
+- **2026-11-01**：`math-notebook/` 与 `11408-notebook/` 合并为 `notebook/`，
+  下分 `math/`（LaTeX）· `kaoyan/`（考研，内嵌独立仓）· `projects/`（与考纲无关的工程笔记）。
+  此前文里出现的 `math-notebook/` = 今 `notebook/math/`，`11408-notebook/` = 今 `notebook/kaoyan/`。

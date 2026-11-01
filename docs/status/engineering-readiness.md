@@ -63,9 +63,9 @@ HR 与面试官扫一份 gap 简历的顺序是固定的，**不过关就没有�
 | 数学注记 | **18/19** 个 hpp 末尾有「③ 数学公式与符号约定」+ 符号表（`scalar_traits.hpp` 是规则允许的例外，① 段写了理由）；编号格式为「文件专属前缀 + 序号」 | 面试可直接翻给面试官看 |
 | `graphics/deps.manifest` | pin sha256 + `uv.lock` | 比 `requirements.txt` 更强的可复现性 |
 | `LICENSE` | **GPL-3.0-or-later**（2026-10-31 由 Apache 2.0 切换，提交 `8d5ab60`） | 已存在，无需补；代价是 `graphics` 不得链进 UE5 产物对外分发（决策 A9，`docs/standard/02-redlines.md` §0.1） |
-| `math-notebook/main.pdf` | 112 页（**转引自 `docs/status/dev-progress.md`，本文档未复验** —— 本机无 `pdfinfo`） | gap 期「系统补基础」的物证 |
+| `notebook/math/main.pdf` | 112 页（**转引自 `docs/status/dev-progress.md`，本文档未复验** —— 本机无 `pdfinfo`） | gap 期「系统补基础」的物证 |
 | `learning-web/dist/` | **已是可服务的静态站**（`index.html` / `cs408.html` / `assets` / `graph`）；单元数 **318（转引自 `docs/status/dev-progress.md`，本文档未复验）** | **目前唯一现成的可展示产物** |
-| `11408-notebook/` | `PROGRESS.md` + `modules/` + ipynb | gap 叙事里「在干什么」的物证 |
+| `notebook/kaoyan/` | `PROGRESS.md` + `modules/` + ipynb | gap 叙事里「在干什么」的物证 |
 
 ### 2.2 有内容，但**完成度未验**（不能直接写进简历）
 

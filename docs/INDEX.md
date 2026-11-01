@@ -33,7 +33,7 @@
 | **Runbook / 排障**<br>RUNBOOK, TROUBLESHOOTING | `docs/runbook/env-git.md`<br>`docs/runbook/pitfalls.md`<br>`docs/runbook/doc-checkup.md` | 人 + agent | **追加为主**。踩到新坑就加一条，不改旧条目 |
 | **Status / Roadmap**<br>ROADMAP, STATUS | `NOW.md`（滚动）<br>`docs/status/dev-progress.md`<br>`docs/status/engineering-readiness.md`<br>`docs/status/doc-register.md`（哪份文档最久没动，git 口径） | 人 + agent | **会腐化，各有触发条件**（见 §3）。这类是唯一需要主动维护的 |
 | **Log / Postmortem**<br>CHANGELOG, incident log | `CHANGELOG.md`<br>`docs/logs/<YYYY-MM>.md`（**2026-10-31 起一行制**，见 `AGENTS.md` §一）<br>`docs/logs/math-log.md`（数学线会话日志）<br>`docs/logs/dev-progress-status-2026-10-15.md` | 人 | **append-only，最新在上，不改旧条目** |
-| **兄弟仓（不属本仓）** | `learning-web/AGENTS.md`<br>`learning-web/DESIGN.md`<br>`11408-notebook/{LEARNING,PROGRESS,AGENTS}.md`<br>`learning-408/README.md` | 人 | 各自仓内维护；**只能用绝对路径访问** |
+| **兄弟仓（不属本仓）** | `learning-web/AGENTS.md`<br>`learning-web/DESIGN.md`<br>`notebook/kaoyan/{LEARNING,PROGRESS,AGENTS}.md`<br>`learning-408/README.md` | 人 | 各自仓内维护；**只能用绝对路径访问** |
 
 ---
 

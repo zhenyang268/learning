@@ -230,7 +230,7 @@
 
 ## 2. 数学物理线（Math-Phys）
 
-> **本仓现状**：理论骨架在 `math-notebook/`（`D_classic` 力学 / `E_Field` 场论 /
+> **本仓现状**：理论骨架在 `notebook/math/`（`D_classic` 力学 / `E_Field` 场论 /
 > `I_fluid` 流体 / `F_quantum` 量子 / `K_Feynman`+`L_Feynman` 路径积分 /
 > `diffrential/de1–de4` 微分方程八层），**工程侧零代码**。
 
@@ -372,7 +372,7 @@
 
 ## 4. 计算机类（CS）
 
-> **本仓现状**：`11408-notebook/` **15 ipynb + 5 md**；`modules/408/` **15 份讲义**
+> **本仓现状**：`notebook/kaoyan/` **15 ipynb + 5 md**；`modules/408/` **15 份讲义**
 > （CSAPP/CS144/CS149/CS336/6824/NAND2Tetris/PKU-CG/CS231N/网络/OS/数据结构/…）；
 > `learning-408/` **5 个实践仓**（jos/cs144/csapp/cs336/algorithm）。
 >
