@@ -32,7 +32,7 @@ uv sync                 # Python 依赖
 > **五个子仓（`learning-todo/`、`learning-viz/`、`learning-web/`、`learning-408/`、`notebook/`）
 > 不在本仓跟踪范围内**（无 `.gitmodules`、无 gitlink），新 clone 或 `git worktree` 里都不会出现。
 > 绝对路径通常是 `~/develop/learning/<仓名>/`，**必须按绝对路径访问，改动在各自仓内提交**。
-> `notebook/kaoyan/` 再嵌一层独立仓，在 `notebook/` 内被忽略。
+> `notebook/` 是单一仓：`math/` `kaoyan/` `projects/` 共用一个 `.git`。
 
 ---
 
@@ -52,7 +52,7 @@ uv sync                 # Python 依赖
 | `learning-viz` | https://github.com/zhenyang268/learning-viz.git | 计算/生成层。调 `learning` 接口，产完整结果（轨道、DAG）并本地渲染（ImGui / matplotlib）。 | 开发中 |
 | `learning-web` | https://github.com/zhenyang268/learning-web.git | 展示平台 + 笔记转换。统一外壳 + 模块注册；`build/` 把笔记转成知识图谱与阅读面。 | **已完成**（318/318） |
 | `learning-408` | 独立子仓（被 `.gitignore` 忽略，各自管理） | 408 实践代码汇总。本体只保留一份**主题 → 代码导航**（`README.md`），下辖 `jos/`（操作系统）、`cs144/`（网络）、`csapp/`（组成）三个实践子仓。 | 使用中 |
-| `notebook` | 独立子仓（被 `.gitignore` 忽略） | **笔记总仓**，2026-11-01 由 `math-notebook/` 与 `11408-notebook/` 合并而成。`math/`（LaTeX，含 `bridges/` 跨篇串讲）· `kaoyan/`（考研体系，内嵌独立仓）· `projects/`（与考纲无关的工程笔记）。一个目录 = 一个迁移单元。 | 使用中 |
+| `notebook` | 独立子仓（被 `.gitignore` 忽略）；remote 沿用原 `11408-notebook`（Gitee；GitHub 侧仓未建） | **笔记总仓**，2026-11-01 由 `math-notebook/` 与 `11408-notebook/` 合并而成，单一 git 仓。`math/`（LaTeX，含 `bridges/` 跨篇串讲）· `kaoyan/`（考研体系）· `projects/`（与考纲无关的工程笔记）。一个目录 = 一个迁移单元。 | 使用中 |
 
 **`notebook/` 的三层**（真源见该仓 `README.md`）：
 

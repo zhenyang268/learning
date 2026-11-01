@@ -26,7 +26,8 @@ learning-todo                origin=zhenyang268  gitee=we_we_we
 learning-viz                 origin=zhenyang268  gitee=we_we_we
 learning-web                 origin=zhenyang268  gitee=we_we_we
 learning-408                 origin=zhenyang268  gitee=we_we_we
-notebook/kaoyan               origin=zhenyang268  gitee=we_we_we
+notebook                     origin=zhenyang268  gitee=we_we_we
+                             （仓名 11408-notebook；含 math/ kaoyan/ projects/）
 learning-benchmark           origin=zhenyang268  gitee=we_we_we
 raft（~/develop/raft）        origin=zhenyang268  gitee=we_we_we
 ```
@@ -37,7 +38,14 @@ raft（~/develop/raft）        origin=zhenyang268  gitee=we_we_we
    分支只跟踪 `origin/*`，删除不影响。
 2. `raft` 的 `origin` 原本指向 **Gitee**（与其他仓相反）⇒
    `origin` 改为 GitHub，另加 `gitee` 别名。
-3. `notebook/kaoyan` 只有 `gitee` ⇒ 补 `origin`（GitHub）。
+3. `notebook`（原 `11408-notebook`）只有 `gitee` ⇒ 补 `origin`（GitHub）。
+   **但 GitHub 侧 `zhenyang268/11408-notebook` 从未创建**（2026-11-01 `git ls-remote` 实测：
+   `ERROR: Repository not found`）⇒ `origin` 现在推不上去，只有 `gitee` 可用。
+   **要用 GitHub 得先手动建仓**，别再假定它存在。
+
+**2026-11-01 合并**：`notebook` 由 `math-notebook/` + `11408-notebook/` 合并而成，
+remote 沿用 `11408-notebook` 的地址。原 `gitee/master` 只有一个 `init` 提交（`10db987`），
+与合并后历史无关 ⇒ **首次 push 必须 `--force`**（只推 gitee；GitHub 仓不存在）。
 
 **推送惯例**：日常 `git push gitee <branch>`；GitHub 手动推，不设自动同步
 （详见 `learning-benchmark/docs/bench-workflow.md` §3 的同口径表述）。
@@ -47,7 +55,7 @@ raft（~/develop/raft）        origin=zhenyang268  gitee=we_we_we
 ```bash
 cd ~/develop
 for d in learning learning/learning-todo learning/learning-viz learning/learning-web \
-         learning/notebook/kaoyan learning/learning-408 learning/learning-benchmark raft; do
+         learning/notebook learning/learning-408 learning/learning-benchmark raft; do
   printf "%-22s" "$(basename $d)"
   echo "origin=$(git -C $d remote get-url origin 2>/dev/null || echo MISSING)  \
 gitee=$(git -C $d remote get-url gitee 2>/dev/null || echo MISSING)"

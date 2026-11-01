@@ -229,8 +229,8 @@ latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 notebook
   父仓不跟踪（无 `.gitmodules`、无 gitlink）。
   → 它们在 `git worktree` 与新的 clone 中**都不出现**，必须用绝对路径访问
   （如 `~/develop/learning/learning-todo/`）；**改动须在各自仓内提交**。
-  **`notebook/` 内还嵌一层独立仓**：`notebook/kaoyan/` 有自己的 `.git` 与 remote，
-  在 `notebook/` 仓内被 `.gitignore` 忽略 ⇒ 改考研笔记要在 `notebook/kaoyan/` 里提交，不是 `notebook/`。
+  **`notebook/` 是单一仓**（2026-11-01 合并完成）：`math/`、`kaoyan/`、`projects/` 共用同一个 `.git`，
+  remote 沿用原 `11408-notebook` 的地址。**没有内嵌子仓了**，不要按旧结构找 `kaoyan/.git`。
 - **LaTeX 必须走 xelatex**：`latexmk -pdfxe`。若用 `-pdf`（走 pdfLaTeX），ctex 会报
   `fontset 'mac' unavailable` 并**卡在交互输入**等键盘，命令永远不返回（2026-09-24 实测）。
 - **git 危险操作已被无条件允许**（2026-10-30）⇒ 沙箱不再拦，命令**真的会执行**。
@@ -275,7 +275,7 @@ latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 notebook
 ## 九、不要修改（Do Not Modify）
 
 - **五个子仓不属于父仓**：`learning-todo/`、`learning-viz/`、`learning-web/`、`learning-408/`、`notebook/`
-  的改动只能在各自仓内提交（`notebook/kaoyan/` 再嵌一层，见 §七）。
+  的改动只能在各自仓内提交。
 - **`Matrix<T>` 的既定设计**（哑容器、不加缓存层、不把算法塞进类、实复差异只走 traits）：
   这些已在**各头文件顶部注释**里定稿。需要改设计，**先改注释或 `docs/standard/02-redlines.md` §0 并写清理由**，再动代码。
 - **已写好的 `.ipynb` 单元**：只追加新单元，不重写旧单元。
@@ -300,7 +300,6 @@ latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 notebook
    （`learning-todo/`、`learning-viz/`、`learning-web/`、`learning-benchmark/`、
    `notebook/`、`learning-408/`）+ `graphics/third_party/` + `.venv/`，
    `-x` 会把它们连同各自的历史一起删掉，父仓无法恢复。
-   **`notebook/kaoyan/` 是 `notebook/` 的内部子仓，同样会被删** —— 它不在父仓 `.gitignore` 里单独登记。
 4. **任何会丢工作区改动的操作**（`reset --hard` / `checkout .` / `restore .` / `stash drop`）：
    先 `git status --short` 看现场 → `git branch backup/pre-op-$(date +%H%M%S)` 建零成本快照 →
    **在会话里写出「我要执行 X，会丢失 Y」** → 才执行。
