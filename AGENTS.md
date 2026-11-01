@@ -256,7 +256,7 @@ latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 notebook
   - `notebook/math/`：LaTeX 数学笔记（`main.tex` 统一 `\input`，`latexmk -pdfxe` 编译 `main.pdf`；
     `diffrential/` 与 `li/` 是专题一、二，`bridges/` 是**专题三跨篇串讲**，读法为「回头贯通」；
     `bridges/README.md` 是串讲索引 + **串讲 ↔ `capability-coverage.md` 主键的对照表**）
-  - `notebook/kaoyan/`：11408 考研体系，**三层** —— `syllabus/`（L1 考纲）→ `quick/`（L2 一小时速通，9 份）
+  - `notebook/kaoyan/`：11408 考研体系，**三层** —— `syllabus/`（L1 考纲）→ `quick/`（L2 按大纲详解，4 份）
     → `exam/`（L3 一个 KP 一个文件）；另有 `projects/` `reviews/` `tools/` 与五件套。真源见其 `AGENTS.md`
   - `notebook/projects/`：与考纲无关的工程笔记（`cs149` / `cs231n` / `cs336` / `cmu11785` / `pku-cg`）；
     与考纲相关的项目笔记仍在 `notebook/kaoyan/projects/`（受其 lint「对位考点」约束）。
