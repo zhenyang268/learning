@@ -83,7 +83,7 @@
 
 ```bash
 uv sync                                     # 安装/同步 Python 依赖
-uv run pytest                               # Python 测试（testpaths 限死在 pyapps/tests）
+uv run pytest                               # Python 测试（当前无 Python 用例，见 pyproject.toml）
 ./graphics/scripts/fetch_deps.sh            # C++ 第三方依赖预下载（gtest）+ Python 工具（gcovr）
                                             #   --verify 只校验 | --force 重下 | --clean 清理
 cmake -S graphics -B graphics/build -DCMAKE_BUILD_TYPE=Debug
@@ -266,9 +266,11 @@ latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 notebook
   `test/` 是早期 C 实验与 notebook，与 ctest 无关）
 - `learning-todo/`：**产物存档仓**（独立 git 仓，父仓不跟踪）。实际只有 `README.md` + `imgs/`
   （图 59 MB）。**文档不放这里** —— 2026-10-26 已全部搬回父仓 `docs/`；数学日志 → `docs/logs/math-log.md`。
-- `learning-viz/`：计算/生成层（Flask `/api/viz/*` + ImGui/matplotlib）；**不承担笔记转换**
-- `learning-web/`：笔记 web 化（`build/` 转换 + `graph/` 语义边 + `src/` Vite + `dist/` 产物）
-- `learning-408/`：408 实践代码导航（`jos/` `cs144/` `csapp/` 被其 `.gitignore` 忽略、各自独立管理）
+- `learning-viz/`：**几何算子仓**（Python + vtk）——读 `graphics` 的 `.npy + meta`，做
+  contour / cut / streamline / glyph / clip，产 glTF / `.vtp`。**不算数、不做服务端**（A3/A5/A6）
+- `learning-web/`：**笔记展示仓（纯独立）**（`build/` 转换 + `graph/` 语义边 + `src/` Vite +
+  `dist/` 产物），与计算链路无关
+- `learning-408/`：408 实践代码导航（`jos/` `csapp/` 等被其 `.gitignore` 忽略、各自独立管理）
 - **五个子仓与父仓的关系、路径坑**见第七节；依赖约定：**子仓都不建自己的 `pyproject.toml`**，
   `uv add` 会写进**父仓** `pyproject.toml` + `uv.lock`
 

@@ -67,7 +67,7 @@
 |---|---|---|
 | **cpporaft（`learning-408/raft/craft`，C++ 版）** | ✅ **比原以为的强得多**：16 源文件 / 1067 行核心 + **7 个脚本共 344 行**（`inject_fault.sh` 115 行含 delay/loss/clear/partition/heal/kill/restart）· C++20 + gRPC + Protobuf + Boost.Asio · Docker 3 容器固定 IP + `NET_ADMIN` · **五场景实测**（S1 正常 → S5 重启）· **2C 持久化**（临时文件→fsync→rename→fsync(dir) 原子写） | **测试代码仍薄**（unit 30 行 / pytest 7 行）—— **五场景是靠手工脚本验证的，没沉淀成自动化** |
 | **Raft（Go，Lab 2A–2D + Lab3 kvraft）** | ✅ **已完成**（50 个 `.go`） | 算法 60~70，够 |
-| **CSAPP / CS144 / jos** | ◐ 读过为主 | 挑**一个**做实质修改（§4.3 分界：读 vs 改） |
+| **CSAPP / jos** | ◐ 读过为主 | 挑**一个**做实质修改（§4.3 分界：读 vs 改） |
 
 #### 2.1b Raft 是「算法 60 / 工程 40」—— **实测修正：工程其实已到 60~70**
 
@@ -202,7 +202,7 @@
 |---|---|---|
 | Raft 算法（Go，Lab1–3 全过，50 个 .go） | 真实的 race 记录 + 规模化数据 | **算法 60~70，基本够** |
 | **cppraft v1.0**（16 源文件 1067 行，Docker + gRPC + GoogleTest + pytest） | **测试只有 30 + 7 行** · 故障场景矩阵 · 性能归因 | **工程 40 → 80，四件事** |
-| jos / cs144 / csapp | 「读过」→「改过」 | 学习 60 → 工程 60 |
+| jos / csapp | 「读过」→「改过」 | 学习 60 → 工程 60 |
 | — | **规模化痕迹（`S-E7`）** | **最大缺口**，个人项目最难补 |
 
 > **好消息**：cppraft 的 Docker + `NET_ADMIN` 让**真网络分区**成为可能 —— 这是多数人
