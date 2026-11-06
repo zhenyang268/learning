@@ -7,7 +7,6 @@
 #include <cmath>        // 标量域的 sin/cos/exp/log/sqrt (elemFunc)
 #include "core/common.hpp"
 #include "core/matrix.hpp"
-#include "core/scalar.hpp"
 #include "autodiff/dual.hpp"
 
 // DualFunc: 逐元素函数类型 (目标签名 T(const T&))

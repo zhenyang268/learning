@@ -16,8 +16,11 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-# 限死扫描范围: 不限的话 pytest 会去全仓找 test_*.py, 包括 math-notebook 下
-# 的 ipynb 与各子仓, 又慢又会误报。
-testpaths = ["graphics/demo/pyapps/tests"]
+# 限死扫描范围: 不限的话 pytest 会去全仓找 test_*.py, 包括 .venv 与各子仓,
+# 又慢又会误报 —— 所以 testpaths 必须显式给。
+# 2026-11-02: pyapps 的 Python 例子(tests/ 含 3 条 RK4 判据)已移除,
+# 原 testpaths 指向的目录不存在了。暂指 graphics/demo(当前无 test_*.py,
+# 运行会报 "no tests ran"); 重建 Python 侧时改回具体目录。
+testpaths = ["graphics/demo"]
 # 断言里带浮点比较时, 失败信息里保留完整 diff
 addopts = "-ra"
