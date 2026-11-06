@@ -1,6 +1,6 @@
 # docs/status/dev-progress.md — 进度总览
 
-> **读者**：人 + agent ｜ **最后更新**：2026-10-30 ｜ **本文是「进度」的总览**
+> **读者**：人 + agent ｜ **最后更新**：2026-11-02 ｜ **本文是「进度」的总览**
 >
 > **真源声明（2026-10-26 拆分后）**
 > - 本文只回答**「整体现在大致在哪」**（§0 现状表）+ Gate 门槛（§2）+ 里程碑（§5）。
@@ -23,12 +23,12 @@
 | 线 | 现状（只写既成事实） |
 |---|---|
 | **数学** | **不再有路线**（十段表已于 2026-10-31 删除，口径：学到啥、用到啥、补啥）。判据与边界 → `docs/reference/math-criteria.md`；**某件工程物要哪些数学 → `docs/reference/capability-coverage.md` §2.7（`E` 层）**；明细日志 → `docs/logs/math-log.md` |
-| **工程** | `graphics` HEAD `a7f6da4`，ctest **17/17**（其中 `tensor` 一项是 24 条占位判据「如实钉住仍不可用」⇒ **有效覆盖 16/17**）。**测试基础设施 2026-10-30 换代完成**：依赖走 `graphics/deps.manifest` + `scripts/fetch_deps.sh`（gtest 1.15.2，pin sha256）；用例注册分 `graphics_add_gtest` / `graphics_add_legacy_test` 两套，**已迁移 16/17**（唯一 legacy 是 `tensor`，迁移与实现合并做；`quaternion` 用 `TYPED_TEST` 保 double/float 双域）；覆盖率走 `./graphics/run_tests.sh --coverage`（gcovr，分母只算 `src/`，首次实测行 **79.2%** / 分支 35.7%）；Python 侧 `uv run pytest` 有 3 条 RK4 数值判据（`pyapps/tests/`）。`tensor` 的 24 条判据仍是"断言 throw"占位（文件里 `throw` **语句** **37 处** —— 其中 36 处是「待实现」占位、1 处是 `invalid_argument` 契约检查；`待实现` 63 处。2026-10-30 复测，只数语句不数注释）；`quat` **已全部落地**（9 个入口无占位，剩 5 处 `throw` 全是契约性：2 处 `domain_error` + 3 处 `invalid_argument`），验收 **160 项**。**`src/math/` 目录不存在**（`ode.hpp` 未建）。**2026-10-28 核实：`/tmp/tensor.full.{hpp,cpp}` 与 `.wip-tensor/` 均已空 —— 该 887 行备份已于 10-25 按用户指示删除，实现张量须从零，勿再找** |
-| **pyapps** | G1–G6（球面）+ R1–R6（旋转）十二脚本已落地、复跑通过，图 13 张 → `learning-todo/imgs/{geo,rot}/` |
+| **工程** | `graphics` HEAD `85d1e15`，ctest 注册 **18 个**（新增 `math/ode`；`tensor` 与 `ode` 两项都是占位判据「如实钉住仍不可用」⇒ **有效覆盖 16/18**）。**测试基础设施 2026-10-30 换代完成**：依赖走 `graphics/deps.manifest` + `scripts/fetch_deps.sh`（gtest 1.15.2，pin sha256）；用例注册分 `graphics_add_gtest` / `graphics_add_legacy_test` 两套，**已迁移 16/17**（唯一 legacy 是 `tensor`，迁移与实现合并做；`quaternion` 用 `TYPED_TEST` 保 double/float 双域）；覆盖率走 `./graphics/run_tests.sh --coverage`（gcovr，分母只算 `src/`，首次实测行 **79.2%** / 分支 35.7%）；Python 侧脚本已全部移除（见下 `pyapps` 行）。`tensor` 进入实现期（2026-11-02）：① 几何工具 + ② 构造/索引 + ⑤ 运算符已落地，③ 视图 / ④ 深拷贝仍 throw；`throw` **语句** 38 处、`待实现` 43 处（只数语句不数注释）。**其 24 条判据仍是"断言 throw"占位，已与实现脱节** —— ② 段已实现，`[P5]`–`[P9]`、`[P19]`–`[P20]` 现在是「实现好了反而红」，必须换成真判据。`quat` **已全部落地**（9 个入口无占位，剩 5 处 `throw` 全是契约性：2 处 `domain_error` + 3 处 `invalid_argument`），验收 **160 项**。**`src/math/` 已建（2026-11-02）**：`ode` / `fourier` / `series` / `special` / `prob` 五个头文件约 1440 行，形态统一为「签名 + 三段注释 + 函数体 throw」的**骨架**；只有 `ode` 有 ctest 用例（同为骨架期占位判据）。**2026-10-28 核实：`/tmp/tensor.full.{hpp,cpp}` 与 `.wip-tensor/` 均已空 —— 该 887 行备份已于 10-25 按用户指示删除，实现张量须从零，勿再找** |
+| **pyapps** | **已清空（2026-11-02）**：G1–G6（球面）+ R1–R6（旋转）十二个脚本、`tests/` 的 3 条 RK4 判据、两份 `report.md` 全部删除，目录只留 `tensor-convention.md`（轴序与上下标约定，仍是轴序真源）。历史图 13 张仍在 `learning-todo/imgs/{geo,rot}/` |
 | **笔记** | `notebook/math/main.pdf` 112 页；编译必须 `-pdfxe`（`-pdf` 会卡在交互输入） |
 | **笔记 web 化** | 已完成（318/318，2026-10-04 收工），不再推进 |
 | **微基准 / benchmark** | ✅ **在本仓内**：`learning/learning-benchmark/`（独立 git 仓，父仓 `.gitignore` 第 71 行登记，父仓不跟踪）。**10 次提交**，最新 `fb44e7c`「工作流 v2：WSL2 唯一工作机，Mac 降级只读观察端」。**设计全部闭合（scope/algorithms/contract/env/plan/workflow 六份），代码未开工（M1 T1.1–T1.6 未写）**。真源 → 该仓 `docs/bench-plan.md`（排期）+ `docs/bench-workflow.md`（两机分工）。**两条实测定案**：① 硬件 PMU **不可用** ⇒ 归因只走对照实验；② **不绑核**（WSL2 拓扑是合成的）⇒ 多线程数据一律标 `reliable=false` |
-| **小项目** | 未解锁（Gate A 差一个积分器 —— `math/ode.hpp`） |
+| **小项目** | 未解锁（Gate A 差一个积分器 —— `math/ode.hpp` 已有骨架与接口，六入口函数体全是 `throw`） |
 
 > **已删除（2026-10-26）**：`graphics/plan.md`、`learning-todo/{math-plan,fan-plan,lie-plan,stage1-wrapup}.md`
 > 连同文档迁走后留下的跳转页，全部删除。内容现在在根 `NOW.md` / `docs/standard/02-redlines.md` /
