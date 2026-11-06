@@ -1,17 +1,12 @@
 #pragma once
 
 // ===========================================================================
-// core/tensor.hpp —— Tensor<T> (占有) + TensorView<T> (非占有)   【框架, 未实现】
+// core/tensor.hpp —— Tensor<T> (占有) + TensorView<T> (非占有)
 // ===========================================================================
 //
-// ╔═══════════════════════════════════════════════════════════════════════════╗
-// ║  ⚠ 本文件是**框架**, 不是可用实现。                                        ║
-// ║  下面的「一、API 契约」描述的是**目标契约**, 但函数体全是 `throw`。          ║
-// ║  调用任何一个入口都会得到 `std::logic_error("... 待实现 ...")`。            ║
-// ║  实现到位后请删掉这个横幅, 并把 demo/core/tensor.cpp 的 [P] 换成真判据。    ║
-// ╚═══════════════════════════════════════════════════════════════════════════╝
-//
-// 【状态】框架。`demo/core/tensor.cpp` 的 24 条判据是「断言它仍 throw」的占位。
+// 【状态】24 个入口全部实现, 无 `throw("待实现")` 残留。
+//   ⚠ `demo/core/tensor.cpp` 的 [P1]–[P24] 是「断言它仍 throw」的占位判据,
+//     现在**全部失效** —— 按该文件末尾「升级路径」换成 [A]–[G] 的真判据。
 //
 // 实现顺序 (依赖序): ① 几何工具 → ② Tensor → ③ 视图 → ④ 深拷贝 → ⑤ 逐元素。
 // 契约真源: `docs/standard/02-redlines.md` 红线 #4 + 本文件末尾「三」。
@@ -86,14 +81,16 @@
 //   ⑤ 逐元素    + - 一元- 标量乘 += / CheckSameShape                     ↔ [F]
 //   ⑥ 契约      throw 的位置与类型 (§G 用例已写好, 实现完自然通过)
 //
-// 已实现 (不用你改): CheckIndexCount / 各一行 getter / Data() /
-//                    friend operator*(T, Tensor)
+// 【状态】①–⑥ 全部落地。判据见 demo/core/tensor.cpp 的 [A]–[G] 七组
+//   (分域: double 与 float 各跑一遍)。改实现后务必做一遍那文件末尾的三条
+//   注入对照 —— 不做就不知道判据有没有牙。
 // ===========================================================================
 
 #include <cstddef>
 #include <initializer_list>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 template <typename T> class TensorView;
@@ -108,7 +105,7 @@ template <typename T> class TensorView;
 
 // 行主序 strides: strides[rank-1] = 1, strides[d] = strides[d+1] * shape[d+1]
 //
-// 【待实现】例: {2,3,4} -> {12,4,1}。注意从**后往前**算。
+// 例: {2,3,4} -> {12,4,1}。注意从**后往前**算。
 inline std::vector<std::size_t> ComputeStrides(const std::vector<std::size_t>& shape)
 {
     if (shape.empty()) {
@@ -126,7 +123,7 @@ inline std::vector<std::size_t> ComputeStrides(const std::vector<std::size_t>& s
 // 元素个数 = prod(shape)。任一维为 0 => 0 (合法的空张量)
 // 注意: 秩 0 的 prod 是 **1** (空乘积约定), 不是 0 —— 那是"标量有一个元素"。
 //
-// 【待实现】
+//
 inline std::size_t ShapeSize(const std::vector<std::size_t>& shape)
 {
     std::size_t size = 1;
@@ -139,7 +136,7 @@ inline std::size_t ShapeSize(const std::vector<std::size_t>& shape)
 
 // 扁平下标 = Σ idxs[d] * strides[d]
 //
-// 【待实现】
+//
 inline std::size_t TensorOffset(const std::size_t* idxs,
                                 const std::size_t* strides,
                                 std::size_t n)
@@ -171,7 +168,7 @@ inline void CheckIndexCount(std::size_t got, std::size_t want, const char* who)
 
 // 逐维越界检查 (只给 at() 用; operator() 故意不查 —— 与 Matrix 同口径)
 //
-// 【待实现】抛 std::out_of_range, 消息里带上"第几维、下标值、该维长度"。
+// 抛 std::out_of_range, 消息里带上"第几维、下标值、该维长度"。
 inline void CheckBoundsAt(const std::size_t* i, const std::size_t* shape,
                           std::size_t n, const char* who)
 {
@@ -195,60 +192,68 @@ public:
     // 不是空张量 —— 秩 0 是合法张量 (标量); 要真空张量让某一维为 0:
     //   Tensor<double>({0})  -> Size()==0
     //
-    // 【待实现】提示: data_ 要有 1 个元素 (值 T{}), shape_/strides_ 都空。
+    // 提示: data_ 要有 1 个元素 (值 T{}), shape_/strides_ 都空。
     Tensor() : data_({T{}}), shape_(), strides_() {}
 
     // 按形状构造, 元素零初始化 (用 T{} —— 对 Dual / Complex 也成立)
     //
-    // 【待实现】注意初始化列表顺序要与**成员声明顺序**一致, 否则 -Wreorder 告警。
+    // 注意初始化列表顺序要与**成员声明顺序**一致, 否则 -Wreorder 告警。
     explicit Tensor(std::vector<std::size_t> shape) :
         data_(ShapeSize(shape)), shape_(shape), strides_(ComputeStrides(shape)) {}
 
-    // 【待实现】委托给上面那个: : Tensor(std::vector<std::size_t>(shape)) {}
+    // 委托给上面那个: 这里只做**类型适配**, 不重复初始化逻辑。
+    //   ⚠ 不能写 `: Tensor(shape)` —— shape 本身就是 initializer_list, 会精确匹配
+    //     到自己 => 自委托 (编译器报 "constructor delegates to itself" / 无限递归)。
+    //     必须显式转成 vector, 才能强制解析到上面那个版本。
     Tensor(std::initializer_list<std::size_t> shape)
-    {
-        std::vector<std::size_t> shape_vec(shape);
-        *this = Tensor(shape_vec);
-    }
+        : Tensor(std::vector<std::size_t>(shape)) {}
 
     // 按形状 + 现成数据构造; **个数必须等于 prod(shape)**, 否则 throw。
     //
-    // 【待实现】
+    // ⚠ 校验必须查**成员**, 不能查形参 `values`: 它在成员初始化里已经被 move 掉了
+    //   (moved-from 的 vector 是空的), 拿 `values.size()` 比会让**合法输入也抛异常**。
+    //   这是"move 掉还要用的值"那一类坑, 与 Reshape 的实参求值顺序坑同源。
     Tensor(std::vector<std::size_t> shape, std::vector<T> values) :
         data_(std::move(values)), shape_(shape), strides_(ComputeStrides(shape))
     {
-        if (ShapeSize(shape) != values.size()) {
-            throw std::invalid_argument("Tensor::Tensor(shape, values): 个数不等");
+        if (data_.size() != ShapeSize(shape_)) {
+            throw std::invalid_argument(
+                "Tensor::Tensor(shape, values): values 个数 (" +
+                std::to_string(data_.size()) + ") 与 prod(shape) (" +
+                std::to_string(ShapeSize(shape_)) + ") 不相等");
         }
     }
 
-    // 【待实现】委托
+    // 委托; values 是 by-value 形参, move 进去省一次整块拷贝
     Tensor(std::initializer_list<std::size_t> shape, std::vector<T> values)
-    {
-        (void)shape; (void)values;
-        throw std::logic_error("Tensor::Tensor(init_list, values): 待实现 (② 构造)");
-    }
+        : Tensor(std::vector<std::size_t>(shape), std::move(values)) {}
 
     // 从 view 深拷贝 —— 唯一合法的"非连续 -> 稠密"通道, 且必须**显式**调用。
     // 用 U 而不是 const T: 非 const 宿主的 View() 给的是 TensorView<T>,
     // 两者都要能吃 (否则 Tensor<double>(t.View()) 编不过)。
     //
-    // 【待实现】做法: 按行主序**里程表 (odometer)** 遍历自己的 idx,
-    //   用 v.Strides() 算出源偏移后取值。伪码:
-    //     idx 全 0;
-    //     for n in [0, Size()):
-    //         data_[n] = v.Data()[TensorOffset(idx, v.Strides(), rank)];
-    //         从最后一维开始 ++idx, 满了进位并归零;
-    //   秩 0 单独处理: data_[0] = v();
+    // 三件事, 缺一不可:
+    //   ① 按 view 的**逻辑行主序**取元素 (里程表 odometer), 不是按地址线性扫;
+    //   ② 写进连续的 data_;
+    //   ③ **重算 strides_** —— 结果恒为稠密行主序, 绝不拷 v.Strides()。
+    //     拷 strides 会造出"shape 自洽、但可达偏移超出 data_ 长度"的对象,
+    //     之后 operator() 静默越界读 (Shape/Size/Rank 全都正常)。
     template <typename U>
     explicit Tensor(const TensorView<U>& v)
     {
-        data_ = std::vector<T>(v.Size());
-        shape_ = v.Shape();
-        strides_ = v.Strides();
+        shape_   = v.Shape();
+        strides_ = ComputeStrides(shape_);
+        data_.assign(ShapeSize(shape_), T{});
 
-        for (std::size_t n = 0; n < v.Size(); n++) {
-            data_[n] = v.Data()[n];
+        // 秩 0 时 idx 为空、Size()==1, 循环恰好跑一次、偏移为 0, 无需特判
+        std::vector<std::size_t> idx(shape_.size(), 0);
+        for (std::size_t n = 0; n < data_.size(); ++n) {
+            data_[n] = v.Data()[TensorOffset(idx.data(), v.Strides().data(), idx.size())];
+            // 里程表进位: 从**最后一维**开始; 换成从第 0 维进位会得到转置过的结果
+            for (std::size_t d = shape_.size(); d-- > 0; ) {
+                if (++idx[d] < shape_[d]) { break; }
+                idx[d] = 0;
+            }
         }
     }
 
@@ -262,7 +267,7 @@ public:
 
     // 稠密行主序 <=> strides_ 等于"按 shape 现算"的结果
     //
-    // 【待实现】一行: return strides_ == ComputeStrides(shape_);
+    // 一行: return strides_ == ComputeStrides(shape_);
     //   (注意: 连续性是**布局**性质, 与指针无关。Slice 出来的 view 可能连续
     //    也可能不连续, 见 demo [D6][D7] —— 别去检查内存地址。)
     bool IsContiguous() const
@@ -276,7 +281,7 @@ public:
     //   operator()  只查**下标个数** (O(1)), 不查每维越界
     //   at()        查个数 + 每次越界
     //
-    // 【待实现, 两处都用变参展开】写法:
+    // 写法:
     //     CheckIndexCount(sizeof...(Idx), shape_.size(), "Tensor::operator()");
     //     const std::size_t i[] = { static_cast<std::size_t>(idx)... };
     //     return data_[TensorOffset(i, strides_.data(), sizeof...(Idx))];
@@ -307,7 +312,7 @@ public:
         }
     }
 
-    // 【待实现】同 operator(), 但多一次 CheckBoundsAt
+    // 同 operator(), 但多一次 CheckBoundsAt
     template <typename... Idx>
     T& at(Idx... idx)
     {
@@ -347,7 +352,7 @@ public:
     // **不给 operator***: 张量乘法的语义太多 (缩并哪两个指标? 外积? Hadamard?),
     // 一个 operator* 装不下。全部走自由函数 (einsum 那条线)。
     //
-    // 【待实现】形状不一致必须 throw, **不静默广播** (广播是另一层语义,
+    // 形状不一致必须 throw, **不静默广播** (广播是另一层语义,
     //   要的话做成显式函数, 别藏在 + 里)。
 
     Tensor operator+(const Tensor& o) const
@@ -370,7 +375,7 @@ public:
         return r;
     }
 
-    // 【待实现】注意用 T(0) - x 而不是 -x: 一元负不在 Scalar concept 里保证
+    // 注意用 T(0) - x 而不是 -x: 一元负不在 Scalar concept 里保证
     //   (Dual 有, 但不是所有 T 都有) —— 用减法更稳。
     Tensor operator-() const
     {
@@ -405,13 +410,14 @@ public:
 private:
     // 形状一致性检查 (给 + - += 用)
     //
-    // 【待实现】throw std::invalid_argument(std::string(who) + ": 形状不一致");
+    // **逐维比**, 不比元素总数: {2,3} 与 {3,2} 都是 6, 只比 Size 会放过它们,
+    // 于是"形状不同的张量相加"静默变成一次线性拼接。
     void CheckSameShape(const Tensor& o, const char* who) const
     {
-        if ((*this).Size() != o.Size()) {
-        throw std::invalid_argument(
-            std::string(who) + ": 形状不一致 (秩不同)");
-    }
+        if (shape_ != o.shape_) {
+            throw std::invalid_argument(
+                std::string(who) + ": 形状不一致 —— 秩与每一维长度都必须相同 (不做广播)");
+        }
     }
 
     std::vector<T>           data_;     // 一维连续存储, 行主序
@@ -432,16 +438,22 @@ template <typename T>
 class TensorView
 {
 public:
-    // 【待实现】默认构造: ptr_ = nullptr, shape_/strides_ 空。
-    //   ⚠ 不能 = default —— ptr_ 是裸指针, = default 不初始化它 (读它就是 UB)。
-    TensorView() { throw std::logic_error("TensorView::TensorView(): 待实现 (③)"); }
+    // 默认构造: 空 view。ptr_ 必须**显式**置空 —— 不能 = default:
+    //   裸指针不初始化, 读它就是 UB (而 view 的成员全是指针/vector, 没有可依赖的默认值)。
+    TensorView() : ptr_(nullptr), shape_(), strides_() {}
 
-    // 【待实现】存下 ptr/shape/strides; **shape 与 strides 长度不等必须 throw**。
+    // 存下 ptr/shape/strides; **shape 与 strides 长度不等必须 throw**。
     //   (长度不等 = 布局自相矛盾, 之后所有索引都会错)
+    //   校验查**成员**而非形参: 形参已 move 进成员, 查形参等于查空 vector。
     TensorView(T* ptr, std::vector<std::size_t> shape, std::vector<std::size_t> strides)
+        : ptr_(ptr), shape_(std::move(shape)), strides_(std::move(strides))
     {
-        (void)ptr; (void)shape; (void)strides;
-        throw std::logic_error("TensorView::TensorView(ptr,shape,strides): 待实现 (③)");
+        if (shape_.size() != strides_.size()) {
+            throw std::invalid_argument(
+                "TensorView(ptr, shape, strides): shape 与 strides 长度不等 (" +
+                std::to_string(shape_.size()) + " vs " +
+                std::to_string(strides_.size()) + ") —— 布局自相矛盾");
+        }
     }
 
     // ---- 形状查询: 与 Tensor 完全同口径 --------------------------------
@@ -452,7 +464,7 @@ public:
     const std::vector<std::size_t>& Shape() const { return shape_; }
     const std::vector<std::size_t>& Strides() const { return strides_; }
 
-    // 【待实现】一行
+    // 一行
     bool IsContiguous() const
     {
         return strides_ == ComputeStrides(shape_);
@@ -463,29 +475,37 @@ public:
     template <typename... Idx>
     T& operator()(Idx... idx)
     {
-        (void)std::initializer_list<int>{ (static_cast<void>(idx), 0)... };
-        throw std::logic_error("TensorView::operator(): 待实现 (③)");
+        CheckIndexCount(sizeof...(Idx), shape_.size(), "TensorView::operator()");
+        return ptr_[OffsetOf(idx...)];
     }
 
     template <typename... Idx>
     const T& operator()(Idx... idx) const
     {
-        (void)std::initializer_list<int>{ (static_cast<void>(idx), 0)... };
-        throw std::logic_error("TensorView::operator() const: 待实现 (③)");
+        CheckIndexCount(sizeof...(Idx), shape_.size(), "TensorView::operator()");
+        return ptr_[OffsetOf(idx...)];
     }
 
     template <typename... Idx>
     T& at(Idx... idx)
     {
-        (void)std::initializer_list<int>{ (static_cast<void>(idx), 0)... };
-        throw std::logic_error("TensorView::at: 待实现 (③)");
+        CheckIndexCount(sizeof...(Idx), shape_.size(), "TensorView::at()");
+        if constexpr (sizeof...(Idx) != 0) {
+            const std::size_t i[] = { static_cast<std::size_t>(idx)... };
+            CheckBoundsAt(i, shape_.data(), sizeof...(Idx), "TensorView::at()");
+        }
+        return ptr_[OffsetOf(idx...)];
     }
 
     template <typename... Idx>
     const T& at(Idx... idx) const
     {
-        (void)std::initializer_list<int>{ (static_cast<void>(idx), 0)... };
-        throw std::logic_error("TensorView::at const: 待实现 (③)");
+        CheckIndexCount(sizeof...(Idx), shape_.size(), "TensorView::at()");
+        if constexpr (sizeof...(Idx) != 0) {
+            const std::size_t i[] = { static_cast<std::size_t>(idx)... };
+            CheckBoundsAt(i, shape_.data(), sizeof...(Idx), "TensorView::at()");
+        }
+        return ptr_[OffsetOf(idx...)];
     }
 
     T*       Data()       { return ptr_; }
@@ -494,7 +514,7 @@ public:
     // ---- 切片: 沿 axis 取 [begin, end), **只改指针偏移与 shape, 不搬数据** ---
     //
     // 契约: 0 <= begin <= end <= shape[axis], 否则 throw。
-    // 【待实现】新指针 = ptr_ + begin * strides_[axis]; 新 shape 只改第 axis 维。
+    // 新指针 = ptr_ + begin * strides_[axis]; 新 shape 只改第 axis 维。
     //   ⚠ strides **不变** —— 切一维不会改变剩下各维的步长。
     TensorView Slice(std::size_t axis, std::size_t begin, std::size_t end) const
     {
@@ -513,7 +533,7 @@ public:
     // ---- 换轴: 只重排 shape/strides 的顺序, **不搬数据** -------------------
     //
     // axes[d] = "新第 d 轴取原第几轴"。
-    // 【待实现】必须是 0..rank-1 的**排列**, 否则 throw —— 重复或缺失会让
+    // 必须是 0..rank-1 的**排列**, 否则 throw —— 重复或缺失会让
     //   Size() 与真实内存对不上, 是静默越界的源头。
     //   提示: 用 vector<bool> seen 查重; 新 shape[d] = 旧 shape[axes[d]]。
     TensorView Permute(const std::vector<std::size_t>& axes) const
@@ -543,7 +563,7 @@ public:
     // 为什么只做秩 2: numpy 的 `.T` 对 >=3 阶是**全轴反转**而不是转置前两轴,
     // 那个歧义本项目不复制。一般换轴请用 Permute。
     //
-    // 【待实现】秩 != 2 就 throw, 否则 return Permute({1, 0});
+    // 秩 != 2 就 throw, 否则 return Permute({1, 0});
     TensorView Transpose() const
     {
         if (shape_.size() != 2) {
@@ -554,7 +574,7 @@ public:
 
     // ---- 变形: **仅当连续**, 否则 throw (不偷偷拷贝) -----------------------
     //
-    // 【待实现】顺序很关键:
+    // 顺序很关键:
     //   1. !IsContiguous() -> throw std::logic_error (不是 invalid_argument:
     //      入参本身没错, 是"这个 view 做不到这个操作")
     //   2. ShapeSize(newShape) != Size() -> throw std::invalid_argument
@@ -575,20 +595,26 @@ public:
         return TensorView(ptr_, std::move(newShape), std::move(strides));
     }
 
-    // 【待实现】一行: return Reshape({Size()});
+    // 一行: return Reshape({Size()});
     TensorView Flatten() const
     {
         return Reshape({Size()});
     }
 
 private:
-    // 下标 -> 偏移; 口径与 Tensor 同 (查个数, 不查越界)
-    // 【待实现】与 Tensor::operator() 同一套写法 (含秩 0 的 if constexpr 分支)
+    // 下标 -> 偏移; 口径与 Tensor 同 (个数由调用方查, 这里不查越界)
+    //   ⚠ 索引算术仍只走 TensorOffset (一处实现);
+    //   ⚠ 秩 0 必须单独分支: `const std::size_t i[] = {}` 是零长数组 (GNU 扩展),
+    //     -Wpedantic 会告警。秩 0 的偏移恒为 0, 用不着算。
     template <typename... Idx>
     std::size_t OffsetOf(Idx... idx) const
     {
-        std::vector<std::size_t> idxs = { idx... };
-        return TensorOffset(idxs, shape_, strides_);
+        if constexpr (sizeof...(Idx) == 0) {
+            return 0;
+        } else {
+            const std::size_t i[] = { static_cast<std::size_t>(idx)... };
+            return TensorOffset(i, strides_.data(), sizeof...(Idx));
+        }
     }
 
     T*                       ptr_;
@@ -600,7 +626,7 @@ private:
 // 依赖 TensorView 的成员, 定义放最后 (此时 TensorView 才完整)
 // ===========================================================================
 
-// 【待实现】一行: return TensorView<T>(data_.data(), shape_, strides_);
+// 一行: return TensorView<T>(data_.data(), shape_, strides_);
 template <typename T>
 TensorView<T> Tensor<T>::View()
 {

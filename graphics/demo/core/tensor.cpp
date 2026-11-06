@@ -1,30 +1,26 @@
-// tensor.cpp -- Tensor<T> / TensorView<T> 验收骨架
+// tensor.cpp -- Tensor<T> / TensorView<T> 验收
 //               (契约真源: docs/standard/02-redlines.md 红线 #4)
 //
 // ---------------------------------------------------------------------------
-// 本文件现在是**骨架**, 不是验收
+// 状态: 真判据 (2026-11-05 起)
 // ---------------------------------------------------------------------------
-// 接口契约已经全部写在 src/core/tensor.hpp 的注释里, 但实现体都是 throw。
-// 所以这里对每条占位都写「**断言它仍然 throw**」的用例 —— 这正是 smoke.cpp
-// 对 qr_inverse、quaternion.cpp 对 9 个入口用的那条规矩:
-//   **不假装它可用**, 而是如实钉住"它现在不可用"。
+// 原 [P1]–[P24] 是「断言它仍 throw」的占位判据 —— 那种写法的用意是
+//   **不假装它可用**: 实现掉一条, 对应 [P] 就变红, 提醒把它换成真判据。
+// 实现已全部落地, 所以占位已按文件末尾「升级路径」换成 [A]–[G] 七组真判据。
 //
-// 为什么这样写而不是留空: 你实现掉一条, 对应的 [P] 就会**变红** ——
-//   红就是提醒, 提醒你把占位判据换成真判据。
-//   留空的话, 实现了也没人知道, 没实现也没人知道。
-//
-// 真判据的完整规格见文件末尾「升级路径」: 实现到哪一步, 就把对应 [P] 换成
-// 那一节。**别一次全换** —— 一条一条兑, 每一步都跑一遍。
+// 分组 (编号与「升级路径」一一对应):
+//   [A] 形状与 strides    [B] 索引与行主序      [C] 视图别名 (**最核心**)
+//   [D] 非连续性          [E] 显式物化           [F] 逐元素
+//   [G] 契约 (异常类型必须精确)
 //
 // ---------------------------------------------------------------------------
-// 实现顺序 (与 tensor.hpp 头部的 ①–⑥ 一一对应)
+// 两条不可省的判据纪律
 // ---------------------------------------------------------------------------
-//   ① 几何工具  ComputeStrides / ShapeSize / TensorOffset / CheckBoundsAt  [P1]–[P4]
-//   ② Tensor    构造 / IsContiguous / operator() / at                      [P5]–[P9]
-//   ③ 视图      View / Slice / Permute / Transpose / Reshape / Flatten     [P10]–[P17]
-//   ④ 深拷贝    Tensor(const TensorView<U>&)                               [P18]
-//   ⑤ 逐元素    + - 一元- 标量乘 +=                                        [P19]–[P24]
-//   ⑥ 契约      [G] 段代码已写好 (在文件里但不注册), 实现 ② 后打开
+//   ① **只有 [C] 能抓住"偷偷拷贝"**: 一个"看起来像视图"的拷贝实现能通过
+//      [A][B][F] 全部 —— 守住它的只有 [C1][C2][C3]
+//      (改宿主 view 看见 / 改 view 宿主看见 / 指针相等)。
+//   ② **每条边界都要配一条"界内不抛"的反向判据** ([G2b][G3b]):
+//      只断言"它抛"的话, 一个**永远抛**的实现能把全部契约用例糊过去。
 //
 // ---------------------------------------------------------------------------
 // 分域纪律 (3.3 第 1 条)
@@ -84,145 +80,225 @@ bool ThrowsInvalidArgument(F f)
     return false;
 }
 
-// ---- [P] 待实现: 如实断言它们仍然 throw ------------------------------------
-
-void TestPending(Checker& ck)
+// 精确版: 只有它能把 out_of_range 与别的 logic_error 分开
+template <typename F>
+bool ThrowsOutOfRange(F f)
 {
-    using D = double;
-
-    // ---- ① 几何工具: 四个自由函数 ----
-    ck.check(ThrowsLogicError([&] { (void)ComputeStrides({2, 3, 4}); }),
-             "[P1]  ComputeStrides 仍是占位 —— 待 ①");
-    ck.check(ThrowsLogicError([&] { (void)ShapeSize({2, 3, 4}); }),
-             "[P2]  ShapeSize 仍是占位 —— 待 ①");
-    ck.check(ThrowsLogicError([&] {
-                 const std::size_t i[3] = {1, 2, 3};
-                 const std::size_t s[3] = {12, 4, 1};
-                 (void)TensorOffset(i, s, 3);
-             }),
-             "[P3]  TensorOffset 仍是占位 —— 待 ①");
-    ck.check(ThrowsLogicError([&] {
-                 const std::size_t i[1] = {5};
-                 const std::size_t s[1] = {3};
-                 CheckBoundsAt(i, s, 1, "probe");
-             }),
-             "[P4]  CheckBoundsAt 仍是占位 —— 待 ①");
-
-    // ---- ② Tensor 构造与形状 ----
-    ck.check(ThrowsLogicError([&] { (void)Tensor<D>(); }),
-             "[P5]  Tensor() 默认构造仍是占位 —— 待 ②");
-    ck.check(ThrowsLogicError([&] { (void)Tensor<D>({2, 3}); }),
-             "[P6]  Tensor({2,3}) 仍是占位 —— 待 ②");
-    ck.check(ThrowsLogicError([&] {
-                 (void)Tensor<D>(std::vector<std::size_t>{2, 3},
-                                 std::vector<D>{1, 2, 3, 4, 5, 6});
-             }),
-             "[P7]  Tensor(shape, values) 仍是占位 —— 待 ②");
-
-    // IsContiguous 与 operator() 要等构造可用才能测; 现在连构造都 throw,
-    // 只能钉"整条链路不通"。实现 ② 之后把这两条换成 [A3][B1]。
-    ck.check(ThrowsLogicError([&] { (void)Tensor<D>({2, 3}).IsContiguous(); }),
-             "[P8]  构造不通 => IsContiguous 取不到 (待 ② 后改写为 [A3])");
-    ck.check(ThrowsLogicError([&] {
-                 Tensor<D> t({2, 3});
-                 (void)t(0, 0);
-             }),
-             "[P9]  构造不通 => operator() 取不到 (待 ② 后改写为 [B1])");
-
-    // ---- ③ 视图 ----
-    ck.check(ThrowsLogicError([&] { (void)TensorView<D>(); }),
-             "[P10] TensorView() 默认构造仍是占位 —— 待 ③");
-    ck.check(ThrowsLogicError([&] {
-                 D buf[6] = {0, 1, 2, 3, 4, 5};
-                 (void)TensorView<D>(buf, {2, 3}, {3, 1});
-             }),
-             "[P11] TensorView(ptr,shape,strides) 仍是占位 —— 待 ③");
-    ck.check(ThrowsLogicError([&] {
-                 Tensor<D> t({2, 3});
-                 (void)t.View();
-             }),
-             "[P12] Tensor::View 仍是占位 —— 待 ③ (且 ② 要先通)");
-    ck.check(ThrowsLogicError([&] {
-                 D buf[6] = {0, 1, 2, 3, 4, 5};
-                 (void)TensorView<D>(buf, {2, 3}, {3, 1}).Slice(0, 0, 1);
-             }),
-             "[P13] Slice 仍是占位 —— 待 ③");
-    ck.check(ThrowsLogicError([&] {
-                 D buf[6] = {0, 1, 2, 3, 4, 5};
-                 (void)TensorView<D>(buf, {2, 3}, {3, 1}).Permute({1, 0});
-             }),
-             "[P14] Permute 仍是占位 —— 待 ③");
-    ck.check(ThrowsLogicError([&] {
-                 D buf[6] = {0, 1, 2, 3, 4, 5};
-                 (void)TensorView<D>(buf, {2, 3}, {3, 1}).Transpose();
-             }),
-             "[P15] Transpose 仍是占位 —— 待 ③");
-    ck.check(ThrowsLogicError([&] {
-                 D buf[6] = {0, 1, 2, 3, 4, 5};
-                 (void)TensorView<D>(buf, {2, 3}, {3, 1}).Reshape({6});
-             }),
-             "[P16] Reshape 仍是占位 —— 待 ③");
-    ck.check(ThrowsLogicError([&] {
-                 D buf[6] = {0, 1, 2, 3, 4, 5};
-                 (void)TensorView<D>(buf, {2, 3}, {3, 1}).Flatten();
-             }),
-             "[P17] Flatten 仍是占位 —— 待 ③");
-
-    // ---- ④ 深拷贝 ----
-    ck.check(ThrowsLogicError([&] {
-                 D buf[6] = {0, 1, 2, 3, 4, 5};
-                 const TensorView<const D> v(buf, {2, 3}, {3, 1});
-                 (void)Tensor<D>(v);
-             }),
-             "[P18] Tensor(view) 深拷贝仍是占位 —— 待 ④");
-
-    // ---- ⑤ 逐元素 (连构造都不通, 只能钉"链路不通") ----
-    ck.check(ThrowsLogicError([&] {
-                 Tensor<D> a({2, 2});
-                 Tensor<D> b({2, 2});
-                 (void)(a + b);
-             }),
-             "[P19] operator+ 取不到 —— 待 ⑤ (且 ② 要先通)");
-    ck.check(ThrowsLogicError([&] {
-                 Tensor<D> a({2, 2});
-                 Tensor<D> b({2, 2});
-                 (void)(a - b);
-             }),
-             "[P20] operator- 取不到 —— 待 ⑤ (且 ② 要先通)");
-    ck.check(ThrowsLogicError([&] {
-                 Tensor<D> a({2, 2});
-                 (void)(-a);
-             }),
-             "[P21] 一元 - 取不到 —— 待 ⑤ (且 ② 要先通)");
-    ck.check(ThrowsLogicError([&] {
-                 Tensor<D> a({2, 2});
-                 (void)(a * D(2));
-             }),
-             "[P22] 标量乘取不到 —— 待 ⑤ (且 ② 要先通)");
-    ck.check(ThrowsLogicError([&] {
-                 Tensor<D> a({2, 2});
-                 (void)(D(2) * a);
-             }),
-             "[P23] 左标量乘取不到 —— 待 ⑤ (且 ② 要先通)");
-    ck.check(ThrowsLogicError([&] {
-                 Tensor<D> a({2, 2});
-                 Tensor<D> b({2, 2});
-                 a += b;
-             }),
-             "[P24] += 取不到 —— 待 ⑤ (且 ② 要先通)");
+    try { f(); } catch (const std::out_of_range&) { return true; } catch (...) { return false; }
+    return false;
 }
 
-// ---- [G] 契约: 定义在此, 但骨架期**不注册** (见 main) ---------------------
+// ===========================================================================
+// 真判据 —— 编号与文件末尾「升级路径」一一对应
+//   原 [P1]–[P24] 是「断言它仍 throw」的占位; 实现落地后已全部替换 (2026-11-05)。
+//   分域纪律: double 与 float **各跑一遍** (模板 bug 只在实例化时暴露)。
+// ===========================================================================
+
+using VSize = std::vector<std::size_t>;
+
+// ---- [A] 形状与 strides (结构性, 逐位精确) --------------------------------
+template <typename T>
+void TestShape(Checker& ck, const std::string& tag)
+{
+    ck.check(ComputeStrides({2, 3, 4}) == VSize{12, 4, 1}, tag + " [A2] ComputeStrides({2,3,4}) == {12,4,1}");
+    ck.check(ComputeStrides({5}) == VSize{1},             tag + " [A6] ComputeStrides({5}) == {1}");
+    ck.check(ComputeStrides({}).empty(),                  tag + " 秩 0: ComputeStrides 为空 vector");
+    ck.check(ShapeSize({2, 3, 4}) == 24,                  tag + " ShapeSize({2,3,4}) == 24");
+    ck.check(ShapeSize({}) == 1,                          tag + " 秩 0: 空积为 1 (不是 0)");
+    ck.check(ShapeSize({2, 0, 3}) == 0,                   tag + " 含 0 维: ShapeSize == 0");
+
+    Tensor<T> a(VSize{2, 3, 4});
+    ck.check(a.Rank() == 3 && a.Size() == 24,             tag + " [A1] Rank=3, Size=24");
+    ck.check(a.Strides() == VSize{12, 4, 1},              tag + " [A2] Strides() == {12,4,1}");
+    ck.check(a.IsContiguous(),                            tag + " [A3] IsContiguous");
+    ck.check(a.Shape() == VSize{2, 3, 4},                 tag + " [A1] Shape() == {2,3,4}");
+
+    Tensor<T> s0;
+    ck.check(s0.Rank() == 0 && s0.Size() == 1,            tag + " [A4] 默认构造: Rank=0, Size=1");
+    ck.check(s0.Strides().empty(),                        tag + " [A4] 秩 0: Strides 为空");
+    ck.check(s0.IsContiguous(),                           tag + " 秩 0: IsContiguous 不崩");
+
+    Tensor<T> z(VSize{2, 0, 3});
+    ck.check(z.Rank() == 3 && z.Size() == 0,              tag + " [A5] {2,0,3}: Rank=3, Size=0 (合法空张量)");
+}
+
+// ---- [B] 索引与行主序 —— 填 0..n-1 顺序值, 让"扁平下标 == 元素值" --------
+template <typename T>
+void TestIndex(Checker& ck, const std::string& tag)
+{
+    Tensor<T> t(VSize{2, 3, 4});
+    for (std::size_t n = 0; n < t.Size(); ++n) { t.Data()[n] = static_cast<T>(static_cast<double>(n)); }
+
+    bool okB1 = true;
+    for (std::size_t i = 0; i < 2; ++i)
+        for (std::size_t j = 0; j < 3; ++j)
+            for (std::size_t k = 0; k < 4; ++k)
+                if (static_cast<double>(t(i, j, k)) != static_cast<double>(i * 12 + j * 4 + k)) { okB1 = false; }
+    ck.check(okB1,                                        tag + " [B1] t(i,j,k) == i*12 + j*4 + k");
+
+    bool okB2 = true;
+    std::size_t n = 0;
+    for (std::size_t i = 0; i < 2; ++i)
+        for (std::size_t j = 0; j < 3; ++j)
+            for (std::size_t k = 0; k < 4; ++k)
+                if (t(i, j, k) != t.Data()[n++]) { okB2 = false; }
+    ck.check(okB2,                                        tag + " [B2] 三层循环 == Data() 线性扫描");
+
+    t(1, 2, 3) = static_cast<T>(99);
+    ck.check(static_cast<double>(t.Data()[23]) == 99.0,   tag + " [B3] operator() 返回引用 (写回 Data)");
+
+    Tensor<T> s0;
+    s0() = static_cast<T>(7);
+    ck.check(static_cast<double>(s0()) == 7.0,            tag + " [B4] 秩 0: t() 就是标量本身");
+}
+
+// ---- [C] 视图别名 —— **本段最核心, 只有它能抓住"偷偷拷贝"** -------------
+template <typename T>
+void TestViewAlias(Checker& ck, const std::string& tag)
+{
+    Tensor<T> b(VSize{2, 3, 4});
+    for (std::size_t n = 0; n < b.Size(); ++n) { b.Data()[n] = static_cast<T>(static_cast<double>(n)); }
+
+    auto v = b.View();
+    ck.check(v.Data() == b.Data(),                        tag + " [C3] View().Data() == 宿主 Data()");
+
+    b(0, 0, 0) = static_cast<T>(11);
+    ck.check(static_cast<double>(v(0, 0, 0)) == 11.0,     tag + " [C1] 改宿主 => view 看见");
+    v(0, 0, 1) = static_cast<T>(22);
+    ck.check(static_cast<double>(b.Data()[1]) == 22.0,    tag + " [C2] 改 view => 宿主看见");
+
+    auto sl = v.Slice(1, 1, 3);
+    ck.check(sl.Shape() == VSize{2, 2, 4},                tag + " [C4] Slice(1,1,3) => shape {2,2,4}");
+    ck.check(sl.Data() == v.Data() + 1 * 4,               tag + " [C5] Slice 指针偏移 == begin*strides[axis]");
+    ck.check(sl.Strides() == v.Strides(),                 tag + " [C5] Slice 不改 strides");
+    ck.check(static_cast<double>(sl(0, 0, 0)) == static_cast<double>(b(0, 1, 0)),
+                                                          tag + " [C6] sl(0,0,0) == host(0,1,0)");
+    ck.check(static_cast<double>(sl(0, 1, 2)) == static_cast<double>(b(0, 2, 2)),
+                                                          tag + " [C6] sl(0,1,2) == host(0,2,2)");
+
+    auto pm = v.Permute({2, 0, 1});
+    ck.check(pm.Shape() == VSize{4, 2, 3},                tag + " [C7] Permute({2,0,1}) => shape {4,2,3}");
+    ck.check(pm.Strides() == VSize{1, 12, 4},             tag + " [C8] Permute strides == {1,12,4}");
+    ck.check(pm.Data() == v.Data(),                       tag + " [C11] Permute 零拷贝 (指针不变)");
+    ck.check(static_cast<double>(pm(2, 1, 0)) == static_cast<double>(b(1, 0, 2)),
+                                                          tag + " [C9] pm(k,i,j) == host(i,j,k)");
+
+    ck.check(v.Shape() == VSize{2, 3, 4} && v.Strides() == VSize{12, 4, 1},
+                                                          tag + " [C14] Slice/Permute 不改原 view (纯函数)");
+    {
+        auto two = v.Permute({2, 0, 1}).Permute({1, 2, 0});   // 复合 = 恒等
+        ck.check(two.Shape() == v.Shape() && two.Strides() == v.Strides(),
+                                                          tag + " [C13] Permute 组合律 p(a).p(b) == p(b∘a)");
+    }
+
+    Tensor<T> m(VSize{2, 3});
+    auto mt = m.View().Transpose();
+    ck.check(mt.Shape() == VSize{3, 2} && mt.Strides() == VSize{1, 3},
+                                                          tag + " [C10] 秩 2 Transpose: shape/strides 互换");
+    ck.check(mt.Data() == m.Data(),                       tag + " [C10] Transpose 零拷贝");
+}
+
+// ---- [D] 非连续性 ---------------------------------------------------------
+template <typename T>
+void TestNonContiguous(Checker& ck, const std::string& tag)
+{
+    Tensor<T> b(VSize{2, 3, 4});
+    auto v  = b.View();
+    auto pm = v.Permute({2, 0, 1});
+
+    ck.check(v.IsContiguous(),                            tag + " [D1] 原始 view 连续");
+    ck.check(!pm.IsContiguous(),                          tag + " [D2] Permute 后不连续");
+    ck.check(ThrowsLogicError([&] { (void)pm.Reshape({24}); }),
+                                                          tag + " [D3] 非连续 Reshape => throw");
+    ck.check(!ThrowsLogicError([&] { (void)v.Reshape({24}); }),
+                                                          tag + " [D4] 连续 Reshape 正常");
+    ck.check(ThrowsLogicError([&] { (void)pm.Flatten(); }), tag + " [D5] 非连续 Flatten => throw");
+    ck.check(v.Slice(0, 0, 1).IsContiguous(),             tag + " [D6] Slice(0,...) 只削外层 => 仍连续");
+    ck.check(!v.Slice(1, 1, 3).IsContiguous(),            tag + " [D7] Slice(1,...) 跳过内层 => 不连续");
+    ck.check(ThrowsLogicError([&] { (void)v.Slice(1, 1, 3).Reshape({16}); }),
+                                                          tag + " [D3] 被 Slice 挖沟后 Reshape => throw");
+}
+
+// ---- [E] 显式深拷贝 (物化) ------------------------------------------------
+template <typename T>
+void TestDeepCopy(Checker& ck, const std::string& tag)
+{
+    Tensor<T> b(VSize{2, 3, 4});
+    for (std::size_t n = 0; n < b.Size(); ++n) { b.Data()[n] = static_cast<T>(static_cast<double>(n)); }
+    auto pm = b.View().Permute({2, 0, 1});
+
+    Tensor<T> dense(pm);
+    ck.check(dense.Shape() == pm.Shape(),                 tag + " [E1] 保留 view 的 shape");
+    ck.check(dense.IsContiguous(),                        tag + " [E2] 拷贝结果连续");
+    ck.check(dense.Strides() == ComputeStrides(dense.Shape()),
+                                                          tag + " [E2] strides 已重算 (不是拷来的)");
+    ck.check(dense.Data() != pm.Data(),                   tag + " [E3] 指针不同");
+    ck.check(static_cast<double>(dense(2, 1, 0)) == static_cast<double>(b(1, 0, 2)),
+                                                          tag + " [E4] dense(k,i,j) == host(i,j,k) (odometer)");
+
+    b(1, 0, 2) = static_cast<T>(123);
+    ck.check(static_cast<double>(dense(2, 1, 0)) != 123.0, tag + " [E5] 改宿主后 dense 不变 (真深拷贝)");
+    ck.check(!ThrowsLogicError([&] { (void)dense.View().Reshape({24}); }),
+                                                          tag + " [E6] 拷贝结果可 Reshape");
+
+    Tensor<T> same(b.View());
+    bool sameData = true;
+    for (std::size_t n = 0; n < same.Size(); ++n)
+        if (same.Data()[n] != b.Data()[n]) { sameData = false; }
+    ck.check(sameData,                                    tag + " [E4] 连续 view 物化 == 原数据 (逐位)");
+}
+
+// ---- [F] 逐元素 -----------------------------------------------------------
+template <typename T>
+void TestElementwise(Checker& ck, const std::string& tag)
+{
+    Tensor<T> a(VSize{2, 3}), b(VSize{2, 3});
+    for (std::size_t n = 0; n < 6; ++n) {
+        a.Data()[n] = static_cast<T>(static_cast<double>(n));
+        b.Data()[n] = static_cast<T>(1);
+    }
+
+    ck.check(static_cast<double>((a + b)(0, 0)) == 1.0,   tag + " [F1] +");
+    ck.check(static_cast<double>((a - b)(1, 2)) == 4.0,   tag + " [F2] -");
+    ck.check(static_cast<double>((-a)(1, 1)) == -4.0,     tag + " [F3] 一元 -");
+    ck.check(static_cast<double>((a * static_cast<T>(2))(0, 2)) == 4.0,
+                                                          tag + " [F4] 右标量乘");
+    ck.check(static_cast<double>((static_cast<T>(2) * a)(0, 2)) == 4.0,
+                                                          tag + " [F5] 左标量乘 (friend)");
+
+    a += b;
+    ck.check(static_cast<double>(a(1, 1)) == 5.0,         tag + " [F6] +=");
+
+    ck.check(ThrowsInvalidArgument([&] {
+                 Tensor<T> g(VSize{3, 2});
+                 (void)(a + g);
+             }),
+             tag + " [F7] 形状不一致 => invalid_argument (不静默广播)");
+    ck.check(ThrowsInvalidArgument([&] {
+                 Tensor<T> g(VSize{3, 2});
+                 a += g;
+             }),
+             tag + " [F7] += 形状不一致 => invalid_argument");
+}
+
+// ---- 占位残留检查: 任何入口都不该再抛 "待实现" ----------------------------
+void TestNoStubLeft(Checker& ck)
+{
+    ck.check(!ThrowsLogicError([] { (void)ComputeStrides({2, 3}); }),
+             "骨架已清空: ComputeStrides 不再 throw");
+    ck.check(!ThrowsLogicError([] { (void)Tensor<double>(VSize{2, 3}).View().Flatten(); }),
+             "骨架已清空: Tensor/View/Flatten 全链路不再 throw");
+}
+
+
+// ---- [G] 契约: 异常的类型必须精确 ------------------------------------------
 //
-// 为什么现在不跑: 契约段断言的是"抛 invalid_argument / out_of_range",
-// 而骨架期抛的是 logic_error("待实现"), 于是它们会**全部变红**。
-// red-by-design 的用例一多, "全绿"这个信号就失去意义了。
-// 所以代码留着, 等 ② 实现后把 main 里那三行注释放开即可。
+// ⚠ out_of_range 与 invalid_argument **都派生自 logic_error**, 所以
+//   "断言它抛 logic_error" 会**假绿** —— 想分清就必须用 ThrowsOutOfRange /
+//   ThrowsInvalidArgument 这一对。别为了"让用例变绿"把 [G] 改成抓 logic_error。
 //
-// 注意 [G2] 用的是 ThrowsLogicError 而不是 ThrowsOutOfRange: 因为
-// out_of_range 派生自 logic_error —— 这样写在骨架期是绿的 (占位抛的也是
-// logic_error), 但实现后如果**没抛**就会红, 仍然有守住"越界要报错"的作用。
-// 只是它分不清 out_of_range 与别的 logic_error, 精度差一档, 记在这里。
+// ⚠ 只有"断言它抛"的用例是不够的: 一个**永远抛**的实现能把它们全糊过去。
+//   所以每条边界都要配一个"边界内不抛"的反向判据 (见 [G2b][G3b])。
 
 template <typename T>
 void TestContract(Checker& ck, const char* tag)
@@ -233,17 +309,30 @@ void TestContract(Checker& ck, const char* tag)
              }),
              std::string("[G1] ") + tag + " 下标个数 2 != 秩 3 => invalid_argument");
 
-    ck.check(ThrowsLogicError([&] {
+    ck.check(ThrowsOutOfRange([&] {
                  Tensor<T> t({2, 3});
                  (void)t.at(0, 5);
              }),
-             std::string("[G2] ") + tag + " at 越界 => out_of_range (派生自 logic_error)");
+             std::string("[G2] ") + tag + " at 越界 => out_of_range (精确类型)");
+
+    // 反向判据: 边界内(含末元素)必须不抛 —— 否则"永远抛"的实现也能骗过 [G2]
+    ck.check(!ThrowsLogicError([&] {
+                 Tensor<T> t({2, 3});
+                 (void)t.at(0, 0);
+                 (void)t.at(1, 2);
+             }),
+             std::string("[G2b] ") + tag + " at 在界内 => 不抛 (首元素与末元素都要覆盖)");
 
     ck.check(ThrowsInvalidArgument([&] {
                  (void)Tensor<T>(std::vector<std::size_t>{2, 2},
                                  std::vector<T>{T(1), T(2), T(3)});
              }),
              std::string("[G3] ") + tag + " values 个数 != prod(shape) => invalid_argument");
+
+    ck.check(!ThrowsLogicError([&] {
+                 (void)Tensor<T>(std::vector<std::size_t>{2, 3}, std::vector<T>(6, T{}));
+             }),
+             std::string("[G3b] ") + tag + " values 个数正确 => 不抛");
 
     ck.check(ThrowsInvalidArgument([&] {
                  Tensor<T> t({2, 3});
@@ -256,6 +345,36 @@ void TestContract(Checker& ck, const char* tag)
                  (void)t.View().Slice(0, 1, 5);
              }),
              std::string("[G5] ") + tag + " Slice 越过该维长度 => invalid_argument");
+
+    ck.check(ThrowsInvalidArgument([&] {
+                 Tensor<T> t({2, 3});
+                 (void)t.View().Slice(2, 0, 1);
+             }),
+             std::string("[G5b] ") + tag + " Slice 轴越界 => invalid_argument");
+
+    ck.check(ThrowsInvalidArgument([&] {
+                 Tensor<T> t({2, 3});
+                 (void)t.View().Slice(0, 2, 1);
+             }),
+             std::string("[G5c] ") + tag + " Slice begin > end => invalid_argument");
+
+    ck.check(ThrowsInvalidArgument([&] {
+                 Tensor<T> t({2, 3});
+                 (void)t.View().Permute({0, 1, 2});
+             }),
+             std::string("[G4b] ") + tag + " Permute 轴数 != 秩 => invalid_argument");
+
+    ck.check(ThrowsInvalidArgument([&] {
+                 Tensor<T> t({2, 3, 4});
+                 (void)t.View().Permute({0, 1, 9});
+             }),
+             std::string("[G4c] ") + tag + " Permute 轴下标越界 => invalid_argument");
+
+    ck.check(ThrowsInvalidArgument([&] {
+                 (void)TensorView<T>(nullptr, std::vector<std::size_t>{2},
+                                     std::vector<std::size_t>{1, 1});
+             }),
+             std::string("[G9] ") + tag + " TensorView shape/strides 长度不等 => invalid_argument");
 
     ck.check(ThrowsInvalidArgument([&] {
                  Tensor<T> t({2, 3});
@@ -278,33 +397,45 @@ void TestContract(Checker& ck, const char* tag)
 
 // ---- main -----------------------------------------------------------------
 
+template <typename T>
+void RunDomain(Checker& ck, const char* tag)
+{
+    TestShape<T>(ck, tag);
+    TestIndex<T>(ck, tag);
+    TestViewAlias<T>(ck, tag);
+    TestNonContiguous<T>(ck, tag);
+    TestDeepCopy<T>(ck, tag);
+    TestElementwise<T>(ck, tag);
+    TestContract<T>(ck, tag);
+}
+
 int main()
 {
-    std::printf("== Tensor / TensorView —— 骨架期 ==\n");
-    std::printf("   契约已在 src/core/tensor.hpp 写全; 实现体全 throw\n");
-    std::printf("   实现顺序: ① 几何工具 ② Tensor ③ 视图 ④ 深拷贝 ⑤ 逐元素\n");
-    std::printf("   实现掉一条, 对应 [P] 就变红 —— 那就把 [P] 换成真判据\n");
+    std::printf("== Tensor<T> / TensorView<T> ==\n");
+    std::printf("   判据: [A] 形状  [B] 索引  [C] 视图别名  [D] 非连续\n");
+    std::printf("         [E] 物化  [F] 逐元素  [G] 契约\n");
+    std::printf("   分域: double 与 float 各跑一遍 (模板 bug 只在实例化时暴露)\n");
 
     Checker ck;
 
-    std::printf("\n-- [P] 待实现部分 (占位判据: 断言仍 throw) --\n");
-    TestPending(ck);
+    std::printf("\n-- double --\n");
+    RunDomain<double>(ck, "double");
+    std::printf("\n-- float  --\n");
+    RunDomain<float>(ck, "float ");
 
-    // ---- [G] 骨架期故意不跑 ----
-    // 打开条件: ② Tensor 构造 + operator()/at 实现之后。
-    //
-    // std::printf("\n-- [G] 契约 (实现 ② 后打开) --\n");
-    // TestContract<double>(ck, "double");
-    // TestContract<float>(ck, "float ");
+    std::printf("\n-- 骨架残留 --\n");
+    TestNoStubLeft(ck);
 
     return CheckReport(ck.ok, ck.fail, "tensor");
 }
 
 // ===========================================================================
-// 升级路径 —— 实现到位后, 把对应 [P] 换成下面这些真判据
+// 判据规格 (原「升级路径」) —— 下面每一条都已在上面落地为可执行判据
+//   保留这份清单的理由: 它是 [A]–[G] 的**规格真源**, 判据代码只是它的实现。
+//   改判据之前先改这里, 否则会出现"代码比规格严/松"而没人发现。
 // ===========================================================================
 //
-// 【A】形状与 strides (换掉 [P1][P2][P6][P8]) —— 结构性, 逐位精确
+// 【A】形状与 strides (原 [P1][P2][P6][P8]) —— 结构性, 逐位精确
 //   [A1] Tensor<double>({2,3,4}): Rank=3, Size=24
 //   [A2] Strides() == {12,4,1}          ← 行主序, 单位是元素个数
 //   [A3] IsContiguous() == true
@@ -331,19 +462,25 @@ int main()
 //   [C8] Permute 后 strides == {1,12,4}   (shape 与 strides 一起换)
 //   [C9] pm(k,i,j) == host(i,j,k)
 //   [C10] 秩 2 Transpose: mt(j,i) == m(i,j), 零拷贝
+//   [C11] Permute 后 Data() 指针与宿主**相等** (与 [C3] 同性质, 钉住"只改元数据")
+//   [C13] 组合律: p.Permute(a).Permute(b) == p.Permute(b∘a)
+//   [C14] 纯性: 变换**不改原 view** (Shape/Strides 逐位不变)
+//
+//   为什么 [C11][C13][C14] 值得加: [C7]–[C9] 只验一次 Permute 的数值,
+//   轴方向写反、原地改写这两类错都能在那三条上全绿。
 //
 // 【D】非连续性 (换掉 [P16][P17])
 //   [D1] 原始 view 连续
 //   [D2] Permute 后**不连续**
-//   [D3] 非连续 view 上 Reshape 必须 throw
+//   [D3] 非连续 view 上 Reshape 必须 throw (含被 Slice 挖沟的情形)
 //   [D4] 连续 view 上 Reshape 正常
 //   [D5] 非连续 view 上 Flatten 必须 throw
 //   [D6] Slice(0,...) 仍连续          ← 只削外层
 //   [D7] Slice(1,...) **不连续**      ← 内层被跳过
 //
-// 【E】显式深拷贝 (换掉 [P18])
+// 【E】显式深拷贝 / 物化 (换掉 [P18])
 //   [E1] Tensor(view) 保留 view 的 shape
-//   [E2] 拷贝结果连续 (strides 重算)
+//   [E2] 拷贝结果连续, 且 strides == ComputeStrides(shape) (重新算, 不是拷来的)
 //   [E3] 拷贝后指针不同
 //   [E4] dense(k,i,j) == host(i,j,k)   ← odometer 写对了的证明
 //   [E5] 改宿主后 dense 不变           ← 真深拷贝
@@ -351,15 +488,37 @@ int main()
 //
 // 【F】逐元素 (换掉 [P19]–[P24])
 //   [F1]–[F6] + - 一元- 标量乘(两侧) +=
-//   [F7] 形状不一致的 + 必须 throw (不静默广播)
+//   [F7] 形状不一致的 + / += 必须 throw (不静默广播)
 //
-// 【G】契约: 见 TestContract, 实现 ② 之后把 main 里那三行注释放开。
+// 【G】契约 —— 异常类型必须**精确**分档
+//   [G1] 下标个数 != 秩                 => invalid_argument
+//   [G2] at 逐维越界                    => out_of_range
+//   [G2b] at 在界内 (首元素/末元素)      => **不抛** (反向判据)
+//   [G3] values 个数 != prod(shape)      => invalid_argument
+//   [G3b] values 个数正确                => **不抛** (反向判据)
+//   [G4] Permute 重复轴                  => invalid_argument
+//   [G4b] Permute 轴数 != 秩             => invalid_argument
+//   [G4c] Permute 轴下标越界             => invalid_argument
+//   [G5] Slice 越过该维长度              => invalid_argument
+//   [G5b] Slice 轴越界                   => invalid_argument
+//   [G5c] Slice begin > end              => invalid_argument
+//   [G6] Reshape 元素个数不符            => invalid_argument
+//   [G7] 非连续 view 上 Reshape          => logic_error (不偷偷拷贝)
+//   [G8] 秩 3 上 Transpose               => invalid_argument
+//   [G9] TensorView shape/strides 长度不等 => invalid_argument
+//
+//   ⚠ 为什么 [G2b][G3b] 这种"不抛"的判据是必需的: 只测"它抛"的话,
+//     一个**永远抛**的实现能把 [G1]–[G9] 全部糊过去。反向判据是唯一解。
 //
 // ---------------------------------------------------------------------------
-// 注入对照 (3.3 第 6 条) —— 实现完至少做这两条, 否则不知道闸门有没有牙
+// 注入对照 (3.3 第 6 条) —— 改了实现就做一遍, 否则不知道闸门有没有牙
 // ---------------------------------------------------------------------------
 //   ① 把 TensorOffset 的和式写成 idxs[d]*strides[n-1-d] => [B1][C6][C9] 变红
 //   ② 把 View() 改成"拷贝一份再给 view 指过去" =>
 //      **只有 [C1][C2][C3] 变红, 其余全绿** —— 这正是 [C] 段存在的理由。
 //      与 so3 那次「Hat 整体翻号, 立方恒等式仍全绿」是同一类盲区。
+//   ③ 把 ComputeStrides 的循环下界从 i-- > 0 写成 i-- > 1 =>
+//      **只有 [A2][B1] 变红**。注意 IsContiguous() 仍返回 true ——
+//      因为它拿同一个 ComputeStrides 现算来比, 判据与被测对象同源。**这就是
+//      [A2] 必须写字面量 {12,4,1}、不能拿 ComputeStrides 自算的根本原因。**
 // ===========================================================================
