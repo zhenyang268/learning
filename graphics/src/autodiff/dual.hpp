@@ -82,7 +82,7 @@
 #include "core/scalar_traits.hpp"
 
 // 域判别: IsDual<Dual<U>> = true, 其余 (double / float / Complex<...>) false。
-// 用途 —— `Apply` 的重载分裂 (见 jacobian.hpp): Dual 专用版与标量版共存时, 靠
+// 用途 —— `Apply` 的重载分裂 (见 dual_matrix.hpp): Dual 专用版与标量版共存时, 靠
 // [temp.deduct.partial] 部分排序把 Dual 域分流到 Dual 版; 本 trait 是标量版体内的
 // 守卫 `static_assert(!IsDual<T>::value, ...)` —— 一旦偏序选错, 立刻编不过而不是静默走错路。
 template <typename T> class Dual;                       // 前置声明, 供下面的特化用

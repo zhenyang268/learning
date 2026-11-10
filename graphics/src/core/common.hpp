@@ -37,7 +37,7 @@ enum class MatrixKind
 };
 
 // 单元操作直接定义在Dual类的友元函数中, Dual.sin
-// 矩阵级约简/逐元素应用在 autodiff/jacobian.hpp (SumAll/MultAll/Apply)
+// 矩阵级约简/逐元素应用在 autodiff/dual_matrix.hpp (SumAll/MultAll/Apply)
 enum class GradOp
 {
     Input,          // 输入节点

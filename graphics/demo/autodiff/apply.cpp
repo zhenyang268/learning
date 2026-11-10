@@ -9,7 +9,7 @@
 // 而**没有任何用例会去调它**。这正是 AGENTS.md §3.1 那类问题 ("文件在、编译器没看过")
 // 的又一变体 —— 只不过这次的盲区是"域", 不是"文件"。
 //
-// 现 `Apply` 按域拆成 4 个重载 (Dual 专用 x2 + 标量专用 x2, 见 jacobian.hpp),
+// 现 `Apply` 按域拆成 4 个重载 (Dual 专用 x2 + 标量专用 x2, 见 dual_matrix.hpp),
 // 靠 [temp.deduct.partial] 部分排序分流。本用例的职责是:
 //   [A] 4 个重载 x 4 个域全部**被实例化**且数值对
 //   [B] Dual 域 derive 与**解析导数**逐条对拍 (权威判据)
@@ -31,7 +31,7 @@
 // ---------------------------------------------------------------------------
 // 本用例覆盖不到的: 偏序守卫的反向证据
 // ---------------------------------------------------------------------------
-// jacobian.hpp 的标量版体内有 `static_assert(!IsDual<T>::value, ...)`。要证明它
+// dual_matrix.hpp 的标量版体内有 `static_assert(!IsDual<T>::value, ...)`。要证明它
 // **真的在拦**, 必须让 Dual 域落到标量版 —— 那一定会编译失败, 所以属**注入对照**,
 // 不能放进正常用例。照抄 smoke.cpp 的两条注入纪律:
 //   ① 行为型: 把 (2) 的 static_assert 改成 `!!IsDual<T>::value` -> 本用例编不过
@@ -70,7 +70,7 @@
 
 #include "autodiff/dual.hpp"
 #include "autodiff/grad_graph.hpp"
-#include "autodiff/jacobian.hpp"
+#include "autodiff/dual_matrix.hpp"
 
 #include <cmath>
 #include <complex>

@@ -3,9 +3,10 @@
 // ---------------------------------------------------------------------------
 // 这个用例在钉什么
 // ---------------------------------------------------------------------------
-// `jacobian.hpp` 这个文件名存在很久了, 但**里面从来没有 Jacobian() 函数** ——
-// 只有 Derive / Apply / SumAll / MultAll 这些零件。所以"分子布局"长期是一句没有
-// 代码承载的口号: 谁都可以声称自己是分子布局, 没有任何判据能证伪。
+// `Jacobian()` 长期无处安放: 它原来住的 `jacobian.hpp`(2026-11-11 改名 `dual_matrix.hpp`)
+// 名字里带 "jacobian", 但**那个文件里从来没有 Jacobian() 函数** —— 只有
+// Derive / Apply / SumAll / MultAll 这些零件(都是 graph 的原语)。所以"分子布局"
+// 长期是一句没有代码承载的口号: 谁都可以声称自己是分子布局, 没有任何判据能证伪。
 //
 // 本用例把口径钉成可执行的三件事:
 //   [A] 形状 = m×n (行 = 输出分量, 列 = 输入分量) —— 分子布局的定义本身
@@ -59,7 +60,7 @@
 
 #include "autodiff/dual.hpp"
 #include "autodiff/grad_graph.hpp"
-#include "autodiff/jacobian.hpp"
+#include "autodiff/dual_matrix.hpp"
 
 #include <cmath>
 #include <cstdio>

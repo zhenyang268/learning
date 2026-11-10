@@ -71,7 +71,7 @@
 // ---------------------------------------------------------------------------
 // 范围说明
 // ---------------------------------------------------------------------------
-// 本闸门覆盖 core + linalg。autodiff 层 (jacobian.hpp 的 Apply/Derive/SumAll/MultAll)
+// 本闸门覆盖 core + linalg。autodiff 层 (dual_matrix.hpp 的 Apply/Derive/SumAll/MultAll)
 // 由 `scalar_traits` / `compute_graph` / `dual_complex` 三个用例覆盖, 不在此重复。
 //
 // 运行:

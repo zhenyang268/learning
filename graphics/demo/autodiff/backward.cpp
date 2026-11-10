@@ -54,7 +54,7 @@
 
 #include "autodiff/dual.hpp"
 #include "autodiff/grad_graph.hpp"
-#include "autodiff/jacobian.hpp"
+#include "autodiff/dual_matrix.hpp"
 
 #include <cmath>
 #include <cstdio>

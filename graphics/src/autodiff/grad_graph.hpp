@@ -10,7 +10,7 @@
 #include <stdexcept>
 #include "core/common.hpp"
 #include "core/matrix.hpp"
-#include "autodiff/jacobian.hpp"
+#include "autodiff/dual_matrix.hpp"
 
 // 使用无作用域枚举会与 GradOp 的枚举值(Input/Data/Function)冲突, 改为作用域枚举
 enum class Type
@@ -64,7 +64,7 @@ inline bool IsBinaryOp(GradOp op)
 //
 // ⚠ 本文件 Backward 的伴随公式**与布局无关**: y = AB 的 Ā = ā·Bᵀ、B̄ = Aᵀ·ā
 // 在两种约定下形式完全相同 (只换"谁是 A 谁是 B")。翻案改的是**调用方建图的顺序**
-// (以前写 X*W, 现在写 W*x) 与 jacobian.hpp 的 Jacobian() 组装, 不是这里的公式。
+// (以前写 X*W, 现在写 W*x) 与 dual_matrix.hpp 的 Jacobian() 组装, 不是这里的公式。
 */
 
 template <typename T>

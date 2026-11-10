@@ -45,9 +45,9 @@
 | 1 | `scalar_traits` | 18 | `core/scalar.hpp` + `core/complex.hpp` + `autodiff/dual.hpp` | **权威**（concept 契约 + `a*b==b*a` 单测） |
 | 2 | `tensor` | 24 条断言（legacy） | `core/tensor.hpp` | **占位**（`[P1]`–`[P24]` 全为「断言仍 throw」） |
 | 3 | `compute_graph` | 4 | `autodiff/grad_graph.hpp` | **权威**（含三方对拍） |
-| 4 | `apply` | 6 | `autodiff/jacobian.hpp` 的 `Apply` | 权威 |
+| 4 | `apply` | 6 | `autodiff/dual_matrix.hpp` 的 `Apply` | 权威 |
 | 5 | `backward` | 7 | `autodiff/grad_graph.hpp` 反向 | **权威**（最小闭环三方对拍） |
-| 6 | `jacobian` | 11 | `autodiff/jacobian.hpp` | 权威 |
+| 6 | `jacobian` | 11 | `autodiff/dual_matrix.hpp` | 权威 |
 | 7 | `solve` | 6 | `linalg/solve.hpp` | **权威** |
 | 8 | `inverse` | 8 | `linalg/inverse.hpp` | **权威** |
 | 9 | `cholesky` | 10 | `linalg/cholesky.hpp` | **权威** |
