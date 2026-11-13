@@ -153,6 +153,21 @@ CGResult<T> CG(Apply&& apply, const Matrix<T>& b, T tol, int maxIter);
 - **不做**：任意长度 FFT / 2D / `rfft` / 窗函数 / 多元正态 / 拒绝采样 / KS 检验。
 - **前置**：无。
 
+#### 6b 统计推断（并入 `prob.hpp`）
+
+- **做什么**（4 个函数）：
+  - `SampleStatsOf(vector) -> {mean, var, se}`，`se = sqrt(var/n)`，`var` 用 `n-1`。
+  - `NormalCI(mean, se, level) -> [lo, hi]`（大样本正态区间）。
+  - `MonteCarloIntegrate(f, sampler, n) -> {value, se}`。
+  - `Coverage(truth, n, R) -> double`：重复 `R` 次，真值落在 CI 内的比例。
+- **算做完**：
+  - 无偏 + 一致：`∫_0^1 x^2 dx = 1/3`，`N=1e6`，`|est - 1/3| <= 3·se`。
+  - 标准误按 `1/sqrt(N)` 降：`N` 翻 4 倍，`se` 比值 ∈ `[1.9, 2.1]`。
+  - 95% CI 覆盖率：`R=200`、`N=1e4`，覆盖率 ∈ `[0.93, 0.97]`。
+  - 同 seed 逐位可复现。
+- **不做**：MCMC / 重要性采样 / 准蒙特卡洛 / 核密度 / 假设检验。
+- **注意**：覆盖率用例标 `[slow]`，不进默认 ctest（`R×N = 2e6` 次采样）。
+
 ---
 
 ## 2. 不在闭环上，但仍在本期（三件 + 一条支线）
