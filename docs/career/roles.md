@@ -1,32 +1,28 @@
-# docs/reference/eng-competency.md — 工程能力 60 / 80 基线（四赛道）
+# docs/career/roles.md — 岗位要求 → 本仓工程能力（60 / 80）
 
-> **定位**：只回答**「这个东西做到什么程度算 60 分 / 80 分」**。
-> **不写**：顺序、期限、优先级、里程碑、阶段划分 —— 那些是计划，只允许出现在根 `NOW.md`。
-> **不写**：「你应该做什么」。只写判据，选择权在你。
+> **定位**：做的时候查这一份 —— **目标岗位要求什么，本仓哪件东西对应得上、哪件还是缺口**。
+> **不写**：顺序、期限、优先级、里程碑 —— 那些只在根 `NOW.md`。
+> **不写**：学习到哪一档、怎么准备面试 —— 不在本仓。本文只做「岗位 ↔ 工程」的对应。
 >
-> 相关：数学侧判据 → `docs/reference/math-criteria.md`；验收判据 → `docs/standard/02-redlines.md`；
-> **面试问答与不做的边界 → `docs/reference/interview-map.md` §5 / §6**；踩坑 → `docs/runbook/pitfalls.md`。
+> 相关：验收判据 → `docs/standard/02-redlines.md`；面试怎么讲 → `docs/career/interview.md`；
+> 证据清单 → `docs/status/readiness.md`；选型方法 → `docs/reference/method-selection.md`。
 >
-> **⚠️ 本文件的覆盖边界（2026-10-28 澄清）**：本文只写**「工程 60/80」**（= 能做出来），
-> 赛道只有 **CAE / HPC / 几何 / 渲染** 四条。
-> **不覆盖**：① **「学习 60」**（= 能讲清）；② **数学物理**与**计算机类（CS）**两条线。
-> 那三块 → **`docs/reference/baseline-levels.md`**（四线 × 三档 × 两把尺子）。
-> **两文分工一句话**：**本文问「做得到吗」，`docs/reference/baseline-levels.md` 问「讲得清吗、到哪一档、以及另外两条线的判据」。**
+> **覆盖边界**：只写 **CAE / HPC / 几何 / 渲染** 四类岗位的**工程**要求。
+> 数学、CS、数学物理三条学科线的档位不在本仓维护。
 
 ---
 
-## 0. 标尺
+## 0. 怎么用这份表
 
-### 0.1 三档（**定义不在这里写，见 `docs/reference/baseline-levels.md` §0.2**）
+1. 找到目标岗位落在哪一类（可跨类）。
+2. 读该类的 **60 / 80 检查点** —— 60 = 岗位基本要求，80 = 决定胜负。
+3. 对照 §3 的「岗位硬要求 → 本仓载体」，看哪些有、哪些是缺口。
+4. 缺口进 `NOW.md`，由你决定做不做；本文不排先后。
 
-> **本文与 `docs/reference/baseline-levels.md` 的分工已澄清（2026-10-28）**：
-> **三档的定义只有一处真源 —— `docs/reference/baseline-levels.md` §0.2**（它同时给了学习侧与工程侧判据）。
-> 本文**不再重写定义**，避免两份文档各说一套、日后漂移。
->
-> 一句话记法（只是摘要，判据以真源为准）：
 > **60 = 会用；80 = 知道它什么时候不灵，并能修；90 = 别人用你的。**
->
-> **面试侧读法**：60 分 = 问原理和失败模式你能接住，且有代码和数字；
+> 这个记法够用，本文不展开定义（定义不在本仓维护）。
+
+> **读法**：60 分 = 问原理和失败模式你能接住，且有代码和数字；
 > 80 分 = 问边界、性能、根因，你有实战证据。
 
 ### 0.2 一条补充（比"有代码和数字"更严，本仓口径）
@@ -76,6 +72,9 @@
 | 8 | 工业工具链 | PETSc / SuiteSparse / Eigen 稀疏模块，至少一个能改能调 |
 
 > **一句话**：60 = 能搭 1D 链路并诊断收敛；80 = 能在大规模稀疏系统上做预条件选型与并行调优。
+
+> **本节只给档位判据，不给"怎么选"**：选型方法与 ADR 模板 → `docs/reference/method-selection.md`；
+> 判据四类范式（恒等式 / 收敛阶 / 物理不变量 / 解析基准）→ `docs/reference/math-to-code.md` §3.1。
 
 ### 1.2 HPC / 数值算子与性能工程
 
@@ -180,25 +179,28 @@
 
 ---
 
-## 3. 本仓现状 ↔ 检查点（2026-10-28 实测）
+## 3. 岗位要求 ↔ 本仓载体（2026-11-13 订正）
 
-> 只记**有没有**，不记"还差多少天"。查证方式：`ls graphics/src`、`grep -r`、`./graphics/run_tests.sh`。
+> 左列是岗位常见的**硬要求**（JD 里会明写的词），右列是本仓**对应载体**或缺口。
+> 只记**有没有**，不记"还差多少天"。查证方式：`ls graphics/src`、`./graphics/run_tests.sh`。
+> **状态以 `docs/status/progress.md` 为准**，此处只做对应关系。
 
-| 检查点 | 状态 | 证据 |
+| 岗位要求 | 本仓载体 | 状态 |
 |---|---|---|
-| 稠密线代全套 | ✅ | `src/linalg/` 9 个头；`ctest` 17 个用例（solve/inverse/cholesky/eigen/svd/qr/expm/so3…） |
-| 四元数 / 旋转 | ◐ | `src/quat/quaternion.hpp` 有 **10 个占位入口**仍 `throw`（`Inverse/Normalize/FromAxisAngle/ToMatrix/FromMatrix/Rotate/AngleOf/Slerp/Nlerp` 等）；pyapps `rotation/` R1–R6 全过（Python） |
-| 自动微分（前向+反向） | ✅ | `src/autodiff/{dual,jacobian,grad_graph}.hpp`；`jacobian` 18 项 / `backward` 29 项 |
-| 张量容器 | ◐ | `src/core/tensor.hpp` 契约全、实现全 `throw`（框架） |
-| 时间积分 / ODE | ❌ | **`graphics/src/math/` 目录不存在**，`ode.hpp` 没有 |
-| PDE / FDM | ❌ | 无 |
-| FFT / 卷积 | ❌ | 无 |
-| 稀疏格式 + CG/GMRES | ❌ | 无 `sparse.hpp` / `cg.hpp` |
-| Gauss–Legendre 求积 | ❌ | **零行代码**（见下方"三处必须自己确认"第 2 条） |
-| 并行（OpenMP/CUDA/ISPC） | ❌ | 全库零命中 |
-| BRDF / 路径追踪 / BVH / NURBS / 半边 | ❌ | 全库零命中 |
-| 测试与工程化 | ✅ | CMake + 17 ctest + `run_tests.sh` + 设计文档 —— **这一项多数人是从零开始的，你已过** |
-| 数值验证习惯 | ✅ | pyapps G1–G6 / R1–R6 全部"两条独立路径对拍 + 病态输入"，见 `docs/runbook/pitfalls.md` |
+| 稠密线代（LU/QR/SVD/eigen） | `src/linalg/` 9 个头 | ✅ ctest 覆盖 |
+| 四元数 / 旋转 | `src/quat/quaternion.hpp` | ✅ 全部落地，验收 160 项 |
+| 自动微分 | `src/autodiff/{dual,jacobian,grad_graph}.hpp` | ✅ jacobian 18 项 / backward 29 项 |
+| 张量容器 | `src/core/tensor.hpp` | ✅ 24 入口落地，148 项 FAIL 0 |
+| 时间积分 / ODE | `src/math/ode.hpp` | ◐ 实现完成，`demo` 真判据未写 |
+| FFT / 卷积 | `src/math/fourier.hpp` | ◐ 骨架，14 处待实现 |
+| 特殊函数 / 概率 | `src/math/{special,prob}.hpp` | ◐ 骨架，18 处待实现 |
+| PDE / 离散化 | `grid` / `sparse` / `assemble` | ❌ 不存在 |
+| 迭代求解 + 预条件 | `cg.hpp` | ❌ 不存在 |
+| Gauss–Legendre 求积 | — | ❌ 零行代码 |
+| 并行（OpenMP/CUDA/ISPC） | — | ❌ 全库零命中（benchmark 在独立子仓） |
+| BRDF / 路径追踪 / BVH / NURBS | — | ❌ 全库零命中 |
+| 测试与工程化 | CMake + 18 ctest + `run_tests.sh` + 设计文档 | ✅ |
+| 数值验证习惯 | 判据四类范式 + 注入对照 | ✅ 方法在 `docs/reference/math-to-code.md` §3.1；案例在 `docs/runbook/pitfalls.md` |
 
 ### 三处**必须你自己确认**（我不替你断言）
 
@@ -209,7 +211,7 @@
      只能走**唯一变量对照实验**，**不能声称用了 perf 计数器**；
    - **不绑核**（WSL2 拓扑是合成的）⇒ `#4 并行` 能写能跑，但**多线程加速比不可引用**。
 
-   ⇒ **HPC 60 的 #1/#2/#3 可真做，#4 只能算半个**（详见 `docs/reference/baseline-levels.md` §5.3）。
+   ⇒ **HPC 60 的 #1/#2/#3 可真做，#4 只能算半个**。
 2. **三个「Gauss」不是一回事**：`NaiveGaussSolve`（`demo/linalg/solve.cpp`，高斯消元）、
    Gauss–Bonnet（`demo/pyapps/sphere/octant.py`，曲率）、**Gauss–Legendre 求积（零行）**。
    上一版清单把前两个当成第三个，据此得出"可直接复用"——那是错的。
