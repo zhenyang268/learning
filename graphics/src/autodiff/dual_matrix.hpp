@@ -2,17 +2,11 @@
 
 #include <vector>
 #include <stdexcept>
-#include <functional>
 #include <string>       // CheckFuncMatrixShape 的报错信息
 #include <cmath>        // 标量域的 sin/cos/exp/log/sqrt (elemFunc)
 #include "core/common.hpp"
 #include "core/matrix.hpp"
 #include "autodiff/dual.hpp"
-
-// DualFunc: 逐元素函数类型 (目标签名 T(const T&))
-// 当前函数节点走 FunctionType 枚举, DualFunc 暂无使用者 —— 别名占位
-template <typename T>
-using DualFunc = std::function<T(const T&)>;
 
 // ---- 标量域逐元素分派 ----
 // `dualFunc` (dual.hpp) 是 Dual 域专用: 它是 Dual<T> 的 in-class friend, 只能经 ADL 找到,
