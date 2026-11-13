@@ -33,6 +33,9 @@ function(graphics_add_gtest name)
     add_test(NAME ${name} COMMAND ${name})
 endfunction()
 
+# 显式闸门: 全仓 40 个公开入口的实例化烟测 (不属于任何单个子目录)
+graphics_add_gtest(smoke)
+
 add_subdirectory(core)
 add_subdirectory(autodiff)
 add_subdirectory(linalg)

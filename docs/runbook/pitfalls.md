@@ -65,7 +65,7 @@
 「文件存在 / 能 include」不算落地。判定必须**实例化**：
 `clang++ -std=c++20 -I graphics/src -fsyntax-only -ferror-limit=0 <探针.cpp>`。
 教训：`linalg/` 528 行从未被 include，一实例化 32 错，文档却记「已落地」。
-闸门 = `demo/linalg/smoke.cpp` 的 `EntryTable<T>` 函数指针 + `kEntryCount` 计数。
+闸门 = `demo/smoke.cpp` 的 `EntryTable<T>` 函数指针 + `kEntryCount` 计数。
 
 ## 七、编号体系的历史残留
 

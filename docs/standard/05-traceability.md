@@ -7,7 +7,7 @@
 > **本文两类内容**：**§1 是台账**（会变，允许日期）；**§0、§2–§7 是稳定规程**
 > （怎么建追溯链、判据怎么分类、断点怎么记）。改台账只改 §1。
 >
-> **为什么要有这份文件**：`demo/` 下的 17 个 ctest **不是悬垂的测试脚本**，
+> **为什么要有这份文件**：`demo/` 下的 19 个 ctest **不是悬垂的测试脚本**，
 > 每一个都挂在 `src/` 的**具体接口**上，且头部注释里写着「多少算对」。
 > 这条路径目前只存在于**每个文件自己的注释**里 —— 全局看不可见，
 > 于是「哪个接口被漏测了」没人能一眼回答。本文就是那张全局图。
@@ -17,7 +17,7 @@
 ## 0. 三层结构：先认清追溯链
 
 ```
-第 1 层  接口清单（真源：demo/linalg/smoke.cpp 的 EntryTable，40 条 = 27 自由函数 + 13 成员）
+第 1 层  接口清单（真源：demo/smoke.cpp 的 EntryTable，40 条 = 27 自由函数 + 13 成员）
             ↓  取函数指针 ⇒ odr-use ⇒ 强制实例化
 第 2 层  专项用例（16 个，每个覆盖一组接口，判据 18~266 项）
             ↓  头部注释即判据规格（「判据」一节，编号 ①②③…）
@@ -41,7 +41,7 @@
 
 ## 1. 全仓现状（**台账节**：允许日期；刷新方法见本节末）
 
-**17 个 ctest = 16 个 gtest（合计 127 个 `TEST`）+ 1 个 legacy（`tensor`，24 条断言）。**
+**19 个 ctest = 18 个 gtest + 1 个 legacy（`tensor`，24 条断言）。**
 
 | # | ctest | `TEST` 数 | 覆盖模块 | 权威性 |
 |---|---|---:|---|---|
@@ -62,6 +62,8 @@
 | 15 | `so3` | 13 | `linalg/so3.hpp` | **权威**（两条代码路径对拍） |
 | 16 | `smoke` | 3 | **40 个公开入口** | **轻量**（阈值 `1e-10`，只判跑得通） |
 | 17 | `quaternion` | 14 | `quat/quaternion.hpp` | **权威**（`[A]/[B]` 全落地，**已无 `[P]` 段**） |
+| 18 | `matrix` | 5 | `core/matrix.hpp` | **权威**（构造 / 访问 / 白名单运算 / 四类契约异常） |
+| 19 | `operator` | 4 | `linalg/operator.hpp` | **权威**（`Dot`/`Abs2` + 形状不匹配 throw，注入对照已做） |
 
 **本节刻意不登记「判据数」**：它是运行期条数，任何拆分/合并都会变（上一版记
 `backward 31`、`eigen 119`，迁到 gtest 后是 35 / 124，于是「合计 1175」当场失真）。
@@ -82,6 +84,41 @@ done
 ⚠ `tensor` 是 legacy：`--gtest_list_tests` 对它无效（会打出自己的计分板），按 24 条断言单记。
 
 ---
+
+### 1.1 反向表：`src/` 每个头文件 → 谁在测
+
+> 上一张表是「用例 → 覆盖模块」，看不出「哪个 hpp 没人管」。本表补这个方向。
+> **「无专属」不代表没测**，但必须写明谁在间接压它。
+
+| `src/` 文件 | 权威用例 | 专属？ |
+|---|---|---|
+| `core/common.hpp` | 无（纯工具：常量 / 量度） | 无 |
+| `core/complex.hpp` | `scalar_traits`、`dual_complex` | 无（间接） |
+| `core/matrix.hpp` | `matrix` | **有**（2026-11-13 补） |
+| `core/scalar.hpp` | `scalar_traits` | 无（concept 定义） |
+| `core/scalar_traits.hpp` | `scalar_traits` | **有** |
+| `core/tensor.hpp` | `tensor`（legacy） | **有** |
+| `autodiff/dual.hpp` | `scalar_traits`、`dual_complex`、`apply` | 无（间接） |
+| `autodiff/dual_matrix.hpp` | `apply`、`jacobian`、`backward` | 无（拆三个） |
+| `autodiff/grad_graph.hpp` | `compute_graph`、`backward` | 无（拆两个） |
+| `linalg/operator.hpp` | `operator` | **有**（2026-11-13 补） |
+| `linalg/solve.hpp` | `solve` | **有** |
+| `linalg/inverse.hpp` | `inverse` | **有** |
+| `linalg/cholesky.hpp` | `cholesky` | **有** |
+| `linalg/eigen.hpp` | `eigen` | **有** |
+| `linalg/svd.hpp` | `svd` | **有** |
+| `linalg/qr.hpp` | `qr` | **有** |
+| `linalg/expm.hpp` | `expm` | **有** |
+| `linalg/so3.hpp` | `so3` | **有** |
+| `quat/quaternion.hpp` | `quaternion` | **有** |
+| `math/ode.hpp` | `ode`（`[P]` 占位） | **有**（未实现） |
+| `math/fourier.hpp` | 无 | 无（骨架） |
+| `math/series.hpp` | 无 | 无（骨架） |
+| `math/special.hpp` | 无 | 无（骨架） |
+| `math/prob.hpp` | 无 | 无（骨架） |
+
+**规则**：新增 `src/**/*.hpp` 时本表必须同时加一行。
+「专属 = 无」的必须写明谁在间接压它；四个骨架件在填实现时补用例（`NOW.md` 条目 6）。
 
 ## 2. 接口 → 用例 映射表（31 个自由函数 + 13 个 `Matrix` 成员）
 
@@ -266,7 +303,7 @@ done
 
 `src/linalg/expm.hpp:72` 的 `expm_pade` 是**公开入口**，
 `demo/linalg/expm.cpp` 里有 **7 处**使用（`[E]` 段 4 项判据，它是 Padé 路线的唯一验证），
-但 **`EntryTable` 没有它**（`grep -c expm_pade demo/linalg/smoke.cpp` → **0**）。
+但 **`EntryTable` 没有它**（`grep -c expm_pade demo/smoke.cpp` → **0**）。
 
 **修法**（三处，缺一处无效）：
 1. `EntryTable` 加 `static constexpr auto expm_pade_all = &expm_pade<T>;`

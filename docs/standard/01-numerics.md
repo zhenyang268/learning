@@ -221,7 +221,7 @@ typename ScalarTraits<T>::real_t DefaultTol(int n)
 - 一条**形状检查**（`invalid_argument`）
 - 一条**数值检查**（`runtime_error`）—— 若该算法有奇异可能
 
-`demo/linalg/smoke.cpp` 的 `[A]` 段只保证「能实例化」，**不保证这两条存在**。
+`demo/smoke.cpp` 的 `[A]` 段只保证「能实例化」，**不保证这两条存在**。
 哪条缺失，见 `docs/standard/05-traceability.md` §4 的覆盖表。
 
 ---

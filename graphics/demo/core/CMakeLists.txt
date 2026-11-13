@@ -8,6 +8,10 @@
 # 标量层契约验收 (Scalar / CommutativeScalar / fromReal / conj / abs2)
 graphics_add_gtest(scalar_traits)
 
+# 哑容器本体: 构造 / 访问 / 白名单运算 / 四类契约异常
+# (此前只被各 linalg 用例间接使用, 无专属用例)
+graphics_add_gtest(matrix)
+
 # Tensor / TensorView (契约真源: docs/standard/02-redlines.md 红线 #4)
 # 实现序 ① 几何工具 → ② Tensor → ③ 视图 → ④ 深拷贝 → ⑤ 逐元素
 # (与 src/core/tensor.hpp 头注释的实现顺序一致)
