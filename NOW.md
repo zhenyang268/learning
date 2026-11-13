@@ -148,6 +148,23 @@ A 与 B **无依赖，可并行**。判据范式 → `docs/reference/math-to-cod
 | 8 | `math/ode.hpp`（Euler / RK4 / Verlet） | D 前置 | — | 实现完成，缺真判据 |
 | 9 | `math/forms.hpp`（微分形式 / 外微分 / Stokes） | **A** | — | 未开始 |
 | 10 | 并行支线：`demo/apps/poisson1d` + `quicklook.py` | B | 5（可先只支持 `<f8`） | 未开始 |
+| 11 | 高阶泰勒系数（`math/taylor.hpp`：多变元截断代数） | ④ 补全 | — | 未开始（v0.5 后） |
+| 12 | **二阶导入口**（`Dual<Dual>` 封装，暴露 4 槽） | ③ 封装 | 已有 `autodiff/dual.hpp` | 未开始 |
+| 13 | **Pullback × Jacobian 转置对拍**（判据，非代码） | A + ③ 接缝 | 9 | 未开始 |
+| 14 | 2D DEC（Stokes 实验，选做） | A 选做 | 9 + `Grid2D` | 未开始 |
+
+**11–14 的判据**（规格开工时补进 `docs/reference/closure-spec.md`）：
+
+| # | 判据 |
+|---|---|
+| 11 | 三方对拍：手算表 / `Dual` 逐阶 / 符号展开，`<= 1e-14`；截断阶数对得上 |
+| 12 | `f = x^2, x = 3` → 值 9、一阶 6、二阶 2；与中心差分对拍斜率 ≈ 2 |
+| 13 | `F*(ω) = J^T·ω` 逐点 `<= 1e-13`，线性 `F` 与二次 `F` 各一次 |
+| 14 | `∂∂ = 0`（整数）与 `⟨dω,σ⟩ = ⟨ω,∂σ⟩`（`<= 1e-15`）；内部面抵消 |
+
+> **三处别写错**：① 一个 `Dual<Dual>` 只带两个方向，全 Hessian 要 `n(n+1)/2` 次扫掠，不是一次；
+> ② 泰勒系数若没绑定消费者（Hessian / 学习验收）就是玩具，先想清谁用；
+> ③ `Pullback` 若走 Cauchy–Binet 子式，转置关系随行/列约定变 —— 这正是判据 13 值钱的地方。
 
 **规格**：`docs/reference/closure-spec.md` §7–§10。
 
