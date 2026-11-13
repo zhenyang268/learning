@@ -228,5 +228,5 @@ assert np.allclose(G,  G.swapaxes(0, 1))          # 两阶对称
 ## 9. 变更纪律
 
 改本文任一条 ⇒ **同步所有 `pyapps/*/_core.py` 的头部 docstring**，
-并在 `docs/status/dev-progress.md` §6 记一笔。约定一旦漂移，历史脚本的数值就不可复现 ——
+并在 `docs/status/progress.md` §6 记一笔。约定一旦漂移，历史脚本的数值就不可复现 ——
 这正是 `sphere/_core.py` 头部写「改动会连锁影响所有脚本」的原因。

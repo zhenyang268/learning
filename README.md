@@ -3,8 +3,8 @@
 > **读者**：人（项目全景）｜ **最后更新**：2026-11-02
 > 给 agent 的协作规约、目录分层与硬规则全部在 **`AGENTS.md`**（每 session 自动加载），本文不重复。
 >
-> **真源约定**：**现在做什么 → `NOW.md`**（唯一滚动文件）｜ 进度与历史 → `docs/status/dev-progress.md` ｜
-> 验收判据 → `docs/standard/02-redlines.md` ｜ 数学判据 → `docs/reference/math-criteria.md` ｜
+> **真源约定**：**现在做什么 → `NOW.md`**（唯一滚动文件）｜ 进度与历史 → `docs/status/progress.md` ｜
+> 验收判据 → `docs/standard/02-redlines.md` ｜ 数学判据 → `notebook/LEARNING.md` ｜
 > 红线 → `docs/standard/02-redlines.md` §0，设计理由 → 各头文件顶部注释 ｜ 踩坑与口径 → `docs/runbook/pitfalls.md`。
 >
 > **不再维护大阶段计划**（阶段 1–6 / 八刀 / 扇面切片 / 六阶段读书表已于 2026-10-26 全部退役）。
@@ -22,12 +22,9 @@ uv sync                 # Python 依赖
 ./graphics/run_tests.sh # C++ 构建 + ctest 一键（-d 明细 / -c 从零 / -w 全告警）
 ```
 
-> **完整命令表在 `AGENTS.md` §三**（含 `cmake` 分步、`latexmk` 引擎坑、图表命令）—— 本文不重复。
+> **完整命令表在 `AGENTS.md` §三**（含 `cmake` 分步、覆盖率、脚本）—— 本文不重复。
 
-> ⚠️ 只有一条必须在这里强调：**笔记编译必须用 `-pdfxe`（xelatex）**。
-> 用 `-pdf`（pdfLaTeX）时 ctex 会报 `fontset 'mac' unavailable` 并**卡在交互输入
-> 等键盘，命令永远不返回**（2026-09-24 实测）。编译目录是 `notebook/math/`
-> （`notebook/` 是笔记总仓，`math/` 是其中 LaTeX 那一套，见 §仓库职责）。
+> **笔记编译不在本仓**：`notebook/` 是独立仓，LaTeX 引擎坑（必须 `-pdfxe`）见该仓文档。
 
 > **五个子仓（`learning-todo/`、`learning-viz/`、`learning-web/`、`learning-408/`、`notebook/`）
 > 不在本仓跟踪范围内**（无 `.gitmodules`、无 gitlink），新 clone 或 `git worktree` 里都不会出现。
@@ -108,17 +105,19 @@ learning/                         viz/                      web/
     ├ math/       LaTeX 数学 + bridges/ 跨篇串讲
     ├ kaoyan/     考研体系
     └ projects/   工程笔记（与考纲无关）
-  learning-todo/  (子仓) 产物存档
+  learning-todo/  (子仓) 规划 + 产物
   learning-408/   (子仓) 408 代码
   learning-viz/   (子仓) 几何算子  ← 现状 python/{app,contracts,tests,viz_modules} 属旧骨架，待重排
   learning-web/   (子仓) 笔记展示
   NOW.md       近期要做什么（唯一滚动）
   docs/        INDEX 总索引
                ├ standard/   规约手册 01–05（怎么写、怎么验）
-               ├ reference/  查阅表（数学地图 / 题库 / 档位）
+               ├ design/     接口契约（.npy + meta → UE5/VTK）
+               ├ reference/  工程参考（数学→代码 / 选型）
                ├ runbook/    排障（git / 坑集 / 文档体检）
-               ├ playbook/   作业指导书（迁移 prompt）
-               ├ status/     台账（进度 / 就绪度 / 数学日志）
+               ├ career/     岗位要求 ↔ 本仓载体 / 缺口、面试怎么讲
+               ├ status/     台账（进度 / 就绪度 / 文档登记）
+               ├ context/    agent 上下文
                └ logs/       月日志（append-only）
 ```
 
@@ -149,15 +148,15 @@ learning/                         viz/                      web/
 
 ### 按「我要回答什么问题」找文档
 
-> **完整地图在 `docs/INDEX.md`**（工业类型 × 维护纪律两轴表、按任务选入口、冲突优先级、
+> **完整地图在 `docs/INDEX.md`**（作用 × 维护纪律两轴表、按任务选入口、冲突优先级、
 > 全仓「一条事实只在一个文件里定义」分工表）。本节只留最常用的五条，**不重复维护逐文件表**。
 
 | 我要… | 读 |
 |---|---|
 | 知道**现在做什么** | `NOW.md`（全仓唯一滚动文件） |
 | 知道**代码 / 测试怎么写、怎么验** | `docs/standard/README.md`（开发手册 01–05 门户） |
-| 知道**学到哪** | `docs/logs/math-log.md` |
-| 知道**什么算「做到了」** | `docs/status/engineering-readiness.md`、`docs/reference/baseline-levels.md` |
+| 知道**目标岗位要什么** | `docs/career/roles.md` |
+| 知道**什么算「做到了」** | `docs/status/readiness.md`、`docs/status/progress.md` |
 | **找某个具体文档** | `docs/INDEX.md` §1 |
 
 > **已删除文件的去向表**（`matrix.md` / `plan.md` / `interview-depth.md` / 四个 `*-plan.md`）

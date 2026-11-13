@@ -1,7 +1,7 @@
 # Changelog
 
 > 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
-> **版本号尚未语义化** —— 这是 `docs/status/engineering-readiness.md` P0 #7 的待办项；
+> **版本号尚未语义化** —— 这是 `docs/status/readiness.md` P0 #7 的待办项；
 > 在补 tag 之前，本文件按日期分组，不按版本号分组。
 >
 > **逐日明细不在这里**，在 `docs/logs/<YYYY-MM>.md`（append-only，最新在上）。
@@ -20,6 +20,23 @@
 
 ---
 
+## [2026-11-13]
+
+### 文档
+
+- **主仓收敛为纯工程仓**：数学学习与整体规划迁 `notebook` / `learning-todo`；
+  `docs/` 的分类轴从「工业文件类型」改为「作用 × 维护纪律」（写对 / 对标岗位 / 上报进度 / 历史）。
+- 新增 `docs/reference/method-selection.md`：方程/矩阵性质 → 离散与求解器选型、
+  选型三层与 ADR 模板（含 Stable Fluids 压力投影示例）。
+- `docs/reference/math-to-code.md` 新增 §3.1 **四类验证范式**（精确恒等式 / 收敛阶 /
+  物理不变量 / 解析基准）及各自边界；补离散外微分的 `d = ∂^T` 依赖配对、FEEC/Whitney 桥、
+  GR 两条验证线的措辞纠正。
+- 新增 `docs/career/roles.md`（岗位 → 本仓载体 / 缺口）与 `docs/career/interview.md`（怎么讲）。
+- `docs/status/progress.md` 重写为纯工程进度；`docs/status/readiness.md` 删简历三节。
+- 迁移映射见 `docs/INDEX.md` §6。
+
+---
+
 ## [2026-10-31]
 
 ### 文档
@@ -33,7 +50,7 @@
 
 ### 工程化
 
-- 新增 `docs/status/engineering-readiness.md`：求职向的工程化就绪台账
+- 新增 `docs/status/readiness.md`：求职向的工程化就绪台账
   （关 1-2-3 判定链、资产实测盘点、P0/P1/P2 与判据、不许写进简历的五条）。
 
 ---
@@ -66,4 +83,4 @@
 
 此前的能力演进（linalg 全入口落地、autodiff 反向模式、四元数全落地、
 `smoke` 实例化闸门、笔记 web 化 318 单元等）**未在本文登记** —— 明细见
-`docs/logs/2026-09.md`、`docs/logs/2026-10.md` 与 `docs/status/dev-progress.md`。
+`docs/logs/2026-09.md`、`docs/logs/2026-10.md` 与 `docs/status/progress.md`。

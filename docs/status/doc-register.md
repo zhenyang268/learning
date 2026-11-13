@@ -17,12 +17,13 @@ done | sort -k2
 
 ## 登记表（按腐化风险降序）
 
+> **2026-11-13**：主仓收敛为纯工程仓，外仓文档（notebook / learning-todo）已剔除；
+> 日期沿用各文件最后一次 commit。下次收口时跑上面的刷新命令整表重生成。
+
 | 天数 | 最后改动 | 类型 | 文档 |
 |---:|---|---|---|
-| 8 | 2026-10-23 | 其他 | `graphics/demo/pyapps/rotation/report.md` |
 | 3 | 2026-10-28 | Log | `docs/logs/2026-09.md` |
 | 3 | 2026-10-28 | Log | `docs/logs/dev-progress-status-2026-10-15.md` |
-| 3 | 2026-10-28 | 其他 | `graphics/demo/pyapps/sphere/report.md` |
 | 0 | 2026-10-31 | Agent 契约 | `AGENTS.md` |
 | 0 | 2026-10-31 | Log | `CHANGELOG.md` |
 | 0 | 2026-10-31 | Agent 契约 | `CONTRIBUTING.md` |
@@ -33,12 +34,10 @@ done | sort -k2
 | 0 | 2026-10-31 | Agent 契约 | `docs/context/agent-context.md` |
 | 0 | 2026-10-31 | Design | `docs/design/ue5-pipeline.md` |
 | 0 | 2026-10-31 | Log | `docs/logs/2026-10.md` |
-| 0 | 2026-10-31 | Log | `docs/logs/math-log.md` |
-| 0 | 2026-10-31 | Reference | `docs/reference/baseline-levels.md` |
-| 0 | 2026-10-31 | Reference | `docs/reference/eng-competency.md` |
-| 0 | 2026-10-31 | Reference | `docs/reference/interview-map.md` |
-| 0 | 2026-10-31 | Reference | `docs/reference/learning.md` |
+| 0 | 2026-10-31 | Reference | `docs/career/roles.md` |
+| 0 | 2026-10-31 | Reference | `docs/career/interview.md` |
 | 0 | 2026-10-31 | Reference | `docs/reference/math-to-code.md` |
+| 0 | 2026-11-13 | Reference | `docs/reference/method-selection.md` |
 | 0 | 2026-10-31 | Runbook | `docs/runbook/doc-checkup.md` |
 | 0 | 2026-10-31 | Runbook | `docs/runbook/env-git.md` |
 | 0 | 2026-10-31 | Runbook | `docs/runbook/pitfalls.md` |
@@ -48,12 +47,10 @@ done | sort -k2
 | 0 | 2026-10-31 | Standard | `docs/standard/04-test-writing.md` |
 | 0 | 2026-10-31 | Standard | `docs/standard/05-traceability.md` |
 | 0 | 2026-10-31 | Standard | `docs/standard/README.md` |
-| 0 | 2026-10-31 | Status | `docs/status/dev-progress.md` |
+| 0 | 2026-10-31 | Status | `docs/status/progress.md` |
 | 0 | 2026-10-31 | Status | `docs/status/doc-register.md` |
-| 0 | 2026-10-31 | Status | `docs/status/engineering-readiness.md` |
+| 0 | 2026-10-31 | Status | `docs/status/readiness.md` |
 | 0 | 2026-10-31 | 其他 | `graphics/demo/pyapps/tensor-convention.md` |
-| — | **未提交** | Reference | `docs/reference/capability-coverage.md` |
-| — | **未提交** | Reference | `docs/reference/math-criteria.md` |
 
 ## 读法与阈值
 

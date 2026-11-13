@@ -1,13 +1,15 @@
 # AGENTS.md — 项目协作规约（每个 session 自动加载）
 
-> **读者**：编码 agent ｜ **最后更新**：2026-10-31
-> **本文是入口文件**。展开内容按下方「文档地图」**按需读取，不要一次性全读**（`docs/reference/learning.md` 约 34 KB）。
+> **读者**：编码 agent ｜ **最后更新**：2026-11-13
+> **本文是入口文件**。展开内容按「文档地图」**按需读取，不要一次性全读**。
+> **主仓边界（2026-11-13）**：本仓只做 graphics 工程 —— 写对、对标岗位、上报进度。
+> 数学学习与整体规划**不在本仓**（`notebook` / `learning-todo`）；本仓文档不承载它们的进度。
 
 ---
 
 ## 一、文档地图
 
-**完整地图 → `docs/INDEX.md`**（唯一维护逐文件表的地方：工业类型 × 维护纪律两轴表、
+**完整地图 → `docs/INDEX.md`**（唯一维护逐文件表的地方：**作用 × 维护纪律**两轴表、
 按任务选入口、「一条事实只在一个文件里定义」全仓分工表、冲突优先级）。
 **本节不再重复维护逐文件表** —— 同一张表维护两处必然漂移。
 
@@ -19,20 +21,20 @@
 三条最容易违反的：**引用 408 实践代码前必读 `learning-408/README.md`**（不许凭记忆编造路径）；
 **git 坑只在 `docs/runbook/env-git.md`**；**判据与踩坑只在 `02-redlines.md` + `pitfalls.md`**。
 
-### 文档分三类（2026-10-26 定 —— 这是防腐化条款）
+### 文档分四类（2026-11-13 换轴；原「三类」按形态分，已废）
 
 用户原话：「大阶段的 plan 没有意义，我也不会按着他来。每段时间都要整理一次文档，没有意义。」
-据此按**是否会腐化**分三类，越线即违规：
+判类看**作用**，越线即违规：
 
 | 类 | 文件 | 允许写什么 |
 |---|---|---|
-| **滚动** | `NOW.md`（**唯一**） | 可以写"接下来做什么"。1–3 周一版，过期**整篇重写**，不追加、不归档、不留历史 |
-| **契约/参考** | `README.md`、`CONTRIBUTING.md`、`docs/INDEX.md`（**唯一文档地图**）、`docs/standard/`（01–05 开发手册）、`docs/context/`、`docs/reference/`、`docs/runbook/`、`graphics/demo/pyapps/tensor-convention.md` | **只写"是什么"。禁止写：下一步、阶段编号、月份、时间表、进度、验收关卡**。**改这里任何文件的增删或改名，必须同步 `docs/INDEX.md` §1** |
-| **状态台账** | `docs/status/engineering-readiness.md`（就绪度，**唯一**）、`docs/status/dev-progress.md`（现状指针） | 允许写**状态（带实测日期）+ 判据 + 阻塞关系**；`P0/P1/P2` 只表示「谁挡住谁」，**不表示先后安排**。**仍禁写**时间、排期、阶段编号、月份。**每行必须带「现状」列** —— 缺了它就不是台账，是愿望清单。**更新触发**：某行状态变了就只改那一行 + 改日期，**不做定期整体重写**（台账腐化的唯一形态是「状态变了但没改」） |
-| **历史** | `docs/logs/<YYYY-MM>.md`（按月的进度日志）、`docs/logs/math-log.md`（数学线日志）、`CHANGELOG.md`（对外可见的能力变化）、`notebook/math/*.tex`、`learning-todo/imgs/` | append-only，可写日期与既成事实 |
+| **写对**（契约/参考） | `README.md`、`CONTRIBUTING.md`、`docs/INDEX.md`、`docs/standard/`（01–05）、`docs/design/`、`docs/reference/`、`docs/runbook/`、`docs/context/`、`graphics/demo/pyapps/tensor-convention.md` | **只写"是什么"。禁止写：下一步、阶段编号、月份、时间表、进度、验收关卡**。增删或改名 → 同步 `docs/INDEX.md` §1 |
+| **对标岗位** | `docs/career/roles.md`（岗位 → 载体 / 缺口）、`docs/career/interview.md`（做出来怎么讲） | 只写**岗位要求与证据形态**；不写"我现在到哪一档"（外仓），不写简历 |
+| **上报进度** | `NOW.md`（滚动，**唯一**）、`docs/status/progress.md`（现状）、`docs/status/readiness.md`（就绪度）、`docs/status/doc-register.md` | `NOW.md` 可写"接下来做什么"，1–3 周一版，过期**整篇重写**。台账允许**状态（带实测日期）+ 判据 + 阻塞关系**；`P0/P1/P2` 只表示阻塞，**不表示先后**。**仍禁写**时间、排期、阶段编号。**每行必须带「现状」列**；状态变了只改那一行 + 改日期 |
+| **历史** | `docs/logs/<YYYY-MM>.md`、`CHANGELOG.md` | append-only，可写日期与既成事实 |
 
-> **产物不进父仓**：二进制/大文件（PNG、会话 ipynb）→ `learning-todo/`（独立仓）。
-> 判断标准：**能进 git 的文本 → 父仓；二进制/大产物 → learning-todo。**
+> **文本归属（2026-11-13 修订）**：**代码仓只放工程文档**。跨仓的规划、学习内容、二进制产物
+> 一律不进本仓。旧的「能进 git 的文本 → 父仓」口径已作废 —— 它会与「`learning-todo` 管整体规划」冲突。
 
 **日志：一行制**（2026-10-31 用户定）。`docs/logs/` 的新条目只写一行：
 
@@ -92,37 +94,19 @@ ctest --test-dir graphics/build --output-on-failure   # 跑 C++ 测试
 ./graphics/run_tests.sh                     # C++ 测试一键入口(配置+构建+ctest)
                                             #   -c 从零构建 | -d 打各用例内部明细 | -w 开 -Wall -Wextra
                                             #   --coverage 出 gcovr 报告(分母只算 src/) | -h 帮助
-latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 notebook/math/ 下执行；引擎坑见 §七）
 ```
 
 ---
 
-## 四、代号速查
+## 四、编号约定
 
-项目文档里大量使用缩写引用，释义如下：
-
-- `B1` / `G3` / `G4` / `H5` / `E1` … = `notebook/math/<X>_*.tex` 内的 `\subsection{X#.}` 编号
-  （`A_analysis`→A、`B_algebra`→B、`C_partial`→C、`D_classic`→D、`E_Field`→E、
-  `F_quantum`→F、`G_numeric`→G、`H_cg`→H、`I_fluid`→I、`J_rtx`→J、
-  `K_Feyman`→K、`L_Feyman`→L、`M_addition`→M、`P_computation`→P、
-  `Q_topology`→Q、`R_complex`→R）
-- `de1`–`de4` = `notebook/math/diffrential/de*.tex`（拉格朗日/哈密顿篇的「第 N 层」）
-  > ⚠️ 目录名 **`diffrential` 就是这么拼的**（少一个 `e`），是真实存在的目录，
-  > **不要「修正」成 `differential`** —— 改了会直接找不到文件。
-- `lie1`–`lie3` = `notebook/math/li/lie*.tex`（李群篇）
-  > 历史改名（`B_algbra`→`B_algebra`、`M_addtion`→`M_addition`、计算必修 `G1`–`G9`→`P1`–`P9`）
-  > 见 `docs/runbook/doc-checkup.md` §历史改名记录；见到旧名按新名理解。
-- `§NN.N` = **编译后**的全局章节号（`main.pdf` 里的编号），见下方警告
-- `L0`–`L5`、十段表、`V1.1`–`V6.4` = **全部已废弃 / 退役**，**只为读懂旧日志存在**（对照表
-  `docs/standard/02-redlines.md` §4）。**都不要再使用**：数学已无路线，只在某个 `E` 需要时补。
-- `Gate A/B/C` = `docs/status/dev-progress.md` 的小项目门槛（已改挂 `IF-*` 能力接口）
-
-> **两个必须区分的东西**
-> 1. **验收项 / 能力接口写带前缀的编号**（`IF-*`、`M-E*`、`C-L*`、`E-*`、`W*`），
->    **笔记代号是裸字母+数字**（`B1`、`E1`）。历史上验收项用过裸字母，与笔记代号撞名，
->    是 agent 误读的主要来源 —— **新编号一律带前缀**。
-> 2. `§NN.N` 是全局编译编号，**插入新 `.tex` 会整体位移**。优先写文件内编号（`B1`、`G1.1`），
->    只有必须跨篇引用时才用 `§` 并注明可能漂移。
+- **验收项 / 能力接口写带前缀的编号**（`IF-*`、`E-*`、`W*`）。历史上验收项用过裸字母，
+  与笔记代号撞名 —— **新编号一律带前缀**。
+- **笔记代号（`B1` / `E1` / `de1` / `lie1`）与 `§NN.N` 全局章节号属 `notebook` 仓**，
+  本仓文档不再使用。读到旧文档里的这类引用，按「已迁出」处理，**不要去找定义**。
+- `L0`–`L5`、十段表、`V1.1`–`V6.4` = **全部已废弃**，只为读懂旧日志存在
+  （对照表 `docs/standard/02-redlines.md` §4）。**都不要再使用。**
+- `Gate A/B/C` = `docs/status/progress.md` 的小项目门槛。
 
 ---
 
@@ -131,8 +115,7 @@ latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 notebook
 | 场合 | 写法 |
 |---|---|
 | 聊天回复 | LaTeX 渲染：**一律用单行行内 `$…$`**（2026-10-26 用户定：行内禁 Unicode/ASCII 混排公式，如 `J^i_j`）；不输出裸 LaTeX 源码。**`$$…$$` 不许跨行**，见下方渲染坑 |
-| 数学内容文档：`.ipynb`、`docs/reference/learning.md` | KaTeX：行内 `$…$`、行间 `$$…$$` |
-| 工程文档：`docs/standard/02-redlines.md`、`docs/runbook/pitfalls.md`、`docs/status/dev-progress.md`、`NOW.md`、`AGENTS.md`、`README.md`、`docs/*.md` | ASCII：`A^T`（转置）、`A^H`（共轭转置）、`[A,B] = AB − BA`（对易子） |
+| 工程文档：`docs/standard/02-redlines.md`、`docs/runbook/pitfalls.md`、`docs/status/progress.md`、`NOW.md`、`AGENTS.md`、`README.md`、`docs/*.md` | ASCII：`A^T`（转置）、`A^H`（共轭转置）、`[A,B] = AB − BA`（对易子） |
 | C++ 代码与注释 | 同上一行（ASCII） |
 
 **工程文档的统一细则（2026-09-22 起生效）**
@@ -142,7 +125,7 @@ latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 notebook
 - 其他符号（`∫ Σ ∇ Λ Φ θ ω μ π δ ε ∞ ≈ ≤ ≥ ⟨⟩ ‖·‖ · −`）保持现状 —— 它们不是"两套写法"，是标准数学排版字符。
 - **历史条目不动**（日志 append-only，旧条目里的 Unicode 写法保留原样）；**新写入的内容**按上面的细则来。
 
-> 判定规则很简单：**给 agent / 终端读的用 ASCII，给 Jupyter 渲染的用 KaTeX。**
+> 判定规则：**本仓文档一律 ASCII**；数学内容文档（KaTeX）已随 `notebook` 迁出。
 > 同一份文档内不要混用两套写法。
 
 **聊天回复的渲染坑（2026-10-30，硬规则，用户反馈「碰到好几次了」）**
@@ -157,14 +140,6 @@ latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 notebook
 
 ## 六、硬规则
 
-### 数学
-
-- **正确性第一。** 一个符号或函数写错就会浪费大量时间。**不确定就明确标注「待核」，不要含糊过去。**
-- 先给直觉，再上定理；英文定理一律用括号附中文；希腊/拉丁字母附读法；集合类符号附解释。
-- 复杂表达式必须拆解注解，不能只丢一个式子。
-- 明确标出「谁是谁的基础」「谁解决什么问题」「历史上是被什么逼出来的」。
-- 纯技巧性或过于严苛的习题可降级：**每节最多保留 1 道硬题**。
-
 ### 输出
 
 - terminal 输出当课堂讲义用；`.ipynb` 当黑板与笔记用。
@@ -172,13 +147,6 @@ latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 notebook
   由用户当次指定路径，不要自建目录。
 - **生成产物**一律进 `learning-todo/imgs/`（按主题分子目录，最多两级）。
 - 只有明确要求写代码时才输出代码，不要附带多余的验证性代码。
-
-### 图像生成（阿里云百炼 CLI）
-
-- 目标是**自学导读 / 知识图谱**，不是海报：知识密度高、字号小、无醒目标题。
-- 一律 `bl image generate --model qwen-image-3.0-pro --size "2048*2048"`（`*` 必须加引号；
-  `qwen-image-3.0` 非 pro 版扣免费额度，**不要默认用**）。产物 → `learning-todo/imgs/`（**最多两级**子目录）。
-- 生成后**必须读图校验**数学内容；坐标轴刻度乱码是常态 ⇒ **讲义级精确配图改用 matplotlib 画**。
 
 ### 编程
 
@@ -231,8 +199,6 @@ latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 notebook
   （如 `~/develop/learning/learning-todo/`）；**改动须在各自仓内提交**。
   **`notebook/` 是单一仓**（2026-11-01 合并完成）：`math/`、`kaoyan/`、`projects/` 共用同一个 `.git`，
   remote 沿用原 `11408-notebook` 的地址。**没有内嵌子仓了**，不要按旧结构找 `kaoyan/.git`。
-- **LaTeX 必须走 xelatex**：`latexmk -pdfxe`。若用 `-pdf`（走 pdfLaTeX），ctex 会报
-  `fontset 'mac' unavailable` 并**卡在交互输入**等键盘，命令永远不返回（2026-09-24 实测）。
 - **git 危险操作已被无条件允许**（2026-10-30）⇒ 沙箱不再拦，命令**真的会执行**。
   执行清单见 §十；成因与事故档案见 `docs/runbook/env-git.md` §三。
 - **（备用）git 写操作偶发被拒**：`commit` / `update-index` / `branch -D` / `worktree remove` 报
@@ -252,20 +218,15 @@ latexmk -pdfxe -interaction=nonstopmode main.tex   # 编译笔记（在 notebook
 
 > 各仓**职责与状态**见 `README.md` §仓库职责（真源）；本节只记 agent 操作时需要的内部结构。
 
-- `notebook/`：**笔记总仓**（独立 git 仓，父仓不跟踪）。三个子目录，三套技术栈互不干扰：
-  - `notebook/math/`：LaTeX 数学笔记（`main.tex` 统一 `\input`，`latexmk -pdfxe` 编译 `main.pdf`；
-    `diffrential/` 与 `li/` 是专题一、二，`bridges/` 是**专题三跨篇串讲**，读法为「回头贯通」；
-    `bridges/README.md` 是串讲索引 + **串讲 ↔ `capability-coverage.md` 主键的对照表**）
-  - `notebook/kaoyan/`：11408 考研体系，**三层** —— `syllabus/`（L1 考纲）→ `quick/`（L2 按大纲详解，4 份）
-    → `exam/`（L3 一个 KP 一个文件）；另有 `projects/` `reviews/` `tools/` 与五件套。真源见其 `AGENTS.md`
-  - `notebook/projects/`：与考纲无关的工程笔记（`cs149` / `cs231n` / `cs336` / `cmu11785` / `pku-cg`）；
-    与考纲相关的项目笔记仍在 `notebook/kaoyan/projects/`（受其 lint「对位考点」约束）。
-    **两侧项目统一三件套**：`OUTLINE.md`（大纲 / 做不做）/ `QUICK.md`（一小时上手）/ `NOTES.md`（详细）
+- `notebook/`：**笔记与学习内容仓**（独立 git 仓，父仓不跟踪）。`math/`（LaTeX 笔记）· `kaoyan/`（考研体系）
+  · `projects/`（工程笔记）。**学习准则 `LEARNING.md`（方法层唯一真源）、题库 `math/question-bank.md`、
+  教材读法 `math/READING.md` 都在这里**。结构细节见该仓 `README.md` / `kaoyan/AGENTS.md`，本仓不复述。
 - `graphics/`：C++ 图形/线代引擎（`src/` 头文件库；`demo/<模块>/` 为 ctest 验收用例，
   一键入口 `run_tests.sh`；`demo/apps/` 为**附加区**——现象演示，不注册 ctest，用 `run_apps.sh` 跑；
   `test/` 是早期 C 实验与 notebook，与 ctest 无关）
-- `learning-todo/`：**产物存档仓**（独立 git 仓，父仓不跟踪）。实际只有 `README.md` + `imgs/`
-  （图 59 MB）。**文档不放这里** —— 2026-10-26 已全部搬回父仓 `docs/`；数学日志 → `docs/logs/math-log.md`。
+- `learning-todo/`：**跨仓规划 + 产物仓**（独立 git 仓，父仓不跟踪）。
+  `levels.md`（档位）、`coverage.md`（能力覆盖）、`math-log.md`（学习日志）、`imgs/`（59 MB）、`daily/`（每日执行）。
+  **主仓不依赖其内容**，引用只写仓名。
 - `learning-viz/`：**几何算子仓**（Python + vtk）——读 `graphics` 的 `.npy + meta`，做
   contour / cut / streamline / glyph / clip，产 glTF / `.vtp`。**不算数、不做服务端**（A3/A5/A6）
 - `learning-web/`：**笔记展示仓（纯独立）**（`build/` 转换 + `graph/` 语义边 + `src/` Vite +

@@ -107,18 +107,19 @@
 | 问题 | 文件 |
 |---|---|
 | **现在做什么** | 根 `NOW.md`（全仓**唯一**写"接下来"的文件，1–3 周一版，过期整篇重写） |
-| 进度总览 | 根 `docs/status/dev-progress.md`（§0 现状表） |
-| 协作规约（自动加载） | 根 `AGENTS.md`（文档地图、文档三分类、命令、代号速查、硬规则） |
+| 进度总览 | 根 `docs/status/progress.md`（§0 现状表） |
+| 协作规约（自动加载） | 根 `AGENTS.md`（文档地图、文档四分类、编号约定、命令、硬规则） |
 
 ### 5.2 按问题找
 
 | 我要回答什么 | 去哪 |
 |---|---|
-| 「这个方向做到什么程度算 60/80/90」 | `docs/reference/baseline-levels.md`（**三档定义唯一真源** §0.2；四条学科线 §1–§4） |
-| 「某个岗位要求哪些能力到哪档」 | `docs/reference/interview-map.md`（三方向矩阵；§5 面试深度 6 问、§6 明确不做） |
-| 「工程四赛道检查点」 | `docs/reference/eng-competency.md`（CAE/HPC/几何/渲染；**不重写三档定义**） |
-| 「数学怎么算看懂 / 什么不做」 | `docs/reference/math-criteria.md`；**数学没有路线**，某件工程物要哪些数学 → `docs/reference/capability-coverage.md` §2.7 |
-| 「数学对象怎么变成代码」 | `docs/reference/math-to-code.md` |
+| 「我目前到哪一档」 | **不在本仓** —— `learning-todo` 仓（外仓，主仓不依赖） |
+| 「某个岗位要求哪些能力到哪档」 | `docs/career/interview.md`（三方向矩阵；§5 面试深度 6 问、§6 明确不做） |
+| 「工程四赛道检查点」 | `docs/career/roles.md`（CAE/HPC/几何/渲染） |
+| 「数学怎么算看懂 / 什么不做」 | **不在本仓** —— `notebook/LEARNING.md`（外仓） |
+| 「数学对象怎么变成代码」 | `docs/reference/math-to-code.md`（**§3.1 判据四类范式**：恒等式 / 收敛阶 / 物理不变量 / 解析基准） |
+| 「方程/矩阵性质该选什么离散与求解器、ADR 怎么写」 | `docs/reference/method-selection.md` |
 | **「代码必须满足什么」** | `docs/standard/01-numerics.md`（除零两层 `D12`、容差体系、错误类型三分、布局） |
 | **「规范和标准在哪」** | **`docs/standard/`（开发手册，五章）**：01 数值契约 / 02 红线+判据来历 / 03 测试标准 / 04 用例怎么写 / 05 可追溯。**入口是 `docs/standard/README.md`** |
 | 「怎么验」 | `docs/standard/02-redlines.md`（判据五条、闸门与注入、红线） |
@@ -127,11 +128,11 @@
 | 「验收体系怎么组织」 | `docs/standard/04-test-writing.md`（三层各防什么事故 + 目录规范 + 排障） |
 | 「踩过什么坑」 | `docs/runbook/pitfalls.md` |
 | 「git 环境坑 / remote 口径」 | `docs/runbook/env-git.md` |
-| 日志 | 进度 → `docs/logs/<YYYY-MM>.md`；数学 → `docs/logs/math-log.md` |
+| 日志 | 进度 → `docs/logs/<YYYY-MM>.md`；数学日志不在本仓（`learning-todo`） |
 
 ### 5.3 子仓（各自独立 git）
 
-`learning-todo`（产物/图片）· `learning-web`（笔记 web 化）· `learning-408`（408 实践，
+`learning-todo`（规划 levels/coverage + 产物/图片）· `learning-web`（笔记 web 化）· `learning-408`（408 实践，
 内含 `raft` 独立仓）· `notebook/kaoyan`（考研，**不在 agent 任务范围**）· `learning-benchmark`（微基准）
 
 **引 408 实践代码前必读 `learning-408/README.md`**，不许凭记忆编造路径。
@@ -142,7 +143,7 @@
 
 **本文不写状态**（会腐化）。看：
 - 做什么 → `NOW.md`
-- 到哪了 → `docs/status/dev-progress.md` §0
+- 到哪了 → `docs/status/progress.md` §0
 - 最新日志 → `docs/logs/2026-10.md`
 
 ---
