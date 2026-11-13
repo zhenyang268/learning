@@ -73,6 +73,15 @@
 
 > **一句话**：60 = 能搭 1D 链路并诊断收敛；80 = 能在大规模稀疏系统上做预条件选型与并行调优。
 
+**与本期的对应**（`NOW.md` §0.0 的阶段表）：
+
+| 检查点 | 由哪个阶段供给 |
+|---|---|
+| CAE 60 #1 有限元链路 / #2 稀疏线性代数 | **阶段 B**（`grid` / `sparse` / `assemble` / `cg`） |
+| CAE 60 #3 时间积分 | 已有 `ode.hpp`，只差真判据 |
+| CAE 60 #4 数值验证习惯 | 四类验证范式（`docs/reference/math-to-code.md` §3.1） |
+| CAE 80 的不可压部分 | **阶段 C**（Stable Fluids）触及边缘，不是 60 的硬要求 |
+
 > **本节只给档位判据，不给"怎么选"**：选型方法与 ADR 模板 → `docs/reference/method-selection.md`；
 > 判据四类范式（恒等式 / 收敛阶 / 物理不变量 / 解析基准）→ `docs/reference/math-to-code.md` §3.1。
 
