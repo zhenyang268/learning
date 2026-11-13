@@ -2,6 +2,8 @@
 
 > **读者**：编码 agent。**本仓只做 graphics 工程**：写对 / 对标岗位 / 上报进度。
 > 数学学习与整体规划在 `notebook` / `learning-todo`，本仓不承载，也不写它们的进度。
+> **本仓的数学口径是工程数学**：能判类型 / 选算法 / 会验证就够，**不要求证明与手求解**
+> （`docs/reference/method-selection.md` §0.1）。学习侧深度在 `notebook/LEARNING.md`，两套不互相要求。
 > 展开内容按需读 `docs/INDEX.md`，不要一次全读。
 
 ---
