@@ -83,7 +83,8 @@ ctest --test-dir graphics/build --output-on-failure
 **`src/**/*.hpp` 骨架**
 
 1. `#pragma once` + 所需 include（只含签名用得上的）。
-2. 文件头：分隔线 + `路径 —— 一句话功能` + `【状态】框架`。
+2. 文件头：分隔线 + `路径 —— 一句话功能` + `【状态】框架`
+   （状态写在分隔线区，**不进 ① 段** —— ① 段禁止出现「待实现」）。
 3. **① 段**：签名 / 形状（哪个是 `m`、哪个是 `r`）/ 容差参数 / 异常类型（**精确到子类**）/
    前置条件 / 不变量 / **精度边界**（哪个量是 `eps` 级、哪个是 `sqrt(eps)` 级、误差从哪来）。
 4. 函数体只有 `throw std::logic_error("unimplemented")`；**不留 TODO、伪代码、半成品**。
@@ -94,9 +95,15 @@ ctest --test-dir graphics/build --output-on-failure
 1. 头注释：`xxx.cpp -- <hpp> 验收（编号）`。
 2. **判据清单** ①②③…，每条带**阈值 + 量级理由**（判据先行）。
 3. **判据边界表**：`段 | 阈值 | 病态输入 | 专抓什么错`（格式见 `04-test-writing.md` §4.3.1）。
-4. 用例体：`[P]` 段写 `EXPECT_EXACT_THROW(...)` 断言「**现在**会抛」；
-   用户实现掉一条，该用例自动变红 —— 红就是「该换真判据了」（`05-traceability.md` §4.3）。
-5. 注册：`CMakeLists.txt` 用 `graphics_add_gtest`；`05-traceability.md` §1 表补一行。
+4. 段号体系：`[A]`–`[F]` 真判据段 + `[G]` 契约段 + `[P]` 占位段。
+   - `[P]`：`TEST(XxxSkeleton, P1_EntryStillThrows)` + `EXPECT_EXACT_THROW(调用, std::logic_error)`；
+     注释写 `// [P1] <入口> —— 待 ①`（指向真判据编号）。用户实现掉一条该用例自动变红，
+     红 = 该换真判据（`05-traceability.md` §4.3）。
+   - `[G]`：异常**精确到子类**。**不许为了变绿把 `[G]` 改成抓 `logic_error`** —— 那等于什么都没测。
+   - `[P]` **只用于「实现后应正常返回」的入口**；若入口在正常路径本就该抛（非法输入），
+     归 `[G]` 契约段，用 `[P]` 会永久通过、失去信号。
+5. 注册：`CMakeLists.txt` 用 `graphics_add_gtest`；若新增**公开入口**，还要改 `smoke.cpp` 三处
+   （`EntryTable` / `GateCount` / `kEntryCount`）；`05-traceability.md` §1 表补一行。
 
 **不要给**：实现体、多个文件的完整实现、**编造的阈值**。
 阈值必须能追到 `01-numerics.md` 或实测记录，写不出量级理由就别写这个数。
