@@ -89,7 +89,7 @@ ctest --test-dir graphics/build --output-on-failure
 
 ## 六、子仓
 
-`learning-todo/`、`notebook/`、`learning-viz/`、`learning-web/`、`learning-408/` 都是**独立 git 仓**，
+`learning-todo/`、`notebook/`、`learning-viz/`、`learning-web/`、`learning-408/`、`learning-benchmark/` 都是**独立 git 仓**，
 父仓不跟踪：**用绝对路径访问**（`~/develop/learning/<仓名>/`），**改动在各自仓内提交**。
 职责见 `README.md` §仓库职责。子仓不建自己的 `pyproject.toml`（`uv add` 写父仓）。
 
@@ -97,7 +97,7 @@ ctest --test-dir graphics/build --output-on-failure
 
 ## 七、不要修改
 
-- 五个子仓的改动只能在各自仓内提交。
+- 六个独立仓的改动只能在各自仓内提交。
 - `Matrix<T>` 的既定设计（哑容器、不加缓存层、算法不进类、实复差异只走 traits）：
   改设计先改头注释或 `02-redlines.md` §0 并写清理由。
 - `notebook/math/` 下的笔记：非明确指示不要动。

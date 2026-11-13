@@ -26,7 +26,7 @@ uv sync                 # Python 依赖
 
 > **笔记编译不在本仓**：`notebook/` 是独立仓，LaTeX 引擎坑（必须 `-pdfxe`）见该仓文档。
 
-> **五个子仓（`learning-todo/`、`learning-viz/`、`learning-web/`、`learning-408/`、`notebook/`）
+> **六个独立仓（`learning-todo/`、`learning-viz/`、`learning-web/`、`learning-408/`、`notebook/`、`learning-benchmark/`）
 > 不在本仓跟踪范围内**（无 `.gitmodules`、无 gitlink），新 clone 或 `git worktree` 里都不会出现。
 > 绝对路径通常是 `~/develop/learning/<仓名>/`，**必须按绝对路径访问，改动在各自仓内提交**。
 > `notebook/` 是单一仓：`math/` `kaoyan/` `projects/` 共用一个 `.git`。
@@ -46,11 +46,12 @@ uv sync                 # Python 依赖
 | 仓 | 地址 | 职责 | 状态 |
 |---|---|---|---|
 | `learning` | https://github.com/zhenyang268/learning.git （镜像 `git@gitee.com:we_we_we/learning.git`） | 主仓/后端。C++ 单一实现，单元测试保接口与数据正确。含数学、图形学、笔记。 | 开发中 |
-| `learning-todo` | https://github.com/zhenyang268/learning-todo.git | **产物存档仓**：只装不适合进父仓的二进制/大文件 —— `imgs/`（59 MB / 47 张图）+ `chats/`（会话 ipynb）。**文档不放这里**（2026-10-26 已全部搬回父仓 `docs/`），详见该仓 `README.md`。 | 使用中 |
+| `learning-todo` | https://github.com/zhenyang268/learning-todo.git | **跨仓规划 + 产物仓**：`levels.md`（档位）/ `coverage.md`（能力覆盖）/ `math-log.md`（学习日志）+ `imgs/`（59 MB）+ `daily/`（每日执行）。详见该仓 `README.md`。 | 使用中 |
 | `learning-viz` | https://github.com/zhenyang268/learning-viz.git | **几何算子仓**（Python + vtk）：读 `graphics` 的 `.npy + meta`，做 contour / cut / streamline / glyph / clip，产 **glTF → UE5**、**`.vtp` → ParaView**。**不算数、不做服务端**（A5/A6/A3）。 | 骨架，待 M0' |
 | `learning-web` | https://github.com/zhenyang268/learning-web.git | **笔记展示仓（纯独立）**：统一外壳 + 模块注册；`build/` 把笔记转成知识图谱与阅读面。**与计算链路无关**（2026-11-02 口径）。 | **已完成**（318/318） |
 | `learning-408` | 独立子仓（被 `.gitignore` 忽略，各自管理） | 408 实践代码汇总。本体只保留一份**主题 → 代码导航**（`README.md`），下辖 `jos/`（操作系统）、`csapp/`（组成）两个实践子仓（`cs144` 已于 2026-11-03 移除）。 | 使用中 |
-| `notebook` | 独立子仓（被 `.gitignore` 忽略）；remote 沿用原 `11408-notebook`（Gitee；GitHub 侧仓未建） | **笔记总仓**，2026-11-01 由 `math-notebook/` 与 `11408-notebook/` 合并而成，单一 git 仓。`math/`（LaTeX，含 `bridges/` 跨篇串讲）· `kaoyan/`（考研体系）· `projects/`（与考纲无关的工程笔记）。一个目录 = 一个迁移单元。 | 使用中 |
+| `learning-benchmark` | 独立子仓（被 `.gitignore` 忽略） | **微基准与归因框架**：`docs/bench-*.md` 六份设计闭合，代码未开工（M1 T1.1–T1.6）。 | 设计完成，代码未开工 |
+| `notebook` | 独立子仓（被 `.gitignore` 忽略）；remote 沿用原 `11408-notebook`（Gitee；GitHub 侧仓未建） | **笔记与学习内容仓**，单一 git 仓。`math/`（LaTeX，含 `bridges/` 跨篇串讲）· `kaoyan/`（考研体系）· `projects/`（与考纲无关的工程笔记）。学习准则 `LEARNING.md` 与题库 `math/question-bank.md` 在此。 | 使用中 |
 
 **`notebook/` 的三层**（真源见该仓 `README.md`）：
 

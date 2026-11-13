@@ -1,6 +1,6 @@
 # docs/runbook/env-git.md — git 环境：remote 口径 + 危险操作自我审查 + 沙箱拒绝的备用处理
 
-> 从根 `AGENTS.md` §七 外移（2026-10-17），入口只留摘要与指针。
+> **规则真源**：git 环境与危险操作的唯一位置。
 > **什么时候读**：① 要推/拉、或配置/检查 remote 时（§一）；
 > ② **要执行任何破坏性 git 命令前**（`reset --hard` / `clean` / `checkout .` / `push --force` /
 > `branch -D` / `stash clear`）—— **必读 §三**；

@@ -5,7 +5,10 @@
 > ***不讲实现***。要看某个算法怎么写的，去读 `src/` 的头注释。
 >
 > 相关：判据方法论 → `docs/standard/02-redlines.md`｜数值硬约束 → `docs/standard/01-numerics.md`｜
-> 接口↔用例映射 → `docs/standard/05-traceability.md`｜怎么跑 → 本文 §1
+> 接口↔用例映射 → `docs/standard/05-traceability.md`｜怎么跑 → 本文 §5
+>
+> **本文共 8 节，按需跳读**：§0 三层体系 · §1–§3 各层写法 · §4 目录规范 ·
+> §5 跑与排障 · §6 新增物件的最短路径 · §7 常见错误 · §8 目录一览。
 
 ---
 

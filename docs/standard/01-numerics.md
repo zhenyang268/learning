@@ -1,7 +1,7 @@
 # 01 · 数值契约（`graphics/`）— 实现必须满足什么
 
 > **定位**：只写「代码必须满足什么」，**不写做什么、不写顺序、不写进度**。
-> 本文是 **`docs/matrix.md`（1197 行，2026-10-28 删除）里数值契约部分的接管者**。
+> 本文是 **matrix.md（1197 行，已删除）里数值契约部分的接管者**。
 > 排期见根 `NOW.md`｜怎么算通过见 `docs/standard/02-redlines.md`｜接口↔测试追溯见 `docs/standard/05-traceability.md`｜
 > 数学**不再有路线**：某件工程物要哪些数学 → `learning-todo` 仓 `coverage.md` §2.7（`E` 层）；
 > 「什么叫看懂」与「什么不做」→ `notebook/LEARNING.md`。
