@@ -89,7 +89,7 @@
 
 | 清单说 | 实际 | 证据 |
 |---|---|---|
-| 系统/集成测试 ✅ | **❌ 没有 ST/IT 层** | `docs/standard/04-test-writing.md` 三层 = smoke(管编译) / ctest(管算法) / apps+pyapps(看现象)。没有系统层，因为**没有系统** |
+| 系统/集成测试 ✅ | **❌ 没有 ST/IT 层** | `docs/standard/04-test-writing.md` 三层 = smoke(管编译) / ctest(管算法) / apps(看现象)。没有系统层，因为**没有系统** |
 | benchmark 脚本 ✅ 在做 | **❌ 代码未开工** | `learning-benchmark/` 零源码 |
 | 数学注记 ⚠️ P0「每模块一页」 | **✅ 且更强** | 18/19 个 hpp 的 ③ 段 + 符号表；另有 `docs/standard/01-numerics.md` |
 | 依赖声明锁定 ⚠️ P1 | **✅ 更强** | `deps.manifest` pin sha256 + `uv.lock` |
@@ -164,7 +164,7 @@ Issue / PR 模板。（`CONTRIBUTING.md` 已于 2026-10-31 补上，从本行划
 | # | 缺项 | 现状（2026-10-31 实测） | 什么算做到 | 阻塞 |
 |---|---|---|---|---|
 | 1 | **规范的可执行化**（G1–G8 只有文本，无一条机器校验） | `-Wall -Wextra` 是 `run_tests.sh -w` 的**可选项、默认关**；gcovr 调用**无 `--fail-under`**；`[P]` 占位判据（「断言实现会 throw」）与真通过**在 ctest 报告里不可区分**；G5 注入对照是一次性人工动作，无记录文件 | 一条命令同时给出：0 告警（`-Werror`）、覆盖率下限、占位判据**单独计数且非零即红**、注入记录文件存在 | **P0**（它挡「CI 有意义」，也挡其余条目的可信度） |
-| 2 | **跨语言单一真源（Python 绑定）** | `README.md` 第 68 行写「单一实现 + 绑定（Python 复用 C++）」，实测**零 pybind11**；`graphics/demo/pyapps/sphere/_core.py` 的 `rk4_step` 是**手写第二份实现**，靠 `pyapps/tests/test_rk4.py` 对拍 | Python 侧不再有第二份数值实现；绑定或 CLI 产物任一种都行，但**必须在文档写明选了哪种** | P1（挡 `viz` 接线，不挡第一版演示） |
+| 2 | **跨语言单一真源（Python 绑定）** | `README.md` 第 68 行写「单一实现 + 绑定（Python 复用 C++）」，实测**零 pybind11**；Python 侧曾有手写的 `rk4_step`（脚本已移除，见 git 历史），当时靠对拍兜住 | Python 侧不再有第二份数值实现；绑定或 CLI 产物任一种都行，但**必须在文档写明选了哪种** | P1（挡 `viz` 接线，不挡第一版演示） |
 | 3 | **消费端验证**（谁能证明别人能用） | 无 `install()` / 无导出目标，也没有任何 `find_package(graphics)` 的消费工程 | 一个最小消费工程：`find_package` + `#include` + 链接 + 一行断言，**干净机器一条命令**跑通 | P1（挡「可发布」） |
 | 4 | **跨平台一致性策略** | 无 `.gitattributes`；`graphics/CMakeLists.txt` 只写 `cmake_minimum_required 3.16`，**无编译器最低版本**；无 devcontainer / 工具链 pin | 换行符与二进制属性有策略；写死编译器最低版本，且有 MSVC 构建记录，或明确写「不支持 Windows」并说明代价 | P1（挡 UE5 那条线） |
 | 5 | **许可证的机器可检性** | 19 个 `.hpp` 中 **SPDX 头 0 个**，无 license 一致性检查；A9（GPL 不得链进 UE5 分发）目前**只能靠人记** | 每个源文件带 SPDX 头 + 一条校验脚本（新文件必须带、且与根 `LICENSE` 一致） | P1（GPL 下对外分发前必须） |

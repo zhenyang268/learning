@@ -252,7 +252,7 @@
 
    ⇒ **HPC 60 的 #1/#2/#3 可真做，#4 只能算半个**。
 2. **三个「Gauss」不是一回事**：`NaiveGaussSolve`（`demo/linalg/solve.cpp`，高斯消元）、
-   Gauss–Bonnet（`demo/pyapps/sphere/octant.py`，曲率）、**Gauss–Legendre 求积（零行）**。
+   Gauss–Bonnet（曲率，脚本已移除）、**Gauss–Legendre 求积（零行）**。
    上一版清单把前两个当成第三个，据此得出"可直接复用"——那是错的。
 3. **岗位要求是市场事实，不是知识判断题**。不要用 agent 的判断替代抽样：取 20 个真实 JD，
    只记三列 —— **学历要求 / 是否明写"稀疏、预条件、MPI/GMRES、BRDF、BVH" / 是否要求专业对口**。
