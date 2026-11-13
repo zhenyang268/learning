@@ -8,7 +8,7 @@
 > 红线 → `docs/standard/02-redlines.md` §0，设计理由 → 各头文件顶部注释 ｜ 踩坑与口径 → `docs/runbook/pitfalls.md`。
 >
 > **不再维护大阶段计划**（阶段 1–6 / 八刀 / 扇面切片 / 六阶段读书表已于 2026-10-26 全部退役）。
-> 要做的事只进 `NOW.md`，1–3 周为限，过期整篇重写。理由见 `AGENTS.md` §一「文档分三类」。
+> 要做的事只进 `NOW.md`，1–3 周为限，过期整篇重写。理由见 `AGENTS.md` §一「文档四类」。
 
 > 自学数学系（→ PDE / 图形学工程数学）的多仓学习工程：**后端算、前端看。**
 > 目标口径：NS / PDE 是**打开路线的钥匙**（用于选题与排序），基础本身也是目标 —— 不是可跳过的脚手架。
@@ -158,11 +158,6 @@ learning/                         viz/                      web/
 | 知道**目标岗位要什么** | `docs/career/roles.md` |
 | 知道**什么算「做到了」** | `docs/status/readiness.md`、`docs/status/progress.md` |
 | **找某个具体文档** | `docs/INDEX.md` §1 |
-
-> **已删除文件的去向表**（`matrix.md` / `plan.md` / `interview-depth.md` / 四个 `*-plan.md`）
-> **只在 `AGENTS.md` §一「已删除」那张表里维护**，本文不重复。要点只有两条：
-> `docs/matrix.md` 的数值契约 → `docs/standard/01-numerics.md`；
-> `docs/logs/` 里的历史条目仍按旧路径引用，**属历史记录，不修**。
 
 ---
 

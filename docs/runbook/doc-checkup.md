@@ -15,19 +15,3 @@
 4. **路径写错** —— 笔记目录改过两次：2026-10-17 曾把 `notebook/` 误改成 `math-notebook/`；
    2026-11-01 又并回 `notebook/`（其下才是 `math/`）。**引用任何路径前先 `ls` 确认。**
    尤其 `notebook/math/diffrential/` 这类「目录名本身拼写就有误」的真实目录，不要顺手改。
-
-## 附：历史改名记录（代号 / 文件名）
-
-引用时若见到下列旧名，按新名理解 —— 这些是**已完成的改名**，不要再去「修」一遍。
-
-- `B_algbra.tex`、`M_addtion.tex` 原为拼写错误，**2026-09-22 改名**为 `B_algebra.tex`、
-  `M_addition.tex`（`main.tex` 的 `\input` 已同步）。
-- 「计算必修清单」九组原记 `G1`–`G9`，因与 `G_numeric.tex` 的 `G1`–`G5` **撞名**，
-  已统一改记为 `P1`–`P9`（黑板里的旧编号 `G$n$` = 笔记里的 `P$n$`）。
-- 笔记目录 `notebook/` → 实为 `math-notebook/`（文档侧修正，2026-10-17）。
-- `math-notebook/diffrential/`：**名字就是这么拼的**（少一个 `e`），是真实目录，
-  **不要「修正」成 `differential`** —— 改了直接找不到文件。
-  （2026-11-01 起该目录位于 `notebook/math/diffrential/`，拼写仍未变。）
-- **2026-11-01**：`math-notebook/` 与 `11408-notebook/` 合并为 `notebook/`，
-  下分 `math/`（LaTeX）· `kaoyan/`（考研，内嵌独立仓）· `projects/`（与考纲无关的工程笔记）。
-  此前文里出现的 `math-notebook/` = 今 `notebook/math/`，`11408-notebook/` = 今 `notebook/kaoyan/`。

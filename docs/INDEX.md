@@ -2,8 +2,6 @@
 
 > **这是全仓唯一维护「哪个文档是什么类型、给谁看、什么时候改」的地方。**
 > `AGENTS.md` §一 只留入口指针，不再重复维护逐文件表。
-> **最后更新**：2026-11-13 ｜ **轴已换**：从「工业文件类型」改为「作用 × 维护纪律」（§1）。
-> 同日主仓收敛为纯工程仓：数学与整体规划迁 `notebook` / `learning-todo`，迁移表见 §6。
 
 ---
 
@@ -70,7 +68,7 @@
 
 - **主仓边界**：不承载数学学习与整体规划（→ `notebook` / `learning-todo`）。
   对它们的引用只写仓名，**不写绝对路径**，也不要求主仓文档能跳转过去。
-- **改名或增删文件** → 改本文件 §1 与 §6；**不改 `docs/logs/` 里的旧路径**（那是当时的真实状态）。
+- **改名或增删文件** → 改本文件 §1；**不改 `docs/logs/` 里的旧路径**（那是当时的真实状态）。
 - **迁移 / 重组** → 搬家用一个提交（`git mv`），改内容用另一个提交；两者混在一起历史不可读。
 
 ---
@@ -110,70 +108,3 @@
 
 一句话记法：**红线说「不许」，契约说「必须」，标准说「够不够」，格式说「怎么写」，台账说「到哪了」。**
 
----
-
-## 6. 迁移沿革
-
-### 2026-11-13：主仓收敛为纯工程仓
-
-**定位变化**：主仓（graphics）不再承载数学学习与整体规划，只保留
-「写对 → 对标岗位 → 上报进度」三类工程文档 + 历史。
-
-| 旧路径 | 新位置 |
-|---|---|
-| `docs/reference/learning.md` | `notebook/math/question-bank.md` |
-| `docs/reference/math-criteria.md` §1 / §2 / §5 | `notebook/LEARNING.md` §2.1–2.3 |
-| `docs/reference/math-criteria.md` §3 / §4 | `notebook/math/READING.md` |
-| `docs/reference/baseline-levels.md` | `learning-todo` 仓 `levels.md` |
-| `docs/reference/capability-coverage.md` | `learning-todo` 仓 `coverage.md` |
-| `docs/logs/math-log.md` | `learning-todo` 仓 `math-log.md` |
-| `docs/reference/eng-competency.md` | `docs/career/roles.md` |
-| `docs/reference/interview-map.md` | `docs/career/interview.md` |
-| `docs/status/dev-progress.md` | `docs/status/progress.md` |
-| `docs/status/engineering-readiness.md` | `docs/status/readiness.md`（删简历三节） |
-| `docs/reference/numeric-method-selection.md` | `docs/reference/method-selection.md` |
-
-**搬家与改内容分两个提交**；子仓（`notebook` / `learning-todo`）的接收在各自仓内提交。
-**旧路径不留跳转页**；`docs/logs/` 历史条目不改。
-
-### 2026-10-31：按工业文件类型分目录
-
-14 个文件从「根目录 + `docs/` 平铺」收进 `docs/{context,reference,runbook,playbook,status}/`
-（`playbook/` 同日随迁移收口删除，见 §6 表末行），
-**`git mv` 保留历史，只搬不改**（内容另提交）。同时新增本文件、`CONTRIBUTING.md`、`CHANGELOG.md`。
-
-- 引用一律改写成**根相对路径**（`notebook/LEARNING.md`），不写 `../`，不随引用文件所在深度失效。
-- `docs/logs/` 里的旧路径**是当时的真实状态，不修改**（规矩：不改旧条目）。
-- 旧路径**不保留跳转页**（全仓规矩）。
-
-> 下表**左列是已不存在的旧路径**，只为考古；自动链接检查会从这里报假阳，属预期。
-
-| 旧路径 | 新路径 |
-|---|---|
-| `docs/agent-context.md` | `docs/context/agent-context.md` |
-| `learning.md`（根） | `notebook/math/question-bank.md` |
-| `math-criteria.md` / `math-to-code.md` / `baseline-levels.md` / `interview-map.md` / `eng-competency.md` | `docs/reference/…` |
-| `docs/env-git.md` / `pitfalls.md` / `doc-checkup.md` | `docs/runbook/…` |
-| `docs/prompt-gtest-migration.md` | `docs/playbook/…` → **2026-10-31 已删除**（迁移收口：写法规则在 `docs/standard/04-test-writing.md` §5.7，git 侧在 `docs/runbook/env-git.md` §3.5） |
-| `dev-progress.md`（根） / `docs/engineering-readiness.md` | `docs/status/…`；`docs/math-log.md` → `docs/logs/`（日志归日志） |
-
-### 已删除文件与其内容去向（**唯一一份，`AGENTS.md` 不再重复**）
-
-> 2026-10-26 起分批删除，路径**都不存在**了，别再按旧路径找。
-> `docs/logs/` 里的历史条目仍按这些旧路径引用 —— **属历史记录，不要修**（改历史等于造假）。
-
-| 已删除 | 内容现在在哪 |
-|---|---|
-| `learning-todo/matrix.md`、`docs/matrix.md` | 红线 → `docs/standard/02-redlines.md` §0；数值契约 → `docs/standard/01-numerics.md`；张量契约 → `tensor.hpp` 头注释。**源码里的 `matrix.md §N` 是历史出处、不是可跳转链接**，解码表见 `01-numerics.md` §9 |
-| `learning-todo/route-math.md`、`docs/reference/route-math.md` | **都已删除（2026-10-31）**。判据与边界 → `notebook/LEARNING.md`；**数学不再有路线**，「某件工程物要哪些数学」→ `learning-todo` 仓 `coverage.md` §2.7 |
-| `learning-todo/interview-depth.md` → `docs/interview-depth.md` | 并入 `docs/career/interview.md` §5（面试深度 6 问）/ §6（不做） |
-| `learning-todo/ns-progress.md` | `learning-todo` 仓 `math-log.md` |
-| `learning-todo/{math-plan,fan-plan,lie-plan}.md` | 并入 `math-criteria.md`；**数学学习不再有独立规划**（2026-10-31 口径：学到啥、用到啥、补啥） |
-| `learning-todo/stage1-wrapup.md` | `NOW.md` + `docs/career/interview.md` |
-| `graphics/plan.md` | 红线 → `docs/standard/02-redlines.md` §0；`V*` 编号对照 → §4 |
-| `graphics/README.md` | 方向性描述已失真，删除；渲染线重启时落点是 `learning-viz/README.md` |
-
-### 2026-10-31（同日，更早）：五份真源合成 `docs/standard/`
-
-`graphics/{numeric-contract,acceptance,test-standard,test-map}.md` 与 `graphics/demo/README.md`
-→ `docs/standard/01–05`。细节见 `docs/standard/README.md` 变更规则与 `docs/logs/2026-10.md`。

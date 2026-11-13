@@ -72,6 +72,3 @@
 - 改任一章后必须同步三处：`docs/INDEX.md` §4 真源分工表、`docs/context/agent-context.md` §5 真源地图、
   `docs/logs/<月>.md` 记一条（改了什么口径、为什么）。
 - **不加第六份标准**：新内容先问"它归 01–05 里的哪一章"，归不进去说明还没想清。
-- 迁移沿革：五章原为 `graphics/{numeric-contract,acceptance,test-standard,test-map}.md`
-  与 `graphics/demo/README.md`，一次性收进本目录（`git mv` 保留历史）。
-  **旧路径已不存在**；`docs/logs/` 里的旧路径是当时的真实状态，按"不改旧条目"保留。

@@ -20,23 +20,6 @@
 
 ---
 
-## [2026-11-13]
-
-### 文档
-
-- **主仓收敛为纯工程仓**：数学学习与整体规划迁 `notebook` / `learning-todo`；
-  `docs/` 的分类轴从「工业文件类型」改为「作用 × 维护纪律」（写对 / 对标岗位 / 上报进度 / 历史）。
-- 新增 `docs/reference/method-selection.md`：方程/矩阵性质 → 离散与求解器选型、
-  选型三层与 ADR 模板（含 Stable Fluids 压力投影示例）。
-- `docs/reference/math-to-code.md` 新增 §3.1 **四类验证范式**（精确恒等式 / 收敛阶 /
-  物理不变量 / 解析基准）及各自边界；补离散外微分的 `d = ∂^T` 依赖配对、FEEC/Whitney 桥、
-  GR 两条验证线的措辞纠正。
-- 新增 `docs/career/roles.md`（岗位 → 本仓载体 / 缺口）与 `docs/career/interview.md`（怎么讲）。
-- `docs/status/progress.md` 重写为纯工程进度；`docs/status/readiness.md` 删简历三节。
-- 迁移映射见 `docs/INDEX.md` §6。
-
----
-
 ## [2026-10-31]
 
 ### 文档

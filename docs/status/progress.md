@@ -3,10 +3,6 @@
 > **读者**：进度检查 agent + 人。
 > **只写**：graphics 工程线的**既成事实**，每行带实测日期。
 > **不写**：接下来做什么（→ 根 `NOW.md`）；学习进度（→ `learning-todo` 仓）；判据与阈值（→ `docs/standard/`）。
->
-> **2026-11-13 重写**：原 `dev-progress.md` 混了数学 / pyapps / 笔记 / web 四条线，
-> 与本仓「只管 graphics 工程」的定位不符；那些线已迁 `learning-todo` 与 `notebook`。
-> 历史沿革不进本文件（→ `docs/logs/`）。
 
 ---
 
