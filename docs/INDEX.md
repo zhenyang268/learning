@@ -88,6 +88,7 @@
 | 踩坑案例集（参考，**不是标准**） | `docs/runbook/pitfalls.md` |
 | 数学判据（看懂线、边界、教材坑） | `notebook/LEARNING.md`（**外仓，主仓不承载**） |
 | 数学对象 → 代码形态（离散化、截断误差分界） | `docs/reference/math-to-code.md` |
+| 什么时候该共用接口、什么时候该分开写（assemble vs FFT） | `docs/reference/math-to-code.md` §1.2 |
 | 判据四类范式（精确恒等式 / 收敛阶 / 物理不变量 / 解析基准） | `docs/reference/math-to-code.md` §3.1 |
 | 方程/矩阵性质 → 离散与求解器选型、ADR 模板 | `docs/reference/method-selection.md` |
 | 闭环缺口每个交付物的验收规格 | `docs/reference/closure-spec.md` |
