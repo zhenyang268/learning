@@ -30,7 +30,7 @@
 | **写对：设计契约**<br>SAD-lite | `docs/design/ue5-pipeline.md`（C++ 输出契约 + UE5/VTK 落地） | 人 + agent | 稳定。改 `kind`/meta 字段要同步 `NOW.md` 与日志 |
 | **写对：工程参考**<br>Handbook / Spec | `docs/reference/math-to-code.md`（含 §3.1 四类验证范式）<br>`docs/reference/method-selection.md`（选型 + ADR 模板）<br>`docs/reference/closure-spec.md`（闭环缺口的验收规格）<br>`graphics/demo/pyapps/tensor-convention.md`（轴序与上下标） | 人 + agent | 稳定。**只写「是什么」**，禁写进度与时间 |
 | **写对：排障**<br>Runbook | `docs/runbook/env-git.md`<br>`docs/runbook/pitfalls.md` | 人 + agent | **追加为主**。踩到新坑就加一条，不改旧条目 |
-| **对标岗位**<br>Scope / Requirements | `docs/career/roles.md`（岗位 → 载体 / 缺口）<br>`docs/career/interview.md`（做出来怎么讲） | 人 | 稳定。岗位要求变了才改 |
+| **对标岗位**<br>Scope / Requirements | `docs/career/roles.md`（岗位 → 载体 / 缺口）<br>`docs/career/market-sample.md`（20 条 JD 抽样）<br>`docs/career/interview.md`（做出来怎么讲） | 人 | 稳定。岗位要求变了才改 |
 | **上报进度**<br>Roadmap / STATUS | `NOW.md`（滚动）<br>`docs/status/progress.md`<br>`docs/status/readiness.md`<br>`docs/status/doc-register.md` | 人 + agent（进度检查） | **会腐化，各有触发条件**（见 §3）。这类是唯一需要主动维护的 |
 | **历史**<br>Changelog / Postmortem | `CHANGELOG.md`<br>`docs/logs/<YYYY-MM>.md`（**2026-10-31 起一行制**）<br>`docs/logs/dev-progress-status-2026-10-15.md` | 人 | **append-only，最新在上，不改旧条目** |
 | **Onboarding**<br>Context pack | `docs/context/agent-context.md` | agent（换工具 / 换机器） | 稳定。**只聚合跨会话必需项** |
@@ -92,6 +92,7 @@
 | 方程/矩阵性质 → 离散与求解器选型、ADR 模板 | `docs/reference/method-selection.md` |
 | 闭环缺口每个交付物的验收规格 | `docs/reference/closure-spec.md` |
 | 岗位要求 → 本仓载体 / 缺口 | `docs/career/roles.md` |
+| 岗位抽样的市场事实（20 条 JD 的频次） | `docs/career/market-sample.md` |
 | 面试问法与「明确不做」 | `docs/career/interview.md` |
 | git remote 口径、危险操作禁令 | `docs/runbook/env-git.md` |
 | 接下来做什么（**唯一**） | `NOW.md` |

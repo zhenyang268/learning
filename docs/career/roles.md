@@ -5,7 +5,8 @@
 > **不写**：学习到哪一档、怎么准备面试 —— 不在本仓。本文只做「岗位 ↔ 工程」的对应。
 >
 > 相关：验收判据 → `docs/standard/02-redlines.md`；面试怎么讲 → `docs/career/interview.md`；
-> 证据清单 → `docs/status/readiness.md`；选型方法 → `docs/reference/method-selection.md`。
+> 证据清单 → `docs/status/readiness.md`；选型方法 → `docs/reference/method-selection.md`；
+> 岗位抽样（20 条 JD 的频次）→ `docs/career/market-sample.md`。
 >
 > **覆盖边界**：只写 **CAE / HPC / 几何 / 渲染** 四类岗位的**工程**要求。
 > 数学、CS、数学物理三条学科线的档位不在本仓维护。
