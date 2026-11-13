@@ -6,7 +6,7 @@
 // `Apply` 此前只有一个 `Apply(Matrix<T>, ...)`, 体内却假定 T = Dual<U> —— 好处是
 // compute_graph (Dual<float> 域) 一直能过, 代价是**标量域从未被实例化过**:
 // `Apply(Matrix<double>, Sin)` 报 `error: use of undeclared identifier 'dualFunc'`
-// 而**没有任何用例会去调它**。这正是 AGENTS.md §3.1 那类问题 ("文件在、编译器没看过")
+// 而**没有任何用例会去调它**。这正是 `docs/standard/04-test-writing.md` 那类问题 ("文件在、编译器没看过")
 // 的又一变体 —— 只不过这次的盲区是"域", 不是"文件"。
 //
 // 现 `Apply` 按域拆成 4 个重载 (Dual 专用 x2 + 标量专用 x2, 见 dual_matrix.hpp),
