@@ -28,7 +28,7 @@
 | **Agent 契约**<br>CONTRIBUTING + Style Guide | `AGENTS.md`<br>`CONTRIBUTING.md` | agent（前者）<br>人 + agent（后者） | 稳定。改动要同步三处（见 §5） |
 | **写对：开发准则**<br>Standard（开发计划 + 验证计划） | `docs/standard/README.md`<br>`docs/standard/01-numerics.md`<br>`docs/standard/02-redlines.md`<br>`docs/standard/03-test-standard.md`<br>`docs/standard/04-test-writing.md`<br>`docs/standard/05-traceability.md` | 人 + agent | 稳定。**不加第六份**，新内容先问归 01–05 哪一章 |
 | **写对：设计契约**<br>SAD-lite | `docs/design/ue5-pipeline.md`（C++ 输出契约 + UE5/VTK 落地） | 人 + agent | 稳定。改 `kind`/meta 字段要同步 `NOW.md` 与日志 |
-| **写对：工程参考**<br>Handbook / Spec | `docs/reference/math-to-code.md`（含 §3.1 四类验证范式）<br>`docs/reference/method-selection.md`（选型 + ADR 模板）<br>`docs/reference/closure-spec.md`（闭环缺口的验收规格）<br>`graphics/demo/pyapps/tensor-convention.md`（轴序与上下标） | 人 + agent | 稳定。**只写「是什么」**，禁写进度与时间 |
+| **写对：工程参考**<br>Handbook / Spec | `docs/reference/math-to-code.md`（含 §3.1 四类验证范式）<br>`docs/reference/method-selection.md`（选型 + ADR 模板）<br>`docs/reference/closure-spec.md`（闭环缺口的验收规格） | 人 + agent | 稳定。**只写「是什么」**，禁写进度与时间 |
 | **写对：排障**<br>Runbook | `docs/runbook/env-git.md`<br>`docs/runbook/pitfalls.md` | 人 + agent | **追加为主**。踩到新坑就加一条，不改旧条目 |
 | **对标岗位**<br>Scope / Requirements | `docs/career/roles.md`（岗位 → 载体 / 缺口）<br>`docs/career/market-sample.md`（20 条 JD 抽样）<br>`docs/career/interview.md`（做出来怎么讲） | 人 | 稳定。岗位要求变了才改 |
 | **上报进度**<br>Roadmap / STATUS | `NOW.md`（滚动）<br>`docs/status/progress.md`<br>`docs/status/readiness.md`<br>`docs/status/doc-register.md` | 人 + agent（进度检查） | **会腐化，各有触发条件**（见 §3）。这类是唯一需要主动维护的 |

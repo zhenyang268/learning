@@ -94,7 +94,7 @@
 | **`backward`** | **反向传播的伴随公式**。含最小闭环的**三方对拍**（解析 / 数值 / 图）—— 单靠一方都可能一起错 |
 | **`jacobian`** | **雅可比是 m×n 分子布局、一次 sweep 填第 j 列**。布局翻案（`D19` 第二次修订）后，这是唯一的回归网 |
 
-### 2.3 `linalg/`（9 个）
+### 2.3 `linalg/`（10 个）
 
 | 用例 | 保护了什么 |
 |---|---|
@@ -582,28 +582,21 @@ graphics/demo/                              (48 = 源码 45 + 运行产物 3)
 ├── CMakeLists.txt          ← 只有 5 行 add_subdirectory
 ├── common.hpp              ← 测试侧公共工具（量度 / 随机矩阵 / 记分板）。**不含被测实现**
 ├── gtest_common.hpp        ← `EXPECT_EXACT_THROW` 等宏（§5.7）；**gtest 用例都要 include 它**
-├── core/        (3)        CMakeLists + scalar_traits  tensor
+├── core/        (4)        CMakeLists + scalar_traits  matrix  tensor
 ├── autodiff/    (5)        CMakeLists + compute_graph  apply  backward  jacobian
 ├── linalg/      (11)       CMakeLists + **10 个 .cpp**：
-│                             smoke  solve  inverse  cholesky  eigen  svd
-│                             qr  dual_complex  expm  so3
+│                             solve  inverse  cholesky  eigen  svd
+│                             qr  dual_complex  expm  so3  operator
 ├── quat/        (2)        CMakeLists + quaternion
-├── apps/        (2)        CMakeLists + string_modes        ← 附加区，不注册 ctest
-└── pyapps/      (22)       sphere/(9)  rotation/(8)  tests/(2)  + tensor-convention.md
-                                                             ← 纯 Python，不进 CMake；
-                                                               `tests/` 是 pytest 架子
+└── apps/        (2)        CMakeLists + string_modes        ← 附加区，不注册 ctest
 ```
 
 **三个容易数错的地方**（都对，不是矛盾）：
 
-- 根目录 **3 个文件** = `CMakeLists.txt` + `common.hpp` + `gtest_common.hpp`
-  （**没有 README** —— 本章就是它，搬去手册了）
-- `linalg/` **11 个文件** = 1 个 CMakeLists + **10 个 `.cpp`**。
-  而 §2.3 标题写「9 个」指的是**非 smoke 的专项用例** —— 10 个 `.cpp` 里 `smoke` 是闸门，
-  它与其余 9 个的性质不同（§1 讲的就是它）。**别把这两个数字当成矛盾。**
-- `pyapps/` 的 **22** 里含 3 个 `__pycache__/*.pyc` 运行产物（**源码 19**：
-  sphere 8 + rotation 7 + `tests/` 2 + `tensor-convention.md` 1 + `sphere/_core.py`）。
-  数"内容"时用 `git status --ignored` 之外的源文件计数，别把 `.pyc` 算进文档。
+- 根目录 **4 个文件** = `CMakeLists.txt` + `common.hpp` + `gtest_common.hpp` + `smoke.cpp`
+  （`smoke` 是全仓入口闸门，不属任何子目录，所以放根；**没有 README** —— 本章就是它）
+- `linalg/` **11 个文件** = 1 个 CMakeLists + **10 个专项 `.cpp`**
+  （`smoke` 已移到根，新增 `operator`）
 
 **目录本身就是文档**：`core/ autodiff/ linalg/ quat/` 一一对应 `src/` 下的同名目录。
 **找不到某个算法的用例，就说明它没有验收** —— 这是最快发现覆盖漏洞的方法。

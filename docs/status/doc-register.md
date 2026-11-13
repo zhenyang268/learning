@@ -51,7 +51,6 @@ done | sort -k2
 | 0 | 2026-10-31 | Status | `docs/status/progress.md` |
 | 0 | 2026-10-31 | Status | `docs/status/doc-register.md` |
 | 0 | 2026-10-31 | Status | `docs/status/readiness.md` |
-| 0 | 2026-10-31 | 其他 | `graphics/demo/pyapps/tensor-convention.md` |
 
 ## 读法与阈值
 
