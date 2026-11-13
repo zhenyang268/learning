@@ -125,3 +125,12 @@ ctest --test-dir graphics/build --output-on-failure
 ## 十、文档体检
 
 低频（大改文档后，或触犯某条才跑）：`docs/runbook/doc-checkup.md`。
+
+---
+
+## 十一、习惯（提醒，不是规定）
+
+- 聊天里公式只用单行 `$…$`；`$$` 跨行会让整条消息渲染失败。
+- 工程文档上标用 `^`（`O(h^2)`），不用 Unicode（`O(h²)`）。
+- 只输出被要求的代码，不附带验证性代码。
+- 生成的图进 `learning-todo/imgs/`，最多两级子目录。
