@@ -17,7 +17,7 @@
 
 | 内容 | 真源 |
 |---|---|
-| 设计红线 #1–#5（违反即 bug） | `docs/standard/02-redlines.md` §0 |
+| 设计红线 #1–#6（违反即 bug） | `docs/standard/02-redlines.md` §0 |
 | 判据五条（踩坑提炼，按发生次数排序） | `docs/standard/02-redlines.md` §1 |
 | 实例化闸门 + 注入对照的**收尾流程** | `docs/standard/02-redlines.md` §2 |
 | 容差/阈值的**具体数字**与分级 | `docs/standard/01-numerics.md` §4.2 |

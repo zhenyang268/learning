@@ -56,6 +56,8 @@ ctest --test-dir graphics/build --output-on-failure
 ## 四、代码规则
 
 - **C++20**。矩阵与线代的既定设计见各头文件顶部注释 + `docs/standard/02-redlines.md` §0，**不要擅自改**。
+- **公开 / 内部分层**：有 ① 段契约的函数放全局；只被 `src/` 内部调的辅助函数放 `namespace detail`；
+  **运算符不放进 `detail`**（靠 ADL 生效）。判据见 `02-redlines.md` §0 红线 #6。
 - **架构级决定**（分层 / 依赖方向 / 接口形态 / 数据格式 / 第三方库）先过 `02-redlines.md` §0.0 的五判别式，
   按 ADR-lite 记「选项 / 取舍 / 放弃项为什么不选 / 可逆性」。**说不清就不开工。**
 - **写 / 改任何测试前先过 `docs/standard/03-test-standard.md`**（门禁 G1–G8）：阈值有误差预算依据、

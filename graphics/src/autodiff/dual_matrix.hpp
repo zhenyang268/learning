@@ -13,6 +13,8 @@
 // 所以标量域根本看不见这个名字。标量域 (double / float / Complex<...>) 走这里。
 // 函数名一律用 log/sin/... (标量域口径); Complex<T> 的数学函数同样是 in-class friend,
 // 靠 `using std::xxx;` 引入 + ADL 命中。Dual 域不会走到本函数 (由下面的 Dual 专用重载接管)。
+namespace detail {
+
 template <typename T>
 T elemFunc(T x, FunctionType f)
 {
@@ -56,6 +58,8 @@ void CheckFuncMatrixShape(const Matrix<T>& A, const Matrix<U>& f, const char* wh
 // 比 `Matrix<T>` 更特化, [temp.deduct.partial] 的部分排序必然把 Dual 域判给 Dual 版。
 // 标量版体内的 static_assert 是守卫: 万一偏序选错, 立刻编不过, 而不是静默走错路径。
 
+}  // namespace detail
+
 // (1) Dual 专用: 走 dualFunc, 传播导数
 template <typename T>
 Matrix<Dual<T>> Apply(const Matrix<Dual<T>>& A, FunctionType f)
@@ -75,7 +79,7 @@ Matrix<T> Apply(const Matrix<T>& A, FunctionType f)
                   "Apply: Dual 域应由 Dual 专用重载接管 —— 偏序选错了");
     Matrix<T> B(A.Rows(), A.Cols());
     for (int i = 0; i < A.Size(); i++) {
-        B.Data()[i] = elemFunc(A.Data()[i], f);
+        B.Data()[i] = detail::elemFunc(A.Data()[i], f);
     }
     return B;
 }
@@ -89,7 +93,7 @@ Matrix<Dual<T>> Apply(const Matrix<Dual<T>>& A, const Matrix<FunctionType>& f)
         return Apply(A, f(0, 0)); // 单函数退化为统一应用 (落回 (1))
     }
 
-    CheckFuncMatrixShape(A, f, "Apply");
+    detail::CheckFuncMatrixShape(A, f, "Apply");
 
     Matrix<Dual<T>> B(A.Rows(), A.Cols());
     for (int i = 0; i < A.Size(); i++) {
@@ -108,11 +112,11 @@ Matrix<T> Apply(const Matrix<T>& A, const Matrix<FunctionType>& f)
         return Apply(A, f(0, 0)); // 单函数退化为统一应用 (落回 (2))
     }
 
-    CheckFuncMatrixShape(A, f, "Apply");
+    detail::CheckFuncMatrixShape(A, f, "Apply");
 
     Matrix<T> B(A.Rows(), A.Cols());
     for (int i = 0; i < A.Size(); i++) {
-        B.Data()[i] = elemFunc(A.Data()[i], f.Data()[i]);
+        B.Data()[i] = detail::elemFunc(A.Data()[i], f.Data()[i]);
     }
     return B;
 }
