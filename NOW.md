@@ -27,8 +27,10 @@
 | **C 不可压入口** | Stable Fluids 投影 | ③ 物理不变量：散度 → 0；Taylor–Green 衰减率。**不验平流精度**（半拉格朗日一阶耗散） | CAE 80 边缘 | 选做（B 之后） |
 | **D 解析基准** | 曲率 / 近日点 | ④ 解析基准：`R_μν = 0`、Kretschmann `48M^2/r^6`；`Δφ` 漂移 | — | 不承诺 |
 
-**判定**：A + B 全绿 = 本期达成。判据范式定义 → `docs/reference/math-to-code.md` §3.1；
+**判定**：A + B 全绿 = 本期达成（两者**无依赖，可并行**）。判据范式定义 → `docs/reference/math-to-code.md` §3.1；
 每件的技术规格 → `docs/reference/closure-spec.md`；岗位检查点 → `docs/career/roles.md`。
+
+**本期不追求**：阶段 C/D 的判据（散度、Kretschmann）不进本期验收；写进 §4 作为触发条件。
 
 ### 0.1 一句话诊断
 
