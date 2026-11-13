@@ -37,6 +37,8 @@ done | sort -k2
 | 0 | 2026-10-31 | Reference | `docs/career/interview.md` |
 | 0 | 2026-10-31 | Reference | `docs/reference/math-to-code.md` |
 | 0 | 2026-11-13 | Reference | `docs/reference/method-selection.md` |
+| 0 | 2026-11-13 | Reference | `docs/reference/closure-spec.md` |
+| 0 | 2026-11-13 | Reference | `docs/career/market-sample.md` |
 | 0 | 2026-10-31 | Runbook | `docs/runbook/doc-checkup.md` |
 | 0 | 2026-10-31 | Runbook | `docs/runbook/env-git.md` |
 | 0 | 2026-10-31 | Runbook | `docs/runbook/pitfalls.md` |
