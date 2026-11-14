@@ -168,10 +168,10 @@ jacobian    18
 
 ### 3.3 演示与可视化产物不在这里
 
-Python 演示、动画、截图、视频**一律归 `learning-todo`（产物仓）**：
+演示、动画、截图、视频**不进本仓**（讲解 `learning-web`，三维可视化 `learning-todo/anim`）：
 
-- manim 动画脚本与成片 → `learning-todo/anim/`
-- **不用静态截图**：要讲过程用 `learning-todo/anim` 的 manim 视频
+- **演示与讲解 → `learning-web`**（交互、多页、系列都在那边）
+- `learning-todo/anim` 只做**单概念三维**可视化（如立方体拆四面体），不做系列、不用静态截图
 
 理由有两条：
 

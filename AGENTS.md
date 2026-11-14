@@ -170,4 +170,4 @@ ctest --test-dir graphics/build --output-on-failure
 - 聊天里公式只用单行 `$…$`；`$$` 跨行会让整条消息渲染失败。
 - 工程文档上标用 `^`（`O(h^2)`），不用 Unicode（`O(h²)`）。
 - 只输出被要求的代码，不附带验证性代码。
-- **不用静态截图**：要讲清结构/过程就用 `learning-todo/anim` 的 manim 视频；图不进仓。
+- **演示归 `learning-web`**（交互、多页、系列讲解都在那边）；`learning-todo/anim` 只做**单概念三维**可视化（如立方体拆四面体），不做系列、不用静态截图。
