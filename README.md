@@ -46,7 +46,7 @@ uv sync                 # Python 依赖
 | 仓 | 地址 | 职责 | 状态 |
 |---|---|---|---|
 | `learning` | https://github.com/zhenyang268/learning.git （镜像 `git@gitee.com:we_we_we/learning.git`） | 主仓/后端。C++ 单一实现（`graphics`），单元测试保接口与数据正确。 | 开发中 |
-| `learning-todo` | https://github.com/zhenyang268/learning-todo.git | **跨仓规划 + 产物仓**：`levels.md`（档位）/ `coverage.md`（能力覆盖）/ `math-log.md`（学习日志）+ `imgs/`（59 MB）+ `daily/`（每日执行）。详见该仓 `README.md`。 | 使用中 |
+| `learning-todo` | https://github.com/zhenyang268/learning-todo.git | **跨仓规划 + 产物仓**：`levels.md`（档位）/ `coverage.md`（能力覆盖）/ `math-log.md`（学习日志）+ `daily/`（每日执行）/ `anim/`（manim 演示）。详见该仓 `README.md`。 | 使用中 |
 | `learning-viz` | https://github.com/zhenyang268/learning-viz.git | **几何算子仓**（Python + vtk）：读 `graphics` 的 `.npy + meta`，做 contour / cut / streamline / glyph / clip，产 **glTF → UE5**、**`.vtp` → ParaView**。**不算数、不做服务端**（A5/A6/A3）。 | 骨架，待 M0' |
 | `learning-web` | https://github.com/zhenyang268/learning-web.git | **笔记展示仓（纯独立）**：统一外壳 + 模块注册；`build/` 把笔记转成知识图谱与阅读面。**与计算链路无关**（2026-11-02 口径）。 | **已完成**（318/318） |
 | `learning-408` | 独立子仓（被 `.gitignore` 忽略，各自管理） | 408 实践代码汇总。本体只保留一份**主题 → 代码导航**（`README.md`），下辖 `jos/`（操作系统）、`csapp/`（组成）两个实践子仓（`cs144` 已于 2026-11-03 移除）。 | 使用中 |

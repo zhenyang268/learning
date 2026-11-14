@@ -171,7 +171,7 @@ jacobian    18
 Python 演示、动画、截图、视频**一律归 `learning-todo`（产物仓）**：
 
 - manim 动画脚本与成片 → `learning-todo/anim/`
-- 图 → `learning-todo/imgs/`
+- 图**不进仓**（本地或外链）
 
 理由有两条：
 

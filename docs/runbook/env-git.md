@@ -176,7 +176,6 @@ notebook/kaoyan/ learning-408/  graphics/third_party/  .venv/  build/
 `git clean -fdx` 的 `-x` 表示**连 ignored 一起删** ⇒ 它会：
 
 - 删掉 **6 个独立仓库的整个工作树**（每个都有自己独立的提交历史，父仓无法恢复）
-- 删掉 `learning-todo/imgs/`（59 MB 产物图，独立仓）
 - 删掉 `third_party/googletest` 与 `third_party/imgui` 源码（要重新下载，需网络）
 - 删掉 `.venv/`（要重跑 `uv sync`）
 
