@@ -8,7 +8,7 @@
 //   ⚠ `demo/core/tensor.cpp` 的 [P1]–[P24] 是「断言它仍 throw」的占位判据,
 //     现在**全部失效** —— 按该文件末尾「升级路径」换成 [A]–[G] 的真判据。
 //
-// 实现顺序 (依赖序): ① 几何工具 → ② Tensor → ③ 视图 → ④ 深拷贝 → ⑤ 逐元素。
+// 实现顺序 (依赖序): ① 几何工具 -> ② Tensor -> ③ 视图 -> ④ 深拷贝 -> ⑤ 逐元素。
 // 契约真源: `docs/standard/02-redlines.md` 红线 #4 + 本文件末尾「三」。
 //
 // ---------------------------------------------------------------------------
@@ -62,23 +62,23 @@
 // **生命周期契约**: view 不得长于其宿主。与 std::string_view 同款风险 ——
 //   文档写清, **不做运行期检查** (检查要引用计数, 与"单线程最简单"冲突)。
 //   特别注意: 不要把临时 Tensor 的 View() 存下来用:
-//       auto v = MakeTensor().View();   // ← 悬空!
+//       auto v = MakeTensor().View();   // <- 悬空!
 //
 // **Reshape 在非连续 view 上 throw, 而不是偷偷拷贝**:
 //   numpy 的 reshape 需要时静默复制, 于是 `a.T.reshape(...)` 与 `a.reshape(...)`
 //   一个是视图一个是拷贝, 性能与别名语义全不同却不报错。本项目纪律
-//   「宁可明确报错, 也不要静默算错」⇒ 要复制请显式写 `Tensor<T>(view)`。
+//   「宁可明确报错, 也不要静默算错」=> 要复制请显式写 `Tensor<T>(view)`。
 //
 // ---------------------------------------------------------------------------
 // 实现顺序 (依赖序, 单线程最简单版; 与 demo/core/tensor.cpp 编号对齐)
 // ---------------------------------------------------------------------------
-//   ① 几何工具  ComputeStrides / ShapeSize / TensorOffset / CheckBoundsAt   ↔ 全员依赖
+//   ① 几何工具  ComputeStrides / ShapeSize / TensorOffset / CheckBoundsAt   <-> 全员依赖
 //   ② Tensor    构造 / Rank / Size / Shape / Strides / IsContiguous /
-//               operator() / at                                          ↔ [A][B]
+//               operator() / at                                          <-> [A][B]
 //   ③ 视图与索引 View / operator() / Slice / Permute / Transpose /
-//               Reshape / Flatten                                        ↔ [C][D]
-//   ④ 深拷贝    Tensor(const TensorView<U>&)                             ↔ [E]
-//   ⑤ 逐元素    + - 一元- 标量乘 += / CheckSameShape                     ↔ [F]
+//               Reshape / Flatten                                        <-> [C][D]
+//   ④ 深拷贝    Tensor(const TensorView<U>&)                             <-> [E]
+//   ⑤ 逐元素    + - 一元- 标量乘 += / CheckSameShape                     <-> [F]
 //   ⑥ 契约      throw 的位置与类型 (§G 用例已写好, 实现完自然通过)
 //
 // 【状态】①–⑥ 全部落地。判据见 demo/core/tensor.cpp 的 [A]–[G] 七组
@@ -134,7 +134,7 @@ inline std::size_t ShapeSize(const std::vector<std::size_t>& shape)
     return size;
 }
 
-// 扁平下标 = Σ idxs[d] * strides[d]
+// 扁平下标 = sum idxs[d] * strides[d]
 //
 //
 inline std::size_t TensorOffset(const std::size_t* idxs,
@@ -663,27 +663,27 @@ TensorView<const T> Tensor<T>::View() const
 // ---------------------------------------------------------------------------
 // (T1) 行主序步长公式
 // ---------------------------------------------------------------------------
-//        strides[rank−1] = 1
-//        strides[d]      = strides[d+1] · shape[d+1]      (d 从 rank−2 往 0)
+//        strides[rank-1] = 1
+//        strides[d]      = strides[d+1] · shape[d+1]      (d 从 rank-2 往 0)
 //
-//      也就是 strides[d] = prod( shape[d+1 .. rank−1] )
+//      也就是 strides[d] = prod( shape[d+1 .. rank-1] )
 //
 //        例: shape = {2, 3, 4}
 //            strides[2] = 1
 //            strides[1] = 1 · 4 = 4
 //            strides[0] = 4 · 3 = 12
-//            ⇒ strides = {12, 4, 1}
+//            => strides = {12, 4, 1}
 //
 // ---------------------------------------------------------------------------
-// (T2) 下标 → 扁平偏移 (整个文件的核心公式)
+// (T2) 下标 -> 扁平偏移 (整个文件的核心公式)
 // ---------------------------------------------------------------------------
-//        offset = Σ_{d=0}^{rank−1}  idxs[d] · strides[d]
+//        offset = sum_{d=0}^{rank-1}  idxs[d] · strides[d]
 //
 //      这是**唯一**的索引公式。Tensor 与 TensorView 共用它 (抽成
 //      TensorOffset 自由函数), 因为两处各写一遍必然漂移。
 //
 //        例: shape={2,3,4}, strides={12,4,1}, 下标 (1,2,3)
-//            offset = 1·12 + 2·4 + 3·1 = 23     ← 最后一个元素
+//            offset = 1·12 + 2·4 + 3·1 = 23     <- 最后一个元素
 //
 // ---------------------------------------------------------------------------
 // (T3) 元素总数与空张量
@@ -691,13 +691,13 @@ TensorView<const T> Tensor<T>::View() const
 //        Size() = prod_{d} shape[d]
 //
 //        · **秩 0 的空乘积约定: Size() = 1** (标量也有一个元素, 不是 0)
-//        · 任一维为 0 ⇒ Size() = 0 (合法的空张量, 不报错)
+//        · 任一维为 0 => Size() = 0 (合法的空张量, 不报错)
 //        · 含 0 维时 rank 仍算数 (例如 shape {2,0,3} 的 rank 是 3, Size 是 0)
 //
 // ---------------------------------------------------------------------------
 // (T4) 连续性的定义 (为什么是"比 strides"而不是"看指针")
 // ---------------------------------------------------------------------------
-//        IsContiguous()  ⟺  strides == ComputeStrides(shape)
+//        IsContiguous()  <=>  strides == ComputeStrides(shape)
 //
 //      也就是"当前布局恰好等于按行主序现算出来的那一组步长"。
 //
@@ -710,15 +710,15 @@ TensorView<const T> Tensor<T>::View() const
 // ---------------------------------------------------------------------------
 //        切片 (沿轴 a 取 [b, e)):
 //              ptr'      = ptr + b · strides[a]
-//              shape'[a] = e − b
-//              strides'  = strides          ← **不变**
+//              shape'[a] = e - b
+//              strides'  = strides          <- **不变**
 //
 //        换轴 (axes 是新轴顺序):
 //              shape'[d]   = shape[axes[d]]
 //              strides'[d] = strides[axes[d]]
-//              ptr'        = ptr            ← **不变**
+//              ptr'        = ptr            <- **不变**
 //
-//        ⇒ 两者都**一个字节都不搬**。这就是 view 存在的全部理由。
+//        => 两者都**一个字节都不搬**。这就是 view 存在的全部理由。
 //          也是为什么一旦 Permute 过, IsContiguous() 通常就变 false:
 //          shape 与 strides 的顺序被打乱, 不再等于 ComputeStrides(shape)。
 //
@@ -730,10 +730,10 @@ TensorView<const T> Tensor<T>::View() const
 //              ② prod(newShape) == Size()            (元素总数不变)
 //
 //        ① 为什么必要: 非连续时"元素的内存顺序"与"新 shape 的行主序顺序"
-//        不一致, 直接改 strides 会让 idx → offset 的映射错位 (静默读到错元素)。
+//        不一致, 直接改 strides 会让 idx -> offset 的映射错位 (静默读到错元素)。
 //        numpy 的做法是需要时**静默复制一份**, 于是 `a.T.reshape(...)` 与
 //        `a.reshape(...)` 一个是视图一个是拷贝, 语义完全不同却不报错。
-//        本项目纪律「宁可明确报错」⇒ 非连续一律 throw, 要拷贝请显式
+//        本项目纪律「宁可明确报错」=> 非连续一律 throw, 要拷贝请显式
 //        `Tensor<T>(view)`。
 //
 // ---------------------------------------------------------------------------
@@ -744,7 +744,7 @@ TensorView<const T> Tensor<T>::View() const
 //              idx = {0, 0, ..., 0}
 //              for n in [0, Size()):
 //                  out[n] = ptr[TensorOffset(idx, srcStrides, rank)]
-//                  for d from rank−1 downto 0:
+//                  for d from rank-1 downto 0:
 //                      if ++idx[d] < shape[d]: break
 //                      idx[d] = 0
 //
@@ -761,14 +761,14 @@ TensorView<const T> Tensor<T>::View() const
 //
 //        存 strides 后, 任意"规则采样"的布局都能用 5 个数描述:
 //              访问哪些元素由 (ptr, shape, strides) 完全决定
-//        ⇒ 零拷贝视图成为可能。
+//        => 零拷贝视图成为可能。
 //
 // ---------------------------------------------------------------------------
 // 实现口径 (跟公式直接相关)
 // ---------------------------------------------------------------------------
 //   · **索引算术只准有一处实现** (TensorOffset), Tensor 与 TensorView 共用。
 //   · `operator()` 查**下标个数** (T2 的 rank 必须对上), 不查每维越界;
-//     `at()` 再查每维越界。个数错会让 T2 的 Σ 越界读或丢下标 —— 静默错。
+//     `at()` 再查每维越界。个数错会让 T2 的 sum 越界读或丢下标 —— 静默错。
 //   · 秩 0 时 `const std::size_t i[] = {}` 是零长数组 (GNU 扩展),
-//     `-Wpedantic` 会告警 ⇒ 必须 `if constexpr` 把 0 参单独分出来。
+//     `-Wpedantic` 会告警 => 必须 `if constexpr` 把 0 参单独分出来。
 // ===========================================================================

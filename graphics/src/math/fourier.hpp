@@ -66,6 +66,7 @@
 // ===========================================================================
 
 #include <cstddef>
+#include <numbers>
 #include <stdexcept>
 #include <type_traits>
 
@@ -90,8 +91,22 @@ template <typename T>
 requires Scalar<T>
 Matrix<Complex<T>> DFT(const Matrix<Complex<T>>& x)
 {
-    (void)x;
-    throw std::logic_error("DFT: 待实现 (math/fourier.hpp ①)");
+    int N = x.Rows();
+    Matrix<Complex<T>> wkn(N, N);
+    for (int k = 0; k < N; ++k)
+    {
+        for (int n = 0; n < N; ++n)
+        {
+            wkn(k, n) = exp(-2.0 * std::numbers::pi_v<T> * Complex<T>(0, 1) * T(k) * T(n) / T(N));
+        }
+    }
+
+    Matrix<Complex<T>> xk(N, 1);
+    for (int k = 0; k < N; ++k)
+    {
+        xk(k, 0) = wkn.Row(k) * x;
+    }
+    return xk;
 }
 
 // radix-2 迭代式 FFT (DIT, 先位反转重排, 再 log2(n) 层蝶形)。  O(N log N)。
@@ -104,8 +119,51 @@ template <typename T>
 requires Scalar<T>
 Matrix<Complex<T>> FFT(const Matrix<Complex<T>>& x)
 {
-    (void)x;
-    throw std::logic_error("FFT: 待实现 (math/fourier.hpp ②)");
+    int N = x.Rows();
+    int bits = 0;
+
+    Matrix<Complex<T>> wkn(N, N);
+    for (int k = 0; k < N; ++k)
+    {
+        for (int n = 0; n < N; ++n)
+        {
+            wkn(k, n) = exp(-2.0 * std::numbers::pi_v<T> * Complex<T>(0, 1) * T(k) * T(n) / T(N));
+        }
+    }
+
+    while (N > 1) {
+        if (N % 2 != 0) {
+            throw std::invalid_argument("FFT: 长度必须是 2 的幂");
+        }
+        N /= 2;
+        ++bits;
+    }
+    N = x.Rows();
+
+    // 位反转
+    for (int i = 0; i < N; i++) {
+        int k = 0;
+        for (int j = bits - 1; j > 0; j--) {
+            k |= ((i >> j) & 0x1);
+        }
+        k <<= 1;
+        k |= (i & 0x1);
+        if (k > i) {
+            std::swap(x(i, 0), x(k, 0));
+        }
+    }
+
+    Matrix<Complex<T>> xk(N, 1);
+
+    for (int L = 1; L < N; L *= 2) {
+        for(int k = 0; k < N; k += 2 * L) {
+            for (int n = 0; n < L; n++) {
+                xk(k + n, 0) = x(k + n, 0) + wkn(k + n, L + n) * x(k + L + n, 0);
+                xk(k + L + n, 0) = x(k + n, 0) - wkn(k + n, L + n) * x(k + L + n, 0);
+            }
+        }
+    }
+    return xk;
 }
 
 // 逆变换: x_n = (1/N) * sum_k X_k * exp(+2*pi*i*k*n/N)。  O(N log N)。
@@ -118,8 +176,22 @@ template <typename T>
 requires Scalar<T>
 Matrix<Complex<T>> IFFT(const Matrix<Complex<T>>& X)
 {
-    (void)X;
-    throw std::logic_error("IFFT: 待实现 (math/fourier.hpp ③)");
+    int N = X.Rows();
+    Matrix<Complex<T>> wkn(N, N);
+    for (int k = 0; k < N; ++k)
+    {
+        for (int n = 0; n < N; ++n)
+        {
+            wkn(k, n) = exp(2.0 * std::numbers::pi_v<T> * Complex<T>(0, 1) * T(k) * T(n) / T(N));
+        }
+    }
+
+    Matrix<Complex<T>> x(N, 1);
+    for (int n = 0; n < N; ++n)
+    {
+        x(n, 0) = wkn.Col(n) * X;
+    }
+    return x;
 }
 
 // 频率轴: 返回 n x 1 的 real_t 列向量, 第 k 项 = k/(n*dx), k > n/2 时为负频。
@@ -134,8 +206,37 @@ template <typename Real>
 requires std::is_floating_point_v<Real>
 Matrix<Real> Frequencies(int n, Real dx = Real(1))
 {
-    (void)n; (void)dx;
-    throw std::logic_error("Frequencies: 待实现 (math/fourier.hpp ④)");
+    if (n < 1 || dx <= 0) {
+        throw std::invalid_argument("Frequencies: 长度必须 >= 1, 步长必须 > 0");
+    }
+
+    Matrix<Real> f(n, 1);
+    for (int k = 0; k < n; ++k)
+    {
+        if (k <= n / 2)
+            f(k, 0) = k / (n * dx);
+        else
+            f(k, 0) = (k - n) / (n * dx);
+    }
+    return f;
+}
+
+// 补零长度: 最小的 2^k >= n。
+//
+// 公开是因为调用方算缓冲大小时要用同一个函数 (自己写一份就会两处不一致)。
+// 前置: n >= 1; 规模超出 size_t 可表示范围抛 invalid_argument
+//   (归到 invalid_argument 而不是 length_error: 换个更小的 n 就能成功, 属调用方的错;
+//    D12 的三分表里没有 length_error)。
+//
+// 【待实现 ⑦】
+inline std::size_t NextPowerOfTwo(std::size_t n)
+{
+    int k = 1;
+    while (n > 1) {
+        n /= 2;
+        k *= 2;
+    }
+    return k;
 }
 
 // 循环卷积: (a ⊛ b)_n = sum_m a_m b_{(n-m) mod N},  输出 n x 1。
@@ -149,8 +250,15 @@ requires Scalar<T>
 Matrix<Complex<T>> CircularConvolve(const Matrix<Complex<T>>& a,
                                     const Matrix<Complex<T>>& b)
 {
-    (void)a; (void)b;
-    throw std::logic_error("CircularConvolve: 待实现 (math/fourier.hpp ⑤)");
+    int N = a.Rows();
+    if (N != b.Rows() || N != NextPowerOfTwo(N)) {
+        throw std::invalid_argument("CircularConvolve: 长度必须相等, 且是 2 的幂");
+    }
+
+    Matrix<Complex<T>> c(N, 1);
+    for (int i = 0; i < N; i++) {
+        c(i, 0) = a(i, 0) * b((N - i) % N, 0);
+    }
 }
 
 // 线性卷积: (a * b)_n = sum_m a_m b_{n-m},  输出 (n+m-1) x 1。
@@ -165,22 +273,33 @@ requires Scalar<T>
 Matrix<Complex<T>> LinearConvolve(const Matrix<Complex<T>>& a,
                                   const Matrix<Complex<T>>& b)
 {
-    (void)a; (void)b;
-    throw std::logic_error("LinearConvolve: 待实现 (math/fourier.hpp ⑥)");
-}
+    int n = a.Rows();
+    int m = b.Rows();
+    if (n < 1 || m < 1) {
+        throw std::invalid_argument("LinearConvolve: 长度必须 >= 1");
+    }
 
-// 补零长度: 最小的 2^k >= n。
-//
-// 公开是因为调用方算缓冲大小时要用同一个函数 (自己写一份就会两处不一致)。
-// 前置: n >= 1; 规模超出 size_t 可表示范围抛 invalid_argument
-//   (归到 invalid_argument 而不是 length_error: 换个更小的 n 就能成功, 属调用方的错;
-//    D12 的三分表里没有 length_error)。
-//
-// 【待实现 ⑦】
-inline std::size_t NextPowerOfTwo(std::size_t n)
-{
-    (void)n;
-    throw std::logic_error("NextPowerOfTwo: 待实现 (math/fourier.hpp ⑦)");
+    int L = NextPowerOfTwo(n + m - 1);
+    Matrix<Complex<T>> c(L, 1);
+    for (int i = 0; i < n; i++) {
+        c(i, 0) = a(i, 0);
+    }
+    for (int i = n; i < L; i++) {
+        c(i, 0) = Complex<T>(0, 0);
+    }
+    Matrix<Complex<T>> d(L, 1);
+    for (int i = 0; i < m; i++) {
+        d(i, 0) = b(i, 0);
+    }
+    for (int i = m; i < L; i++) {
+        d(i, 0) = Complex<T>(0, 0);
+    }
+    Matrix<Complex<T>> e = CircularConvolve(c, d);
+    Matrix<Complex<T>> f(n + m - 1, 1);
+    for (int i = 0; i < n + m - 1; i++) {
+        f(i, 0) = e(i, 0);
+    }
+    return f;
 }
 
 // ===========================================================================
@@ -276,7 +395,7 @@ inline std::size_t NextPowerOfTwo(std::size_t n)
 // ---------------------------------------------------------------------------
 //   DFT: O(N^2)     N=2^20 时约 1e12 次复乘 (分钟到小时量级)
 //   FFT: O(N log N) 同规模约 2e7 次 (几十毫秒)
-//   ⇒ 量级差 ~1e4。判据报"FFT 比 DFT 快"没有意义, 要报**这个比值随 N 的变化**。
+//   => 量级差 ~1e4。判据报"FFT 比 DFT 快"没有意义, 要报**这个比值随 N 的变化**。
 //
 // ---------------------------------------------------------------------------
 // 符号表 (代码里出现的每个符号都在这里)

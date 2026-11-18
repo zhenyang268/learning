@@ -26,11 +26,11 @@
 //
 // 前置与异常 (D12 三分, 只用第一种):
 //   · sigma <= 0 或非有限  -> std::invalid_argument (pdf / cdf / 分位数)
-//   · p ∉ (0,1) **开区间**  -> std::invalid_argument (分位数)
-//     端点不给 ±inf: Φ^{-1} 作为实函数在 0 与 1 处不存在; 要无穷的调用方
+//   · p not in (0,1) **开区间**  -> std::invalid_argument (分位数)
+//     端点不给 +-inf: Φ^{-1} 作为实函数在 0 与 1 处不存在; 要无穷的调用方
 //     自己判, 别让 inf 悄悄流进后面的运算变成 NaN。
 //   · mu 任意有限值; 非有限 mu 不检查 (它只是平移, 结果自然传给 IEEE)
-//   · Erf / Erfc 对任意实数 (含 ±inf) 有定义, 不抛。
+//   · Erf / Erfc 对任意实数 (含 +-inf) 有定义, 不抛。
 //
 // 容差: 不接收容差参数。精度由实现选定 (见「三」(SP4)), 判据在用例侧。
 //
@@ -105,7 +105,7 @@ Real NormalCdf(Real x, Real mu = Real(0), Real sigma = Real(1))
     throw std::logic_error("NormalCdf: 待实现 (math/special.hpp ④)");
 }
 
-// 正态分位数 (Φ 的逆)。前置: p ∈ (0,1) 开区间, sigma > 0 且有限。
+// 正态分位数 (Φ 的逆)。前置: p in (0,1) 开区间, sigma > 0 且有限。
 // 抛 invalid_argument。
 //
 // 【待实现 ⑤】
@@ -196,7 +196,7 @@ Real NormalQuantile(Real p, Real mu = Real(0), Real sigma = Real(1))
 //   跨语言对拍 Python math.erf: <= 2 ulp (两条实现各自 1 ulp 的最坏合成)
 //   Acklam 单独:               ~1.15e-9 相对误差
 //   Acklam + 一步 Newton:      ~1e-16 (被 double 舍入截断)
-//   ⇒ 判据: |Phi(NormalQuantile(u)) - u| <= 1e-14, u ∈ [1e-12, 1-1e-12]。
+//   => 判据: |Phi(NormalQuantile(u)) - u| <= 1e-14, u in [1e-12, 1-1e-12]。
 //     这个数不是拍的: 它比 1e-16 松两个量级 (给尾部的条件数留余量),
 //     又比 Acklam 的 1e-9 严五个量级 —— 正好能把"漏了 Newton"区分开。
 //
@@ -205,7 +205,7 @@ Real NormalQuantile(Real p, Real mu = Real(0), Real sigma = Real(1))
 // ---------------------------------------------------------------------------
 //   erf(x)  = (2/sqrt(pi)) * int_0^x exp(-t^2) dt
 //   erfc(x) = 1 - erf(x)          (定义恒等; 数值上**不许**这么算, 见「二」)
-//   erf(±inf) = ±1,  erfc(+inf) = 0,  erfc(-inf) = 2
+//   erf(+-inf) = +-1,  erfc(+inf) = 0,  erfc(-inf) = 2
 //
 // ---------------------------------------------------------------------------
 // 符号表

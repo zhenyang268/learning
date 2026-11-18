@@ -13,7 +13,7 @@ graphics_add_gtest(apply)
 # 框架: gtest (2026-10-30 迁移) —— [F] 分域由 TYPED_TEST_SUITE 保证
 graphics_add_gtest(backward)
 
-# 分子布局雅可比 (D19 第二次修订, 2026-10-19): 形状 m×n + 链式法则自然序
+# 分子布局雅可比 (D19 第二次修订, 2026-10-19): 形状 mxn + 链式法则自然序
 # + 与图反向逐元对拍 + float/double 双域 + 非法输入
 # 框架: gtest (2026-10-30 迁移) —— double/float 双域由 TYPED_TEST_SUITE 保证
 graphics_add_gtest(jacobian)

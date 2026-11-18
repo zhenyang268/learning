@@ -1,10 +1,10 @@
 // svd.cpp -- linalg/svd.hpp 验收 (S4: 经 A^H·A 特征分解组装 / V1.4 硬判据)
 //
 // 判据清单 (判据先行: 先写「多少算对」再写实现):
-//   ① V1.4 硬指标: 重构 ‖U·Σ·V^H − A‖∞ < 1e-8 (实/复, 方阵/长方阵)
+//   ① V1.4 硬指标: 重构 ||U·sum·V^H - A||inf < 1e-8 (实/复, 方阵/长方阵)
 //   ② 奇异值非负且降序
-//   ③ U / V 列正交酉: ‖U^H·U − I‖∞ < 1e-12, ‖V^H·V − I‖∞ < 1e-12
-//   ④ 独立交叉验证: Σσ_i² = ‖A‖_F² (长方阵也成立); σ_i² 与 eig(A^H·A) 的谱逐一吻合
+//   ③ U / V 列正交酉: ||U^H·U - I||inf < 1e-12, ||V^H·V - I||inf < 1e-12
+//   ④ 独立交叉验证: sumσ_i^2 = ||A||_F^2 (长方阵也成立); σ_i^2 与 eig(A^H·A) 的谱逐一吻合
 //   ⑤ 解析对拍: 对角阵 / 旋转阵 / 2x2 闭式 (含复 Hermitian)
 //   ⑥ 边界: 1x1 / 零矩阵 / 秩亏 (低秩, σ 含 0 -> U 走正交补) / 长方形; 异常: 空矩阵
 //
@@ -24,17 +24,17 @@
 //  ----|---------------------------|------------------------------------|--------------------------
 //   A  | 1e-12 (σ) / 1e-14 (重构)  | **对角升序输入 diag(1,5,3)** 必须重排成 5,3,1 | 不排序 ("非负有序"形同虚设)
 //      |                           | 复对角 diag(1,4,2) / 旋转 / 复 Hermitian | 复域漏 conj
-//   B  | 1e-8 重构; U 1e-10; V 1e-12| n=2..6 × 3 seed, 实方阵            | 只判重构 (U/V 正交各自独立)
-//   C  | 同上                      | 6 种形状: 3×5 / 5×3 / 1×4 / 4×1 / 2×7 / 6×2 | m≠n 时 U/V 尺寸与经济型
-//   D  | 同上                      | 复方阵 n=2..4 + 复数 3×5 / 5×3 / 2×6 | 复域把 Uᴴ 写成 Uᵀ
-//   E  | 1e-12 ~ 1e-15             | 秩1 全1 / 秩1 3×3 (列2=2×列1) / 零矩阵 / 1×1 / 1×2 | σ=0 时 U 列不走正交补
-//   F  | **异常类型精确到子类**    | 0×0 / 2×0                          | 空矩阵当错误码 (静默返回)
+//   B  | 1e-8 重构; U 1e-10; V 1e-12| n=2..6 x 3 seed, 实方阵            | 只判重构 (U/V 正交各自独立)
+//   C  | 同上                      | 6 种形状: 3x5 / 5x3 / 1x4 / 4x1 / 2x7 / 6x2 | m!=n 时 U/V 尺寸与经济型
+//   D  | 同上                      | 复方阵 n=2..4 + 复数 3x5 / 5x3 / 2x6 | 复域把 U^H 写成 U^T
+//   E  | 1e-12 ~ 1e-15             | 秩1 全1 / 秩1 3x3 (列2=2x列1) / 零矩阵 / 1x1 / 1x2 | σ=0 时 U 列不走正交补
+//   F  | **异常类型精确到子类**    | 0x0 / 2x0                          | 空矩阵当错误码 (静默返回)
 //
 // 关键阈值的来历 (照抄老文件的工程理由, 不改):
-//   · **U 判 1e-10 而 V 判 1e-12**: U 的列走 u_i = A·v_i/σ_i, 只有 √eps 级精度,
+//   · **U 判 1e-10 而 V 判 1e-12**: U 的列走 u_i = A·v_i/σ_i, 只有 sqrt(e)ps 级精度,
 //     除以 σ_i 后方向误差放大到 eps·κ(A) (实测 1e-13 量级) —— 本路线的固有上限。
 //     V 的列直接取自 eig_symmetric, 精度 ~eps, 所以仍能卡 1e-12 抓 eig 侧的真 bug。
-//   · **Σσ² = ‖A‖_F² 判 1e-12 相对**: 正交不变量的独立校验, 与实现路径无关。
+//   · **sumσ^2 = ||A||_F^2 判 1e-12 相对**: 正交不变量的独立校验, 与实现路径无关。
 //
 // ---------------------------------------------------------------------------
 // 已知盲区 (注入对照的方案写在这里)
@@ -42,10 +42,10 @@
 //  ① **σ 不排序** (直接取 eig 的顺序): 只有 [A] 的"对角 diag(1,5,3) 重排"与
 //     "复对角 diag(1,4,2)"会红 —— 随机矩阵的 σ 本来就接近而降序不明显,
 //     [B]/[C]/[D] 可能全绿。这就是老文件专门造"升序对角输入"的原因。
-//  ② **U 不除 σ** (直接用 A·v_i): 重构判据、U 正交判据、Σσ²=‖A‖_F² 全红 —— 好抓。
+//  ② **U 不除 σ** (直接用 A·v_i): 重构判据、U 正交判据、sumσ^2=||A||_F^2 全红 —— 好抓。
 //  ③ **σ=0 的列不走正交补** (留 0 向量): 只有 [E] 的"秩1: U 仍列正交"与
 //     "零矩阵: U/V 取标准基"会红。随机满秩矩阵永远走不到那条分支。
-//  ④ **Uᴴ 写成 Uᵀ**: 实域全绿, 只有 [D] 的复数段会红。
+//  ④ **U^H 写成 U^T**: 实域全绿, 只有 [D] 的复数段会红。
 //
 // ---------------------------------------------------------------------------
 // 运行:
@@ -86,14 +86,14 @@ double Re(const T& x) { return double(ScalarTraits<T>::real(x)); }
 
 // ---- 量度 ------------------------------------------------------------------
 
-// ‖A − U·Σ·V^H‖∞ —— V1.4 判据本体
+// ||A - U·sum·V^H||inf —— V1.4 判据本体
 template <CommutativeScalar T>
 double ReconResid(const Matrix<T>& A, const SVDcomposition<T>& sv)
 {
     return double(NormInf(A - sv.U * sv.S * sv.V.Adjoint()));
 }
 
-// ‖X^H·X − I‖∞ —— 列正交 / 酉 (X 是 m×r, X^H·X 是 r×r)
+// ||X^H·X - I||inf —— 列正交 / 酉 (X 是 mxr, X^H·X 是 rxr)
 template <CommutativeScalar T>
 double OrthResid(const Matrix<T>& X)
 {
@@ -108,7 +108,7 @@ std::vector<double> Sigmas(const SVDcomposition<T>& sv)
     return v;
 }
 
-// Σσ_i² 与 ‖A‖_F² 的相对差 —— 正交不变量的独立校验 (SVD 不改变 Frobenius 范数)
+// sumσ_i^2 与 ||A||_F^2 的相对差 —— 正交不变量的独立校验 (SVD 不改变 Frobenius 范数)
 template <CommutativeScalar T>
 double FrobGap(const Matrix<T>& A, const SVDcomposition<T>& sv)
 {
@@ -118,7 +118,7 @@ double FrobGap(const Matrix<T>& A, const SVDcomposition<T>& sv)
     return std::abs(fa - fs) / (fa > 0.0 ? fa : 1.0);
 }
 
-// max_i |σ_i² − λ_i(A^H·A)| / λ_max —— 与 eig 的谱逐一对照 (排序后)
+// max_i |σ_i^2 - λ_i(A^H·A)| / λ_max —— 与 eig 的谱逐一对照 (排序后)
 template <CommutativeScalar T>
 double SpectrumGap(const Matrix<T>& A, const SVDcomposition<T>& sv)
 {
@@ -183,28 +183,28 @@ void CheckAll(const char* sec, const Matrix<T>& A, const std::string& tag,
     if (ru > worst_orth)  worst_orth = ru;
     if (rv > worst_orth)  worst_orth = rv;
 
-    { SCOPED_TRACE(pre + ": U 尺寸 m×r");
+    { SCOPED_TRACE(pre + ": U 尺寸 mxr");
       EXPECT_TRUE(static_cast<int>(sv.U.Rows()) == A.Rows()
                   && static_cast<int>(sv.U.Cols()) == std::min(A.Rows(), A.Cols()))
           << "U 是 " << sv.U.Rows() << "x" << sv.U.Cols(); }
-    { SCOPED_TRACE(pre + ": V 尺寸 n×r");
+    { SCOPED_TRACE(pre + ": V 尺寸 nxr");
       EXPECT_TRUE(static_cast<int>(sv.V.Rows()) == A.Cols()
                   && static_cast<int>(sv.V.Cols()) == std::min(A.Rows(), A.Cols()))
           << "V 是 " << sv.V.Rows() << "x" << sv.V.Cols(); }
-    { SCOPED_TRACE(pre + ": 重构 ‖U·Σ·Vᴴ − A‖∞ < 1e-8");
+    { SCOPED_TRACE(pre + ": 重构 ||U·sum·V^H - A||inf < 1e-8");
       EXPECT_LT(rr, V14_TOL) << Fmt(rr); }
     { SCOPED_TRACE(pre + ": 奇异值非负且降序");
       EXPECT_TRUE(OrderedNonNegative(s)); }
-    // U 的列 u_i = A·v_i/σ_i: σ 走 A^H·A 只有 √eps 级精度, 除以 σ_i 后方向误差放大到
+    // U 的列 u_i = A·v_i/σ_i: σ 走 A^H·A 只有 sqrt(e)ps 级精度, 除以 σ_i 后方向误差放大到
     // eps·κ(A) (实测 1e-13 量级) —— 这是本路线的固有上限, 故 U 判 1e-10。
     // V 的列直接取自 eig_symmetric, 精度 ~ eps, 故仍判 1e-12 (能抓住 eig 侧的真 bug)。
-    { SCOPED_TRACE(pre + ": U 列正交 ‖UᴴU − I‖∞ < 1e-10");
+    { SCOPED_TRACE(pre + ": U 列正交 ||U^HU - I||inf < 1e-10");
       EXPECT_LT(ru, 1e-10) << Fmt(ru); }
-    { SCOPED_TRACE(pre + ": V 列正交 ‖VᴴV − I‖∞ < 1e-12");
+    { SCOPED_TRACE(pre + ": V 列正交 ||V^HV - I||inf < 1e-12");
       EXPECT_LT(rv, 1e-12) << Fmt(rv); }
-    { SCOPED_TRACE(pre + ": Σσ² = ‖A‖_F² (相对差 < 1e-12)");
+    { SCOPED_TRACE(pre + ": sumσ^2 = ||A||_F^2 (相对差 < 1e-12)");
       EXPECT_LT(rf, 1e-12) << Fmt(rf); }
-    { SCOPED_TRACE(pre + ": σ_i² 与 eig(AᴴA) 谱吻合 (相对差 < 1e-10)");
+    { SCOPED_TRACE(pre + ": σ_i^2 与 eig(A^HA) 谱吻合 (相对差 < 1e-10)");
       EXPECT_LT(rs, 1e-10) << Fmt(rs); }
 }
 
@@ -239,7 +239,7 @@ TEST(Svd, Analytical)
       EXPECT_TRUE(scuv.size() == 3 && near(scuv[0], 4.0) && near(scuv[1], 2.0)
                   && near(scuv[2], 1.0)); }
 
-    { STEP("[A] [[1,2],[2,1]]: σ = 3, 1 (√9, √1)");
+    { STEP("[A] [[1,2],[2,1]]: σ = 3, 1 (sqrt(9), sqrt(1))");
       Matrix<D> A1 = {{1.0, 2.0}, {2.0, 1.0}};                // A^H A = [[5,4],[4,5]], λ = 9, 1
       auto s1 = svd(A1);
       auto s1v = Sigmas(s1);
@@ -251,7 +251,7 @@ TEST(Svd, Analytical)
       auto srv = Sigmas(sr);
       EXPECT_TRUE(srv.size() == 2 && near(srv[0], 1.0) && near(srv[1], 1.0)); }
 
-    // 复 Hermitian: A^H A = A², λ = 16, 1 -> σ = 4, 1
+    // 复 Hermitian: A^H A = A^2, λ = 16, 1 -> σ = 4, 1
     Matrix<C> H = {{C(2, 0), C(1, -1)}, {C(1, 1), C(3, 0)}};
     auto sh = svd(H);
     auto shv = Sigmas(sh);
@@ -276,7 +276,7 @@ TEST(Svd, RealSquare)
                 Fmt(worst_recon_d).c_str(), Fmt(worst_orth).c_str());
 }
 
-// ---- [C] 实随机长方阵 (m≠n): 经济型 SVD ----
+// ---- [C] 实随机长方阵 (m!=n): 经济型 SVD ----
 TEST(Svd, RealRectangular)
 {
     double worst_recon_d = 0.0, worst_orth = 0.0;
@@ -328,9 +328,9 @@ TEST(Svd, RankDeficientAndBoundary)
       auto so = svd(O);
       EXPECT_LT(OrthResid(so.U), 1e-12) << Fmt(OrthResid(so.U)); }
 
-    Matrix<D> R1(3, 3);                               // 显式秩 1: 列 2 = 2×列 1
+    Matrix<D> R1(3, 3);                               // 显式秩 1: 列 2 = 2x列 1
     for (int i = 0; i < 3; i++) { R1(i, 0) = 1.0 + i; R1(i, 1) = 2.0 * (1.0 + i); R1(i, 2) = 3.0 + i; }
-    CheckAll<D>("E", R1, "秩1 3x3 (列2=2×列1)", worst_recon_d, worst_orth);
+    CheckAll<D>("E", R1, "秩1 3x3 (列2=2x列1)", worst_recon_d, worst_orth);
 
     Matrix<D> Z = Matrix<D>::Zero(3, 3);              // 零矩阵
     auto sz = svd(Z);
@@ -347,10 +347,10 @@ TEST(Svd, RankDeficientAndBoundary)
       auto s1 = svd(A1);
       EXPECT_LT(std::abs(Sigmas(s1)[0] - 7.0), 1e-15); }
 
-    Matrix<D> V1x = {{3.0, 4.0}};                      // 1x2: σ = ‖row‖ = 5
+    Matrix<D> V1x = {{3.0, 4.0}};                      // 1x2: σ = ||row|| = 5
     auto sv1x = svd(V1x);
     auto v1v = Sigmas(sv1x);
-    { STEP("[E] 1x2 [3,4]: σ = ‖row‖ = 5");
+    { STEP("[E] 1x2 [3,4]: σ = ||row|| = 5");
       EXPECT_TRUE(v1v.size() == 1 && std::abs(v1v[0] - 5.0) < 1e-12); }
     { STEP("[E] 1x2: 重构残差 < 1e-14");
       EXPECT_LT(ReconResid(V1x, sv1x), 1e-14) << Fmt(ReconResid(V1x, sv1x)); }

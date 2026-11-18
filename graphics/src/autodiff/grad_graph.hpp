@@ -51,18 +51,18 @@ inline bool IsBinaryOp(GradOp op)
 
 /* 布局: 列向量 + 分子布局雅可比 (D19 第二次修订, 2026-10-19)
 //
-// 假设：y = W * x，其中 x ∈ R^{n×1}, W ∈ R^{m×n}, y ∈ R^{m×1}
-// 向量 y 对向量 x 的导数是一个 m×n 的矩阵（雅可比）, 这里直接就是 W。
+// 假设：y = W * x，其中 x in R^{nx1}, W in R^{mxn}, y in R^{mx1}
+// 向量 y 对向量 x 的导数是一个 mxn 的矩阵（雅可比）, 这里直接就是 W。
 //
 // 分子布局 (Numerator Layout) —— 本库采用:
-//   J_ij = ∂y_i/∂x_j, 形状 = [y 的维度, x 的维度] = m × n
+//   J_ij = ∂y_i/∂x_j, 形状 = [y 的维度, x 的维度] = m x n
 //   链式法则自然序: J_{f∘g} = J_f · J_g
 //
 // 分母布局 (Denominator Layout) —— 旧口径, 2026-10-19 翻案前使用:
-//   J_ij = ∂y_j/∂x_i, 形状 = n × m
+//   J_ij = ∂y_j/∂x_i, 形状 = n x m
 //   链式法则镜像: J_{f∘g} = J_g · J_f
 //
-// ⚠ 本文件 Backward 的伴随公式**与布局无关**: y = AB 的 Ā = ā·Bᵀ、B̄ = Aᵀ·ā
+// ⚠ 本文件 Backward 的伴随公式**与布局无关**: y = AB 的 A_bar = a_bar·B^T、B_bar = A^T·a_bar
 // 在两种约定下形式完全相同 (只换"谁是 A 谁是 B")。翻案改的是**调用方建图的顺序**
 // (以前写 X*W, 现在写 W*x) 与 dual_matrix.hpp 的 Jacobian() 组装, 不是这里的公式。
 */
@@ -288,16 +288,16 @@ public:
             case GradOp::MatrixMult:
                 // y = A·B  (列向量约定: A 在左, 例如 W·x; 行向量时代是 X·W)
                 // dy = dA·B + A·dB
-                // <ā_y, dy> = tr(ā_yᵀ dA B) + tr(ā_yᵀ A dB)
-                //           = tr(B ā_yᵀ dA) + tr(ā_yᵀ A dB)
-                // ⇒ Ā = ā_y·Bᵀ,   B̄ = Aᵀ·ā_y
+                // <a_bar_y, dy> = tr(a_bar_y^T dA B) + tr(a_bar_y^T A dB)
+                //           = tr(B a_bar_y^T dA) + tr(a_bar_y^T A dB)
+                // => A_bar = a_bar_y·B^T,   B_bar = A^T·a_bar_y
                 // **这两行与布局无关**: y = X·W (行) 与 y = W·x (列) 共用同一式, 变的只是
                 // 哪个节点当 A、哪个当 B —— 所以 2026-10-19 的翻案没有动这里。
                 node1->adjoint += adjoint * node2->matrix.Transpose();
                 node2->adjoint += node1->matrix.Transpose() * adjoint;
                 break;
             case GradOp::Divide:
-                // 逐元素除法: ∂(x1/x2)/∂x1 = 1/x2 ⇒ 逐元素除, 不是矩阵乘
+                // 逐元素除法: ∂(x1/x2)/∂x1 = 1/x2 => 逐元素除, 不是矩阵乘
                 node1->adjoint += adjoint.cwiseDivision(node2->matrix);
                 adjoint2 = Matrix<T>::Ones(node2->matrix.Rows(),
                                            node2->matrix.Cols())
@@ -340,7 +340,7 @@ public:
                 // MultAllBackward 返回的 Dual 把「总积」放在 value、∂总积/∂x_i 放在 derive,
                 // 故必须先 Derive 把偏导提到 value 分量, 再与上游伴随逐元素乘。
                 adjoint1 = Derive(MultAllBackward(node1->matrix));
-                // MultAll 的输出恒为 1x1 ⇒ 上游伴随是**标量**, 这里是「标量乘向量」而非逐元素乘
+                // MultAll 的输出恒为 1x1 => 上游伴随是**标量**, 这里是「标量乘向量」而非逐元素乘
                 node1->adjoint += adjoint1 * adjoint[0][0];
                 break;
             case GradOp::LnMultAll:
@@ -349,7 +349,7 @@ public:
             case GradOp::CWisePow:
                 throw std::logic_error("CWisePow::Backward: 未实现 (Forward 亦未实现)");
             
-            // 逐元素函数的雅可比是对角阵 (注释里本来就写着) ⇒ 必须**逐元素乘**;
+            // 逐元素函数的雅可比是对角阵 (注释里本来就写着) => 必须**逐元素乘**;
             // 且局部导数要用 LocalDeriv (与种子无关), 不能拿 Apply 的 derive (= f'(x)·种子)。
             case GradOp::Function:
                 node1->adjoint += adjoint.cwiseProduct(LocalDeriv(node1->matrix, matrixF[0][0]));
@@ -429,7 +429,7 @@ public:
 
     void Backward()
     {
-        Backward(Matrix<T>());      // 默认播种: 输出伴随填全 1 (= ∂Σy/∂y)
+        Backward(Matrix<T>());      // 默认播种: 输出伴随填全 1 (= ∂sumy/∂y)
     }
 
     // seed: 输出节点的伴随初值 (形状须与 output->matrix 一致); 传 0x0 表示用全 1
@@ -437,7 +437,7 @@ public:
     {
         // (1) 形状初始化 —— 这正是原版"一跑就抛"的根因:
         //     adjoint 默认 0x0, 而下面所有分支都写 `node->adjoint += ...`, 形状不匹配必抛。
-        //     Forward 已跑过 ⇒ 各节点 matrix 形状已定, 按它重建即可 (顺带清零)。
+        //     Forward 已跑过 => 各节点 matrix 形状已定, 按它重建即可 (顺带清零)。
         for (auto& node : forward_list) {
             node->adjoint = Matrix<T>(node->matrix.Rows(), node->matrix.Cols());
         }
@@ -473,7 +473,7 @@ public:
 //   x, y, z        节点 (或张量)
 //   L              标量损失 (loss), 最终要对其求梯度
 //   ∂L/∂x          L 对 x 的**偏导** (梯度)
-//   x̄, ȳ           adjoint (伴随): 记作 ∂L/∂x, ∂L/∂y
+//   x_bar, y_bar           adjoint (伴随): 记作 ∂L/∂x, ∂L/∂y
 //   v              上游传来的梯度 (upstream gradient)
 //   W              矩阵 (MatMul 的左操作数)
 //   J              雅可比
@@ -493,19 +493,19 @@ public:
 //        这条边的局部导数, 再累加到下游节点。
 //
 //        形式化: 对每个节点 n, 累加
-//              ∂L/∂n = Σ_{m: n 是 m 的输入}  (∂L/∂m) · (∂m/∂n)
+//              ∂L/∂n = sum_{m: n 是 m 的输入}  (∂L/∂m) · (∂m/∂n)
 //
 //        这就是为什么一个节点被多个节点使用时, 梯度要**累加**而不是覆盖。
 //
 // ---------------------------------------------------------------------------
 // (G2) 反向 vs 前向: 什么时候用哪个
 // ---------------------------------------------------------------------------
-//        前向模式 (dual.hpp): 一次求值得到 J 的**一列**   → 代价 O(n)
-//        反向模式 (本文件): 一次回传得到 J 的**一行**   → 代价 O(m)
+//        前向模式 (dual.hpp): 一次求值得到 J 的**一列**   -> 代价 O(n)
+//        反向模式 (本文件): 一次回传得到 J 的**一行**   -> 代价 O(m)
 //
 //        其中 n = 输入维数, m = 输出维数。
 //
-//        ⇒ **n >> m 用反向** (这是深度学习的情形: 参数几百万, 损失一个标量)。
+//        => **n >> m 用反向** (这是深度学习的情形: 参数几百万, 损失一个标量)。
 //          **m >> n 用前向** (这是本仓多数几何运算的情形)。
 //
 //        两者得到的 J 是**同一个矩阵**, 只是填充方向不同。
@@ -515,33 +515,33 @@ public:
 // ---------------------------------------------------------------------------
 //        记上游传来的梯度为 v = ∂L/∂(本节点输出)。
 //
-//        Add:      z = x + y        ⇒  ∂L/∂x = v,        ∂L/∂y = v
-//        Sub:      z = x − y        ⇒  ∂L/∂x = v,        ∂L/∂y = −v
-//        Mul:      z = x · y        ⇒  ∂L/∂x = v·y,      ∂L/∂y = v·x
-//        Div:      z = x / y        ⇒  ∂L/∂x = v/y,      ∂L/∂y = −v·x/y²
-//        MatMul:   z = W · x        ⇒  ∂L/∂W = v·xᵀ,     ∂L/∂x = Wᵀ·v
-//        Transpose:z = xᵀ           ⇒  ∂L/∂x = vᵀ
-//        Neg:      z = −x           ⇒  ∂L/∂x = −v
-//        Sin:      z = sin x        ⇒  ∂L/∂x = v·cos x
-//        Cos:      z = cos x        ⇒  ∂L/∂x = −v·sin x
-//        Exp:      z = exp x        ⇒  ∂L/∂x = v·exp x
-//        Log:      z = log x        ⇒  ∂L/∂x = v/x
-//        Sqrt:     z = √x           ⇒  ∂L/∂x = v/(2√x)
-//        Inverse:  z = x⁻¹         ⇒  ∂L/∂x = −x⁻ᴴ·v·x⁻ᴴ
+//        Add:      z = x + y        =>  ∂L/∂x = v,        ∂L/∂y = v
+//        Sub:      z = x - y        =>  ∂L/∂x = v,        ∂L/∂y = -v
+//        Mul:      z = x · y        =>  ∂L/∂x = v·y,      ∂L/∂y = v·x
+//        Div:      z = x / y        =>  ∂L/∂x = v/y,      ∂L/∂y = -v·x/y^2
+//        MatMul:   z = W · x        =>  ∂L/∂W = v·x^T,     ∂L/∂x = W^T·v
+//        Transpose:z = x^T           =>  ∂L/∂x = v^T
+//        Neg:      z = -x           =>  ∂L/∂x = -v
+//        Sin:      z = sin x        =>  ∂L/∂x = v·cos x
+//        Cos:      z = cos x        =>  ∂L/∂x = -v·sin x
+//        Exp:      z = exp x        =>  ∂L/∂x = v·exp x
+//        Log:      z = log x        =>  ∂L/∂x = v/x
+//        Sqrt:     z = sqrt(x)           =>  ∂L/∂x = v/(2sqrt(x))
+//        Inverse:  z = x^-1         =>  ∂L/∂x = -x^-H·v·x^-H
 //
 //        **这组公式与布局无关** —— 见 (G5)。
 //
 // ---------------------------------------------------------------------------
-// (G4) 为什么 MatMul 的 ∂L/∂W = v·xᵀ (形状推导)
+// (G4) 为什么 MatMul 的 ∂L/∂W = v·x^T (形状推导)
 // ---------------------------------------------------------------------------
-//        设 W 是 m×n, x 是 n×1, z = W·x 是 m×1。
-//        上游 v = ∂L/∂z 是 m×1。
+//        设 W 是 mxn, x 是 nx1, z = W·x 是 mx1。
+//        上游 v = ∂L/∂z 是 mx1。
 //
-//        ∂L/∂W 必须与 W **同形状** (m×n)。而 v·xᵀ 是 (m×1)·(1×n) = m×n ✓
+//        ∂L/∂W 必须与 W **同形状** (mxn)。而 v·x^T 是 (mx1)·(1xn) = mxn ✓
 //
-//        ∂L/∂x 必须与 x 同形状 (n×1)。而 Wᵀ·v 是 (n×m)·(m×1) = n×1 ✓
+//        ∂L/∂x 必须与 x 同形状 (nx1)。而 W^T·v 是 (nxm)·(mx1) = nx1 ✓
 //
-//        ⇒ **形状唯一确定了这两个公式** —— 不需要背, 从形状就能推出来。
+//        => **形状唯一确定了这两个公式** —— 不需要背, 从形状就能推出来。
 //          维度对不上的候选公式一定是错的。
 //
 // ---------------------------------------------------------------------------
@@ -569,12 +569,12 @@ public:
 //        · 回传只需一次线性扫描 (逆序)
 //        · 每个节点的梯度只算一次, 然后累加到所有下游
 //
-//        ⇒ tape 不是"为了省事", 而是把 O(指数) 的重算降到 O(节点数)。
+//        => tape 不是"为了省事", 而是把 O(指数) 的重算降到 O(节点数)。
 //
 // ---------------------------------------------------------------------------
 // (G7) 梯度检查 (独立判据)
 // ---------------------------------------------------------------------------
-//        ∂L/∂x_i ≈ ( L(x + h·e_i) − L(x − h·e_i) ) / (2h)      ← 中心差分
+//        ∂L/∂x_i ~= ( L(x + h·e_i) - L(x - h·e_i) ) / (2h)      <- 中心差分
 //
 //        这是验证反向实现的标准方法: **它完全不用 tape, 不用 adjoint**,
 //        只把 x 扰动一下重算前向, 所以是真正的独立路径。

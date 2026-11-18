@@ -7,9 +7,9 @@
 // 判据清单 (判据先行: 先写「多少算对」再写实现):
 //   ① 结构: L 单位下三角, U 上三角
 //   ② P·A = L·U —— P 由 piv 独立重建, 不复用 LU 内部逻辑
-//   ③ ‖A·X − B‖∞ / (1+‖B‖∞) < 1e-10   (double 与 Complex<double> 共用同一份源码)
+//   ③ ||A·X - B||inf / (1+||B||inf) < 1e-10   (double 与 Complex<double> 共用同一份源码)
 //   ④ 与独立实现的"朴素列主元高斯消元"逐元素对拍 (两条代码路径)
-//   ⑤ 手算用例: 3×3 强制在第 1 步换行 (两行都已带乘子) 的 A^{-1} 解析值
+//   ⑤ 手算用例: 3x3 强制在第 1 步换行 (两行都已带乘子) 的 A^{-1} 解析值
 //   ⑥ 异常路径: 奇异 / 非方阵 / B 行数不符
 //
 // ---------------------------------------------------------------------------
@@ -18,7 +18,7 @@
 //   · 老写法的 `main()` + `Checker` 计分板**已删除** (GTest::gtest_main 提供 main)。
 //   · 判据名原样保留, 通过 SCOPED_TRACE 携带; 上面的 ①–⑥ 对应下面的 A–E 五个 TEST:
 //       ① ② ③ ④ + 换行分支 -> [A] RandomBatchDouble
-//       ⑤ (3×3 / 2×2)       -> [B] Hand3x3Pivoting / [C] Hand2x2
+//       ⑤ (3x3 / 2x2)       -> [B] Hand3x3Pivoting / [C] Hand2x2
 //       ① ② ③ (Complex)    -> [D] ComplexDomain
 //       ⑥                   -> [E] Contract
 //       平凡结构            -> [F] TrivialStructure
@@ -31,14 +31,14 @@
 // ---------------------------------------------------------------------------
 //   段 | 阈值                        | 边界 / 病态输入                  | 专抓什么错
 //  ----|-----------------------------|----------------------------------|--------------------------
-//   A  | 结构 1e-30; P·A 1e-12 相对  | n=2..5 × 8 seed (随机, 良态)     | 消元顺序 / piv 应用错位
+//   A  | 结构 1e-30; P·A 1e-12 相对  | n=2..5 x 8 seed (随机, 良态)     | 消元顺序 / piv 应用错位
 //      | 残差 1e-10 相对; 对拍 1e-10 |                                  | 用同一份逻辑验自己
 //   B  | 乘子 1e-14; 解 1e-12        | **第 0、1 步都换行**, 两行都已带  | **换行时乘子不跟着搬**
-//      |                             | 乘子 (L(1,0)=0.5 / L(2,0)=0.25)  | (L·U ≠ P·A, 解仍"看着合理")
-//   C  | 1e-14                       | 2×2 A·x=b, 解为整数 (1,2)        | 回代方向 / 多右端项错列
-//   D  | 结构 1e-30; 1e-12 / 1e-10   | Complex<double>, 6 seed × n=2..4 | 用 `>` 选主元 (复域编不过)
+//      |                             | 乘子 (L(1,0)=0.5 / L(2,0)=0.25)  | (L·U != P·A, 解仍"看着合理")
+//   C  | 1e-14                       | 2x2 A·x=b, 解为整数 (1,2)        | 回代方向 / 多右端项错列
+//   D  | 结构 1e-30; 1e-12 / 1e-10   | Complex<double>, 6 seed x n=2..4 | 用 `>` 选主元 (复域编不过)
 //      |                             |                                  | 或比较忘了 abs2
-//   E  | **异常类型精确到子类**      | 奇异 2×2 / 2×3 非方阵 / B 行数不符| 用 logic_error 判基类假绿
+//   E  | **异常类型精确到子类**      | 奇异 2x2 / 2x3 非方阵 / B 行数不符| 用 logic_error 判基类假绿
 //   F  | 1e-15 / 1e-14               | A=I, A=diag(2,-4,0.5)            | 把 I / 对角当特例走错分支
 //
 // ---------------------------------------------------------------------------
@@ -215,7 +215,7 @@ TEST(LinalgSolve, RandomBatchDouble)
         { STEP(tag + "L 单位下三角 + U 上三角"); EXPECT_TRUE(struct_ok); }
         { STEP(tag + "P·A = L·U (相对误差 < 1e-12)");
           EXPECT_TRUE(pa_lu_ok) << "最差相对误差 = " << worst_pa_lu; }
-        { STEP(tag + "‖A·X − B‖∞ 相对 < 1e-10");
+        { STEP(tag + "||A·X - B||inf 相对 < 1e-10");
           EXPECT_TRUE(res_ok) << "最差相对残差 = " << worst_res; }
         { STEP(tag + "与朴素列主元高斯消元对拍 < 1e-10");
           EXPECT_TRUE(naive_ok) << "最差对拍差 = " << worst_naive; }
@@ -223,7 +223,7 @@ TEST(LinalgSolve, RandomBatchDouble)
     { STEP("[A] 随机批量确实走到过换行分支 (pivot_taken > 0)");
       EXPECT_TRUE(pivot_taken > 0) << "pivot_taken = " << pivot_taken; }
 
-    std::printf("[solve] 最差相对误差: P·A−L·U = %.3e | A·X−B = %.3e | 对拍 = %.3e\n",
+    std::printf("[solve] 最差相对误差: P·A-L·U = %.3e | A·X-B = %.3e | 对拍 = %.3e\n",
                 worst_pa_lu, worst_res, worst_naive);
 }
 
@@ -236,43 +236,43 @@ TEST(LinalgSolve, Hand3x3Pivoting)
     const auto A = HandA();
     const auto lu = LU(A);
 
-    { STEP("[B] 手算 3×3: L/U 结构"); EXPECT_TRUE(LUStructureOk(lu, 3)); }
+    { STEP("[B] 手算 3x3: L/U 结构"); EXPECT_TRUE(LUStructureOk(lu, 3)); }
 
-    { STEP("[B] 手算 3×3: piv = [2,2,?] (第 0、1 步都要换行)");
+    { STEP("[B] 手算 3x3: piv = [2,2,?] (第 0、1 步都要换行)");
       EXPECT_TRUE(lu.piv[0] == 2 && lu.piv[1] == 2)
           << "piv = [" << lu.piv[0] << ", " << lu.piv[1] << ", " << lu.piv[2] << "]"; }
 
     // 乘子是否跟着换行了: L(1,0) 应为 0.5, L(2,0) 应为 0.25 (换行前是反的)
-    { STEP("[B] 手算 3×3: 乘子随换行 (L(1,0)=0.5, L(2,0)=0.25)");
+    { STEP("[B] 手算 3x3: 乘子随换行 (L(1,0)=0.5, L(2,0)=0.25)");
       EXPECT_TRUE(std::fabs(lu.L(1, 0) - 0.5) < 1e-14 && std::fabs(lu.L(2, 0) - 0.25) < 1e-14)
           << "L(1,0) = " << lu.L(1, 0) << ", L(2,0) = " << lu.L(2, 0); }
 
-    { STEP("[B] 手算 3×3: L(2,1)=0.5"); EXPECT_NEAR(lu.L(2, 1), 0.5, 1e-14); }
+    { STEP("[B] 手算 3x3: L(2,1)=0.5"); EXPECT_NEAR(lu.L(2, 1), 0.5, 1e-14); }
 
-    { STEP("[B] 手算 3×3: P·A = L·U");
+    { STEP("[B] 手算 3x3: P·A = L·U");
       const auto P = PermFromPiv<double>(lu.piv, 3);
       EXPECT_TRUE(IsApprox(P * A, lu.L * lu.U, 1e-14))
-          << "‖P·A − L·U‖∞ = " << NormInf(P * A - lu.L * lu.U); }
+          << "||P·A - L·U||inf = " << NormInf(P * A - lu.L * lu.U); }
 
-    { STEP("[B] 手算 3×3: Solve(A,I) = A^{-1} (解析值)");
+    { STEP("[B] 手算 3x3: Solve(A,I) = A^{-1} (解析值)");
       const auto X = Solve(A, Matrix<double>::Identity(3));
       EXPECT_TRUE(IsApprox(X, HandAInv(), 1e-12))
-          << "‖X − A^{-1}‖∞ = " << NormInf(X - HandAInv()); }
+          << "||X - A^{-1}||inf = " << NormInf(X - HandAInv()); }
 
-    { STEP("[B] 手算 3×3: A·A^{-1} = I");
+    { STEP("[B] 手算 3x3: A·A^{-1} = I");
       const auto X = Solve(A, Matrix<double>::Identity(3));
       EXPECT_TRUE(IsApprox(A * X, Matrix<double>::Identity(3), 1e-12))
-          << "‖A·A^{-1} − I‖∞ = " << NormInf(A * X - Matrix<double>::Identity(3)); }
+          << "||A·A^{-1} - I||inf = " << NormInf(A * X - Matrix<double>::Identity(3)); }
 }
 
-// 手算 2×2: x 应为整数 (1, 2), 便于人眼核对
+// 手算 2x2: x 应为整数 (1, 2), 便于人眼核对
 TEST(LinalgSolve, Hand2x2)
 {
     Matrix<double> A{{1.0, 2.0}, {3.0, 4.0}};
     Matrix<double> b{{5.0}, {11.0}};
     const auto x = Solve(A, b);
 
-    { STEP("[C] 手算 2×2 A·x = b: x = (1, 2)");
+    { STEP("[C] 手算 2x2 A·x = b: x = (1, 2)");
       EXPECT_TRUE(std::fabs(x(0, 0) - 1.0) < 1e-14 && std::fabs(x(1, 0) - 2.0) < 1e-14)
           << "x = (" << x(0, 0) << ", " << x(1, 0) << ")"; }
 }
@@ -306,7 +306,7 @@ TEST(LinalgSolve, ComplexDomain)
 
     { STEP("[D] Complex<double>: L/U 结构 (abs2 选主元, 无 operator>)"); EXPECT_TRUE(c_struct); }
     { STEP("[D] Complex<double>: P·A = L·U"); EXPECT_TRUE(c_pa); }
-    { STEP("[D] Complex<double>: ‖A·X − B‖∞ 相对 < 1e-10");
+    { STEP("[D] Complex<double>: ||A·X - B||inf 相对 < 1e-10");
       EXPECT_TRUE(c_res) << "最差相对残差 = " << worst_c; }
 
     std::printf("[solve] 复数最差相对残差 = %.3e\n", worst_c);
@@ -318,7 +318,7 @@ TEST(LinalgSolve, ComplexDomain)
 
 TEST(LinalgSolve, Contract)
 {
-    const Matrix<double> sing{{1.0, 2.0}, {2.0, 4.0}};   // 第 2 行 = 2 × 第 1 行
+    const Matrix<double> sing{{1.0, 2.0}, {2.0, 4.0}};   // 第 2 行 = 2 x 第 1 行
 
     { STEP("[E] 奇异矩阵 -> throw std::runtime_error");
       EXPECT_EXACT_THROW((void)LU(sing), std::runtime_error); }

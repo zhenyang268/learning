@@ -1,9 +1,9 @@
 // cholesky.cpp -- linalg/cholesky.hpp 验收 (S2a / V2.2)
 //
 // 判据 (判据先行) —— 先写"多少算对", 再对着判据写实现:
-//   ① 重构: ‖L·Lᴴ − A‖∞ < 1e-8  (double 与 Complex<double> 共用同一份 linalg 源码, V1.1)
+//   ① 重构: ||L·L^H - A||inf < 1e-8  (double 与 Complex<double> 共用同一份 linalg 源码, V1.1)
 //   ② V2.2 硬指标: SPD 矩阵上解同一方程组, Cholesky 解 与 LU(Solve) 解 之差 < 1e-8,
-//      且 Cholesky 各自的残差 ‖A·X − B‖∞ < 1e-10
+//      且 Cholesky 各自的残差 ||A·X - B||inf < 1e-10
 //   ③ 结构: L 的严格上三角全 0; 对角元为正实数 (复数的虚部可忽略)
 //   ④ 解析对拍: 手算 2x2 / 3x3 / Hermitian 2x2 的 L 逐元一致
 //   ⑤ 异常: 非方阵 / 0x0 / 非正定 / 半正定 / 秩亏边界 全部 throw (D12, 不拿空矩阵当错误码)
@@ -25,25 +25,25 @@
 // ---------------------------------------------------------------------------
 //   段 | 阈值                    | 边界 / 病态输入                        | 专抓什么错
 //  ----|-------------------------|----------------------------------------|--------------------------
-//   A  | 1e-8 绝对 (相对 ‖A‖≈n)  | n=2..6 × 4 seed, A = M·Mᵀ + n·I         | 用上三角 L 重构 (ᴴ 写成 ᵀ)
+//   A  | 1e-8 绝对 (相对 ||A||~=n)  | n=2..6 x 4 seed, A = M·M^T + n·I         | 用上三角 L 重构 (^H 写成 ^T)
 //   B  | 1e-8 绝对               | 同上但 Complex<double>                 | 复域漏 conj (实域永远绿)
-//   C  | 1e-8 解之差; 1e-10 残差 | n=2..6 × 3 seed, B 单列                | 前代/回代方向错
-//   D  | 同上                    | Complex, n=2..4 × 2 seed               | 复域求解漏 conj
+//   C  | 1e-8 解之差; 1e-10 残差 | n=2..6 x 3 seed, B 单列                | 前代/回代方向错
+//   D  | 同上                    | Complex, n=2..4 x 2 seed               | 复域求解漏 conj
 //   E  | 严格上三角**精确 0**    | 随机 SPD n=2..5 + complex n=3          | 写出上三角 (重构仍近似对)
 //      |                         | 对角元正实部, 虚部 <= DefaultTol        | 对角元取负号/带相位
-//   F  | **1e-13 / 1e-12 逐元**  | 2×2 / 3×3 经典例 / Hermitian 2×2        | 算法在"整数可手算"的例子上错
+//   F  | **1e-13 / 1e-12 逐元**  | 2x2 / 3x3 经典例 / Hermitian 2x2        | 算法在"整数可手算"的例子上错
 //   G  | 1e-14                   | **上三角填 1e9 垃圾**                   | 偷偷读上三角 (多半顺带 throw)
-//   H  | **异常类型精确到子类**  | 非方阵 / 0×0 / 非正定 / 半正定 / 负定    | 用 logic_error 判基类假绿
-//      |                         | 秩亏边界 M·Mᵀ (M 3×2) / B 行数不符       | 半正定被当成"能走通"
+//   H  | **异常类型精确到子类**  | 非方阵 / 0x0 / 非正定 / 半正定 / 负定    | 用 logic_error 判基类假绿
+//      |                         | 秩亏边界 M·M^T (M 3x2) / B 行数不符       | 半正定被当成"能走通"
 //   I  | 只判走通/不走通         | 单位阵 / 对角含负 / 对称非正定 / 复 Hermitian| SPD 判据退化成"看对角"
 //
 // ---------------------------------------------------------------------------
 // 已知盲区 (注入对照的方案写在这里)
 // ---------------------------------------------------------------------------
-//  ① **L·Lᴴ 写成 L·Lᵀ** (漏 conj): 实域**完全抓不到** ([A]/[C]/[E]/[F] 全绿),
+//  ① **L·L^H 写成 L·L^T** (漏 conj): 实域**完全抓不到** ([A]/[C]/[E]/[F] 全绿),
 //     只有 [B] (复重构) 与 [D] (复求解) 会红。这就是"复域必须单测"的实证。
 //  ② **对角元不取正号** (sqrt 前不加 |·|, 用带符号的余量): [E] 的"对角元为正实数"必红,
-//     而 [A] 的重构仍绿 (L 与 diag(±1)L 给出同一个 L·Lᴴ) —— 结构判据的独立价值。
+//     而 [A] 的重构仍绿 (L 与 diag(+-1)L 给出同一个 L·L^H) —— 结构判据的独立价值。
 //  ③ **秩亏边界不判 |pivot|** (只判 pivot < 0): [H] 的"秩亏边界"与"半正定"必红,
 //     其余段全绿。
 //  ④ 计时段 [J] 无论文无判据 (Debug 构建, 只作参考), 不参与注入对照。
@@ -82,7 +82,7 @@ std::string Fmt(double v)
     return std::string(buf);
 }
 
-// SPD 随机矩阵: A = M·Mᴴ + n·I —— 对任意 M 都正定 (特征值 >= n), 且实/复/Dual 通用
+// SPD 随机矩阵: A = M·M^H + n·I —— 对任意 M 都正定 (特征值 >= n), 且实/复/Dual 通用
 template <CommutativeScalar T>
 Matrix<T> RandSPD(int n, unsigned seed)
 {
@@ -140,7 +140,7 @@ void CheckReconstruct(const char* sec, const char* tag, int n, unsigned seed, do
         Matrix<T> L = cholesky(A);
         const real_t r = NormInf(L * L.Adjoint() - A);
         if (double(r) > worst) worst = double(r);
-        SCOPED_TRACE(name + ": ‖L·Lᴴ − A‖∞ < 1e-8");
+        SCOPED_TRACE(name + ": ||L·L^H - A||inf < 1e-8");
         EXPECT_LT(double(r), V22_TOL) << Fmt(double(r));
     } catch (const std::exception& e) {
         ADD_FAILURE() << name << ": 意外抛出 — " << e.what();
@@ -166,9 +166,9 @@ void CheckAgainstLU(const char* sec, const char* tag, int n, unsigned seed,
         if (double(diff) > worst_diff) worst_diff = double(diff);
         if (double(res)  > worst_res)  worst_res  = double(res);
 
-        { SCOPED_TRACE(name + ": ‖X_chol − X_lu‖∞ < 1e-8");
+        { SCOPED_TRACE(name + ": ||X_chol - X_lu||inf < 1e-8");
           EXPECT_LT(double(diff), V22_TOL) << Fmt(double(diff)); }
-        { SCOPED_TRACE(name + ": ‖A·X − B‖∞ < 1e-10");
+        { SCOPED_TRACE(name + ": ||A·X - B||inf < 1e-10");
           EXPECT_LT(double(res), CHOL_RES_TOL) << Fmt(double(res)); }
     } catch (const std::exception& e) {
         ADD_FAILURE() << name << ": 解同一方程组意外抛出 — " << e.what();
@@ -282,7 +282,7 @@ TEST(Cholesky, ReadLowerOnly)
             G(i, j) = 1e9;                     // 上三角填垃圾
     { STEP("[G] 只读下三角: 上三角填 1e9 不影响 L (故非 Hermitian 输入不会 throw)");
       EXPECT_TRUE(IsApprox(cholesky(A), cholesky(G), 1e-14))
-          << "‖L(A) − L(G)‖∞ = " << NormInf(cholesky(A) - cholesky(G)); }
+          << "||L(A) - L(G)||inf = " << NormInf(cholesky(A) - cholesky(G)); }
 }
 
 // ---- [H] 异常路径 (D12: throw, 不拿空矩阵当错误码) ----
@@ -303,8 +303,8 @@ TEST(Cholesky, Contract)
     { STEP("[H] 负定 -> throw std::runtime_error");
       EXPECT_EXACT_THROW((void)cholesky(Matrix<D>{{-1.0, 0.0}, {0.0, -1.0}}), std::runtime_error); }
 
-    // 秩亏边界: A = M·Mᵀ (M 3x2) 半正定秩 2 —— 前几步都正常, 最后一个主元才塌成 0
-    { STEP("[H] 秩亏边界 (A = M·Mᵀ, M 3x2): 最后一个主元才塌 -> throw std::runtime_error");
+    // 秩亏边界: A = M·M^T (M 3x2) 半正定秩 2 —— 前几步都正常, 最后一个主元才塌成 0
+    { STEP("[H] 秩亏边界 (A = M·M^T, M 3x2): 最后一个主元才塌 -> throw std::runtime_error");
       Matrix<D> M = RandMatrix<D>(3, 2, 33u);
       EXPECT_EXACT_THROW((void)cholesky(M * M.Transpose()), std::runtime_error); }
 
@@ -349,5 +349,5 @@ TEST(Cholesky, TimingReference)
     const double tl = std::chrono::duration<double, std::milli>(t2 - t1).count();
     std::printf("[cholesky][J] cholesky_solve %.2f ms | LU Solve %.2f ms | 比值 %.2f\n", tc, tl, tc / tl);
     std::printf("[cholesky][J] 理论 flops: cholesky n^3/3, LU 2n^3/3 -> 比约 0.50 (Debug 构建, 只作参考)\n");
-    std::printf("[cholesky][J] 两者解之差 ‖Xc − Xl‖∞ = %s\n", Fmt(double(NormInf(Xc - Xl))).c_str());
+    std::printf("[cholesky][J] 两者解之差 ||Xc - Xl||inf = %s\n", Fmt(double(NormInf(Xc - Xl))).c_str());
 }

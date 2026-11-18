@@ -80,8 +80,9 @@
 
 | 事实 | 唯一位置 |
 |---|---|
-| `D` 编号、容差分级、异常类型、布局与形状、**傅里叶符号约定（D20）** | `docs/standard/01-numerics.md` |
+| `D` 编号、容差分级、异常类型、布局与形状、**傅里叶符号约定（D20）**、**数学符号书写载体（§12）** | `docs/standard/01-numerics.md` |
 | 设计红线、判据五条的来历、`V*` 旧编号对照 | `docs/standard/02-redlines.md` |
+| 接口提取纪律（demo→src 生命周期 / 封装价值 = 能力×消费者） | `docs/standard/02-redlines.md` §0.2 |
 | 误差分析规程、覆盖率规程、门禁 G1–G8、注入规程、反模式、工业对标 | `docs/standard/03-test-standard.md` |
 | 目录规范、三层分工、判据边界表**格式**、gtest **写法**、排障顺序 | `docs/standard/04-test-writing.md` |
 | 接口 ↔ 用例映射、占位与未覆盖行**登记** | `docs/standard/05-traceability.md` |

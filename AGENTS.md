@@ -1,7 +1,7 @@
-# AGENTS.md — graphics 工程仓协作规约
+# AGENTS.md — learning 工作区工程协作规约
 
-> **读者**：编码 agent。**本仓只做 graphics 工程**：写对 / 对标岗位 / 上报进度。
-> 数学学习与整体规划在 `notebook` / `learning-todo`，本仓不承载，也不写它们的进度。
+> **读者**：编码 agent。本文件管工程执行、数值契约、子仓边界与进度上报。
+> `graphics/` 的工程目标是写对 / 对标岗位 / 上报进度；数学学习与整体规划在 `notebook` / `learning-todo`，不在本文件复制其方法。
 > **本仓的数学口径是工程数学**：能判类型 / 选算法 / 会验证就够，**不要求证明与手求解**
 > （`docs/reference/method-selection.md` §0.1）。学习侧深度在 `notebook/LEARNING.md`，两套不互相要求。
 > 展开内容按需读 `docs/INDEX.md`，不要一次全读。
@@ -63,6 +63,9 @@ ctest --test-dir graphics/build --output-on-failure
 - **写 / 改任何测试前先过 `docs/standard/03-test-standard.md`**（门禁 G1–G8）：阈值有误差预算依据、
   异常判精确类型、覆盖率只看未解释行、每用例至少一次注入对照。
 - **许可 GPL-3.0-or-later**：只收 BSD/MIT/Apache，登记 `THIRD_PARTY.md`；GPL/AGPL 不得链进 UE。
+- **数学符号的写法按载体分四档**（真源 `docs/standard/01-numerics.md` §12）：客户端对话 → KaTeX；
+  终端对话与源码注释 → 纯 ASCII；`docs/**/*.md` → Unicode 符号 + `^` 上标，默认不用 `$...$`。
+  **禁止 Unicode 拼的上标**（`²` `ᴴ` `ᵀ`）进任何文件，一律 `^`。
 
 ### 头文件注释三段式（`graphics/src/**/*.hpp`）
 
@@ -80,35 +83,16 @@ ctest --test-dir graphics/build --output-on-failure
 
 ### 骨架先行（AI 出框架 / 用户填实现）
 
-用户流程：**AI 生成框架 → 用户填实现**。`hpp` 与 `demo` 各有一套固定骨架，缺件不算框架。
+**`src/**/*.hpp`**：① `#pragma once` 与必要 include；② 文件头标【状态】框架（不进①段）；
+③ ①段写签名、形状、容差、精确异常子类、前置条件、不变量与误差来源；④ 函数体仅
+`throw std::logic_error("unimplemented")`，不留 TODO/伪代码；⑤ 末尾保留③段标题与符号表。
 
-**`src/**/*.hpp` 骨架**
+**`demo/**/*.cpp`**：先写判据清单与「段｜阈值｜病态输入｜专抓什么错」边界表；
+段号用 `[A]`–`[F]` 真判据、`[G]` 契约、`[P]` 占位。`[P]` 只用于实现后应正常返回的入口，
+用 `EXPECT_EXACT_THROW(..., std::logic_error)`，实现后应变红；`[G]` 异常精确到子类，不得为变绿改宽。
+注册用 `graphics_add_gtest`；新增公开入口同步 `smoke.cpp` 三处与 `05-traceability.md` §1。
 
-1. `#pragma once` + 所需 include（只含签名用得上的）。
-2. 文件头：分隔线 + `路径 —— 一句话功能` + `【状态】框架`
-   （状态写在分隔线区，**不进 ① 段** —— ① 段禁止出现「待实现」）。
-3. **① 段**：签名 / 形状（哪个是 `m`、哪个是 `r`）/ 容差参数 / 异常类型（**精确到子类**）/
-   前置条件 / 不变量 / **精度边界**（哪个量是 `eps` 级、哪个是 `sqrt(eps)` 级、误差从哪来）。
-4. 函数体只有 `throw std::logic_error("unimplemented")`；**不留 TODO、伪代码、半成品**。
-5. 末尾留 **③ 段**标题：公式编号位 + 符号表（可空，但标题要在）。
-
-**`demo/**/*.cpp` 骨架**
-
-1. 头注释：`xxx.cpp -- <hpp> 验收（编号）`。
-2. **判据清单** ①②③…，每条带**阈值 + 量级理由**（判据先行）。
-3. **判据边界表**：`段 | 阈值 | 病态输入 | 专抓什么错`（格式见 `04-test-writing.md` §4.3.1）。
-4. 段号体系：`[A]`–`[F]` 真判据段 + `[G]` 契约段 + `[P]` 占位段。
-   - `[P]`：`TEST(XxxSkeleton, P1_EntryStillThrows)` + `EXPECT_EXACT_THROW(调用, std::logic_error)`；
-     注释写 `// [P1] <入口> —— 待 ①`（指向真判据编号）。用户实现掉一条该用例自动变红，
-     红 = 该换真判据（`05-traceability.md` §4.3）。
-   - `[G]`：异常**精确到子类**。**不许为了变绿把 `[G]` 改成抓 `logic_error`** —— 那等于什么都没测。
-   - `[P]` **只用于「实现后应正常返回」的入口**；若入口在正常路径本就该抛（非法输入），
-     归 `[G]` 契约段，用 `[P]` 会永久通过、失去信号。
-5. 注册：`CMakeLists.txt` 用 `graphics_add_gtest`；若新增**公开入口**，还要改 `smoke.cpp` 三处
-   （`EntryTable` / `GateCount` / `kEntryCount`）；`05-traceability.md` §1 表补一行。
-
-**不要给**：实现体、多个文件的完整实现、**编造的阈值**。
-阈值必须能追到 `01-numerics.md` 或实测记录，写不出量级理由就别写这个数。
+**不要给实现体或编造阈值。** 阈值必须能追到 `01-numerics.md` 或实测记录，写不出量级理由就别写。
 
 ---
 
@@ -167,7 +151,5 @@ ctest --test-dir graphics/build --output-on-failure
 
 ## 十一、习惯（提醒，不是规定）
 
-- 聊天里公式只用单行 `$…$`；`$$` 跨行会让整条消息渲染失败。
-- 工程文档上标用 `^`（`O(h^2)`），不用 Unicode（`O(h²)`）。
-- 只输出被要求的代码，不附带验证性代码。
+- 默认只输出被要求的代码；若最小例子或验证代码能消除关键歧义、证明行为或防止回归，可主动补充并说明其作用。
 - **演示归 `learning-web`**（交互、多页、系列讲解都在那边）；`learning-todo/anim` 只做**单概念三维**可视化（如立方体拆四面体），不做系列、不用静态截图。

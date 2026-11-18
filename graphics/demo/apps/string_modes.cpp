@@ -113,8 +113,8 @@ int main()
         pair_max = std::max(pair_max, double(NormInf(A * vj - Matrix<D>(N, 1, col))));
     }
     std::printf("\n自检 (不是判据, 只是结果可信的证据):\n");
-    std::printf("  ‖A - Q*L*Q^T‖inf = %.3e\n", recon);
-    std::printf("  max_j ‖A*v_j - l_j*v_j‖inf = %.3e\n", pair_max);
+    std::printf("  ||A - Q*L*Q^T||inf = %.3e\n", recon);
+    std::printf("  max_j ||A*v_j - l_j*v_j||inf = %.3e\n", pair_max);
 
     return 0;
 }

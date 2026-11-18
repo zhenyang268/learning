@@ -3,8 +3,8 @@
 // demo/common.hpp -- C++ 测试侧公共工具 (判据方法论见 docs/standard/04-test-writing.md §4)
 //
 // 只放"怎么算对"的东西, 不放被测实现:
-//   MaxAbs2 / NormInf   元素级量度 (比较一律走 abs2, D7; 需要真实 ∞ 范数时才开方)
-//   IsApprox            ‖A - B‖∞ <= tol
+//   MaxAbs2 / NormInf   元素级量度 (比较一律走 abs2, D7; 需要真实 inf 范数时才开方)
+//   IsApprox            ||A - B||inf <= tol
 //   RandMatrix<T>       实 / 复 / Dual / Dual<Complex> 随机矩阵 (定 seed, 可复现)
 //   Checker             [OK]/[FAIL] 记分板 + 末行汇总 (run_tests.sh -d 依赖这两个标记)
 //
@@ -39,7 +39,7 @@ enum class MatrixType
 
 // ---- 元素级量度 -----------------------------------------------------------
 
-// max |a_ij|^2: 比较用这个 (免开方, 阈值取 tol^2 即等价于 ‖·‖∞ <= tol)
+// max |a_ij|^2: 比较用这个 (免开方, 阈值取 tol^2 即等价于 ||·||inf <= tol)
 template <CommutativeScalar T>
 typename ScalarTraits<T>::real_t MaxAbs2(const Matrix<T>& A)
 {
@@ -54,7 +54,7 @@ typename ScalarTraits<T>::real_t MaxAbs2(const Matrix<T>& A)
     return best;
 }
 
-// 真正的 ∞ 范数 (只用在打印/打分, 不进算法分支 —— D7)
+// 真正的 inf 范数 (只用在打印/打分, 不进算法分支 —— D7)
 template <CommutativeScalar T>
 typename ScalarTraits<T>::real_t NormInf(const Matrix<T>& A)
 {

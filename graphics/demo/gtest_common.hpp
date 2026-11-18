@@ -122,11 +122,11 @@ inline std::string ToString(const ExactThrowOutcome& o)
             << "不该抛, 实际: " << ::graphics_test::ToString(_gfx_outcome);           \
     } while (0)
 
-// 断言: 两个 Matrix 在 ∞ 范数下相近 (D7: 比较走 abs2, 阈值取 tol^2, 这里只是开方打印)
+// 断言: 两个 Matrix 在 inf 范数下相近 (D7: 比较走 abs2, 阈值取 tol^2, 这里只是开方打印)
 #define EXPECT_MATRIX_APPROX(A, B, tol)                                               \
     do {                                                                              \
         const auto& _gfx_a = (A);                                                     \
         const auto& _gfx_b = (B);                                                     \
         EXPECT_TRUE(IsApprox(_gfx_a, _gfx_b, (tol)))                                  \
-            << "‖A-B‖∞ = " << NormInf(_gfx_a - _gfx_b) << " > " << (tol);             \
+            << "||A-B||inf = " << NormInf(_gfx_a - _gfx_b) << " > " << (tol);             \
     } while (0)

@@ -1,8 +1,8 @@
 // operator.cpp -- linalg/operator.hpp 验收 (Frobenius 内积 Dot / 范数 Abs2)
 //
 // 判据清单 (判据先行):
-//   ① Dot(a,b) = Σ conj(a_i)·b_i, 与手算一致 (实/复各一遍)
-//   ② Abs2(m) = ‖m‖_F², 且 Dot(m,m) 的实部 = Abs2(m)、虚部 = 0
+//   ① Dot(a,b) = sum conj(a_i)·b_i, 与手算一致 (实/复各一遍)
+//   ② Abs2(m) = ||m||_F^2, 且 Dot(m,m) 的实部 = Abs2(m)、虚部 = 0
 //   ③ 形状不匹配 -> std::invalid_argument (精确类型)
 //
 // ---------------------------------------------------------------------------
@@ -38,7 +38,7 @@ TEST(Operator, A_RealDotAndAbs2)
 
     // 手算: 1*5 + 2*6 + 3*7 + 4*8 = 70
     EXPECT_NEAR(Dot(a, b), 70.0, 1e-14);
-    // ‖a‖_F² = 1 + 4 + 9 + 16 = 30
+    // ||a||_F^2 = 1 + 4 + 9 + 16 = 30
     EXPECT_NEAR(Abs2(a), 30.0, 1e-14);
     EXPECT_NEAR(Dot(a, a), Abs2(a), 1e-14);
 

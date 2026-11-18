@@ -13,6 +13,6 @@ graphics_add_gtest(scalar_traits)
 graphics_add_gtest(matrix)
 
 # Tensor / TensorView (契约真源: docs/standard/02-redlines.md 红线 #4)
-# 实现序 ① 几何工具 → ② Tensor → ③ 视图 → ④ 深拷贝 → ⑤ 逐元素
+# 实现序 ① 几何工具 -> ② Tensor -> ③ 视图 -> ④ 深拷贝 -> ⑤ 逐元素
 # (与 src/core/tensor.hpp 头注释的实现顺序一致)
 graphics_add_legacy_test(tensor)

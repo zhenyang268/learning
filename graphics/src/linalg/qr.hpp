@@ -16,8 +16,8 @@
 //   QRcomposition<T> QR_Shimit(const Matrix<T>& A);        // 修正 Gram–Schmidt
 //
 //   (**thin / reduced** QR; 要求 m >= n)
-//     Q: m×n, 列正交/酉 —— Qᴴ·Q = I_n   (式 R1)
-//     R: n×n, 上三角
+//     Q: mxn, 列正交/酉 —— Q^H·Q = I_n   (式 R1)
+//     R: nxn, 上三角
 //     满足 A = Q·R                     (式 R1)
 //
 // 异常:
@@ -25,7 +25,7 @@
 //     (宽矩阵在 thin 约定下退化 —— **统一抛错, 不去猜另一种语义**)
 //
 // 不变量:
-//   · Qᴴ·Q = I_n (注意是 ** ᴴ 不是 ᵀ**, 见末尾 R1)。
+//   · Q^H·Q = I_n (注意是 ** ^H 不是 ^T**, 见末尾 R1)。
 //   · R 的上三角之外恒为 0; R 对角元可正可负 (三条路径的符号约定各自不同)。
 //
 // ---------------------------------------------------------------------------
@@ -55,14 +55,14 @@
 //   复数域下 "列正交" 说的是 Q^H·Q = I, 不是 Q^T·Q = I。
 //   写 Transpose 在 double 下**完全看不出问题** (conj 恒等), 只有 Complex
 //   域的用例会红。已踩两次: givens 旋转、qr_inverse。
-//   ⇒ 本文件任何"正交性"相关的写法, 必查用的是 Adjoint。
+//   => 本文件任何"正交性"相关的写法, 必查用的是 Adjoint。
 //
 // 【线性相关列怎么处理 —— 不 throw, 补一个正交补方向】
 //   第 j 列与前 j-1 列线性相关时, 数学上 R(j,j) = 0, Q 的第 j 列**不唯一**
 //   (正交补里任何单位向量都合法)。此时:
 //     · R(j,j) = 0 (如实记录"这一列没有新信息")
 //     · Q 的第 j 列由 FillOrthonormalColumn 造一个与已有列正交的单位向量
-//   ⇒ 秩亏矩阵也能走通, 由调用方通过 R 的对角元判断秩。这比 throw 更有用。
+//   => 秩亏矩阵也能走通, 由调用方通过 R 的对角元判断秩。这比 throw 更有用。
 // ===========================================================================
 
 #include <cmath>
@@ -73,20 +73,20 @@
 #include "linalg/operator.hpp"
 
 // 统一口径 (三条路径共用, thin / reduced QR; 要求 m >= n):
-//   Q: m×n, 列正交/酉 (Q^H·Q = I_n)
-//   R: n×n, 上三角, A = Q·R
+//   Q: mxn, 列正交/酉 (Q^H·Q = I_n)
+//   R: nxn, 上三角, A = Q·R
 // 宽矩阵 (m < n) 在 thin 约定下退化 —— 三个入口统一抛错, 不去猜另一种语义。
 template <CommutativeScalar T>
 struct QRcomposition
 {
     using real_t = typename ScalarTraits<T>::real_t;
-    Matrix<T>           Q;       // 正交/酉基, m×n, 按列存放
-    Matrix<T>           R;       // 上三角, n×n
+    Matrix<T>           Q;       // 正交/酉基, mxn, 按列存放
+    Matrix<T>           R;       // 上三角, nxn
 };
 
 namespace qr_detail {
 
-// 取前 c 列 (m×k -> m×c)
+// 取前 c 列 (mxk -> mxc)
 template <CommutativeScalar T>
 Matrix<T> LeftCols(const Matrix<T>& A, int c)
 {
@@ -96,7 +96,7 @@ Matrix<T> LeftCols(const Matrix<T>& A, int c)
     return res;
 }
 
-// 取前 r 行 (k×n -> r×n)
+// 取前 r 行 (kxn -> rxn)
 template <CommutativeScalar T>
 Matrix<T> TopRows(const Matrix<T>& A, int r)
 {
@@ -157,7 +157,7 @@ QRcomposition<T> QR_Householder(const Matrix<T>& A)
     if (m == 0 || n == 0)  throw std::invalid_argument("QR_Householder: 空矩阵");
     if (n > m)             throw std::invalid_argument("QR_Householder: 需要 m >= n (thin QR)");
 
-    Matrix<T> Qf = Matrix<T>::Identity(m);   // 完整 m×m 累积, 末尾截前 n 列
+    Matrix<T> Qf = Matrix<T>::Identity(m);   // 完整 mxm 累积, 末尾截前 n 列
     Matrix<T> Rf = A;
 
     for (int j = 0; j < n; j++) {
@@ -178,7 +178,7 @@ QRcomposition<T> QR_Householder(const Matrix<T>& A)
         v(j, 0) = v(j, 0) + phase * ScalarTraits<T>::fromReal(xnorm);
 
         // 分母必须是"改后"的 v^H·v = 2||x||(||x|| + |x1|)。
-        // 原实现用改前的 ||x||² 当分母 —— H 不再是反射 (不对合), 消不掉 x。
+        // 原实现用改前的 ||x||^2 当分母 —— H 不再是反射 (不对合), 消不掉 x。
         const real_t v2 = Abs2(v);
         if (!(v2 > real_t(0))) continue;
         const T coef = ScalarTraits<T>::fromReal(real_t(2) / v2);
@@ -203,7 +203,7 @@ QRcomposition<T> QR_Householder(const Matrix<T>& A)
 /**
  * givens QR分解
  * 用一个只作用在第 j、i 两行上的平面旋转, 把 R(i, j) (i > j) 逐点消成 0。
- * G = [[ c,  s], [-conj(s), c]]  (c 为实数, |c|² + |s|² = 1) 是酉阵。
+ * G = [[ c,  s], [-conj(s), c]]  (c 为实数, |c|^2 + |s|^2 = 1) 是酉阵。
  * 对 (f, g) = (R(j,j), R(i,j)) 取
  *   r = hypot(|f|, |g|),  c = |f|/r,  phase = f/|f|,  s = phase * conj(g)/r
  * 则 G·[f; g] = [(f/|f|)·r; 0] —— 第 i 行归零, 第 j 行取得模长 r。
@@ -262,7 +262,7 @@ QRcomposition<T> QR_givens(const Matrix<T>& A)
 
 /**
  * Gram-Schmidt QR分解 (原注称 "shimit", 即 Schmidt)
- * 对 A 的每一列做正交化: v_j = a_j - Σ_{k<j} r_kj · q_k, 然后 q_j = v_j / r_jj。
+ * 对 A 的每一列做正交化: v_j = a_j - sum_{k<j} r_kj · q_k, 然后 q_j = v_j / r_jj。
  * 采用**修正** GS (MGS): 每减掉一次投影, 就用**当前**的 v_j 去算下一个系数
  * (经典 GS 用原始 a_j 一次算完全部系数 —— 数值上更易失正交; MGS 是它的顺序改进版)。
  */
@@ -276,17 +276,17 @@ QRcomposition<T> QR_Shimit(const Matrix<T>& A)
     if (n > m)            throw std::invalid_argument("QR_Shimit: 需要 m >= n (thin QR)");
 
     QRcomposition<T> res;
-    res.Q = Matrix<T>::Zero(m, n);     // m×n: A 各列正交化后的单位基 (原实现填的是 n×n 系数阵)
-    res.R = Matrix<T>::Zero(n, n);     // n×n: 投影系数 (上三角) + 对角范数
+    res.Q = Matrix<T>::Zero(m, n);     // mxn: A 各列正交化后的单位基 (原实现填的是 nxn 系数阵)
+    res.R = Matrix<T>::Zero(n, n);     // nxn: 投影系数 (上三角) + 对角范数
     Matrix<T> V = A;                   // 工作副本; 第 j 列在循环里被逐步正交化, 原地更新
 
     const real_t tol = DefaultTol<T>(m);
 
     for (int j = 0; j < n; j++) {
         for (int k = 0; k < j; k++) {
-            // r_kj = <q_k, v_j> = Σ conj(q_ik)·v_ij   (内积共轭第一个参数, D7)
+            // r_kj = <q_k, v_j> = sum conj(q_ik)·v_ij   (内积共轭第一个参数, D7)
             // 这里不除 <q_k, q_k> —— Q 的每一列在**它自己那一轮**末尾已经归一化了,
-            // 所以被引用的基向量恒为单位向量, <q_k,q_k> ≡ 1, 分母被归一化吸收掉了。
+            // 所以被引用的基向量恒为单位向量, <q_k,q_k> == 1, 分母被归一化吸收掉了。
             // (若不归一化, 就得写 acc / <v_k, v_k>, 且每减一次投影都要现算一遍分母。)
             T acc = ScalarTraits<T>::zero();
             for (int i = 0; i < m; i++)
@@ -321,10 +321,10 @@ QRcomposition<T> QR_Shimit(const Matrix<T>& A)
 // ---------------------------------------------------------------------------
 // 符号表 (代码里出现的每个符号都在这里)
 // ---------------------------------------------------------------------------
-//   A              m×n 矩阵 (要求 m >= n)
-//   Aᴴ             A 的共轭转置; 实域退化为 Aᵀ
-//   Q              m×n 正交/酉基矩阵 (列向量为单位正交列)
-//   R              n×n 上三角矩阵
+//   A              mxn 矩阵 (要求 m >= n)
+//   A^H             A 的共轭转置; 实域退化为 A^T
+//   Q              mxn 正交/酉基矩阵 (列向量为单位正交列)
+//   R              nxn 上三角矩阵
 //   I_n            n 阶单位阵
 //   m, n           行数 / 列数
 //   i, j, k        下标 (代码里是同名循环变量)
@@ -339,13 +339,13 @@ QRcomposition<T> QR_Shimit(const Matrix<T>& A)
 // ---------------------------------------------------------------------------
 // (R1) QR 分解定义 (thin / reduced)
 // ---------------------------------------------------------------------------
-//        A = Q · R,        QᴴQ = I_n,   R 上三角
+//        A = Q · R,        Q^HQ = I_n,   R 上三角
 //
-//      Q 是 m×n (不是 m×m), R 是 n×n (不是 m×n) —— 这是 **thin** 版本。
+//      Q 是 mxn (不是 mxm), R 是 nxn (不是 mxn) —— 这是 **thin** 版本。
 //      要求 m >= n。宽矩阵 (m < n) 在 thin 约定下退化, 三个入口统一抛错,
 //      不去猜另一种语义。
 //
-//      ⚠ **Qᴴ 不是 Qᵀ**: 复数域下"列正交"指 QᴴQ = I。写成 QᵀQ = I
+//      ⚠ **Q^H 不是 Q^T**: 复数域下"列正交"指 Q^HQ = I。写成 Q^TQ = I
 //        在 double 下完全看不出问题 (conj 恒等), 只有 Complex 域的用例会红。
 //        已经踩过两次 (givens 旋转、qr_inverse)。
 //
@@ -353,23 +353,23 @@ QRcomposition<T> QR_Shimit(const Matrix<T>& A)
 // (R2) Householder 反射
 // ---------------------------------------------------------------------------
 //        给定列向量 x, 构造
-//              v = x + sign(x₁)·‖x‖·e₁
-//              H = I − 2 v vᴴ / (vᴴv)
-//        则 H·x = −sign(x₁)·‖x‖·e₁  ← 只留第一个分量, 其余全变 0
+//              v = x + sign(x_1)·||x||·e_1
+//              H = I - 2 v v^H / (v^Hv)
+//        则 H·x = -sign(x_1)·||x||·e_1  <- 只留第一个分量, 其余全变 0
 //
-//      H 是**酉 (实域正交) 且 Hermitian** 的: HᴴH = I 且 Hᴴ = H。
+//      H 是**酉 (实域正交) 且 Hermitian** 的: H^HH = I 且 H^H = H。
 //      这一步一次消掉**整列**的下三角部分, 所以 Householder 是最稳的。
 //
-//      实现里不显式构造 H: 每次只做 H·X = X − 2v(vᴴX)/(vᴴv),
-//      把 O(n³) 的矩阵乘降成 O(n²) 的向量-矩阵乘。
+//      实现里不显式构造 H: 每次只做 H·X = X - 2v(v^HX)/(v^Hv),
+//      把 O(n^3) 的矩阵乘降成 O(n^2) 的向量-矩阵乘。
 //
 // ---------------------------------------------------------------------------
 // (R3) Givens 旋转
 // ---------------------------------------------------------------------------
 //        在 (i,j) 平面上转:
 //              G = ⎡  c   s ⎤  作用于第 i,j 行,  c = cos θ, s = sin θ
-//                  ⎣ −s   c ⎦
-//        取 c = a/√(a²+b²), s = b/√(a²+b²), 则 G·(a,b)ᵀ = (√(a²+b²), 0)ᵀ
+//                  ⎣ -s   c ⎦
+//        取 c = a/sqrt(a^2+b^2), s = b/sqrt(a^2+b^2), 则 G·(a,b)^T = (sqrt(a^2+b^2), 0)^T
 //
 //      一次只消**一个元素**。代价比 Householder 高 (每列要 n 次),
 //      但适合稀疏/带状矩阵 —— 这里只作对照实现, 不用于生产路径。
@@ -378,14 +378,14 @@ QRcomposition<T> QR_Shimit(const Matrix<T>& A)
 // (R4) 修正 Gram–Schmidt (MGS)
 // ---------------------------------------------------------------------------
 //        对每一列 a_j:
-//              for i = 1..j−1:
-//                  r_ij = q_iᴴ · a_j
-//                  a_j  ←  a_j − r_ij · q_i        ← **边算边扣** (这是 "modified" 的含义)
-//              r_jj = ‖a_j‖
+//              for i = 1..j-1:
+//                  r_ij = q_i^H · a_j
+//                  a_j  <-  a_j - r_ij · q_i        <- **边算边扣** (这是 "modified" 的含义)
+//              r_jj = ||a_j||
 //              q_j  = a_j / r_jj
 //
 //      与经典 Gram–Schmidt (CGS) 的唯一区别: 投影用的是**刚更新过的** a_j,
-//      而不是原始 a_j。这个差别在数值上很大 —— CGS 丢正交性 (‖QᴴQ−I‖ 可到 1e-8),
+//      而不是原始 a_j。这个差别在数值上很大 —— CGS 丢正交性 (||Q^HQ-I|| 可到 1e-8),
 //      MGS 好得多。see 实现处"shimit"命名说明。
 //
 // ---------------------------------------------------------------------------
@@ -394,19 +394,19 @@ QRcomposition<T> QR_Shimit(const Matrix<T>& A)
 //        同一个 A, 三个实现给出的 Q **差一个对角相位** (R 的对角符号约定
 //        各不相同)。所以 Q 本身不可比, 但下面两条**与约定无关**:
 //
-//              ‖A − Q·R‖∞   很小     (重构)
-//              ‖QᴴQ − I_n‖∞ 很小     (正交/酉)
+//              ||A - Q·R||inf   很小     (重构)
+//              ||Q^HQ - I_n||inf 很小     (正交/酉)
 //
 //      判据用这两条, 不要逐元素比 Q。
 //
 // ---------------------------------------------------------------------------
 // (R6) 秩亏时 R 对角为 0 (不是 bug)
 // ---------------------------------------------------------------------------
-//        若 a_j 与前 j−1 列线性相关, 则 r_jj = 0。
+//        若 a_j 与前 j-1 列线性相关, 则 r_jj = 0。
 //        此时 Q 的第 j 列**不唯一**: 正交补里任何单位向量都合法。
 //        实现里由 FillOrthonormalColumn 造一个出来, 并让 r_jj = 0 如实记录。
 //
-//      ⇒ 秩亏矩阵也能走通, 由调用方通过 R 的对角元判断秩。
+//      => 秩亏矩阵也能走通, 由调用方通过 R 的对角元判断秩。
 //        这比 throw 更有用 (但要知道: 此时 Q 不可复现, 每次可能不同)。
 //
 // ---------------------------------------------------------------------------

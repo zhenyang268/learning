@@ -37,7 +37,7 @@
 //   B  | 1e-6                | 让 element==flat index     | 索引算术错 (肉眼可见)
 //   C  | 1e-6 + 指针相等      | **别名** (双向改)          | **偷偷拷贝** (只有这段能抓)
 //   D  | 只判 throw 类型      | Permute 后 / Slice 中间轴  | 非连续上静默 reshape
-//   E  | 1e-6                | 非连续 view → dense        | odometer 写错、假深拷贝
+//   E  | 1e-6                | 非连续 view -> dense        | odometer 写错、假深拷贝
 //   F  | 精确值              | 形状不一致                | 静默广播
 //   G  | 异常类型 invalid/out_of_range | 下标个数 2 vs 秩 3 | 越界读、丢多余下标
 //
@@ -437,7 +437,7 @@ int main()
 //
 // 【A】形状与 strides (原 [P1][P2][P6][P8]) —— 结构性, 逐位精确
 //   [A1] Tensor<double>({2,3,4}): Rank=3, Size=24
-//   [A2] Strides() == {12,4,1}          ← 行主序, 单位是元素个数
+//   [A2] Strides() == {12,4,1}          <- 行主序, 单位是元素个数
 //   [A3] IsContiguous() == true
 //   [A4] 秩 0: Rank=0, Size=1, Strides().empty()
 //   [A5] 含 0 维: Tensor({2,0,3}) -> Size=0, Rank=3 (合法空张量, 不 throw)
@@ -475,15 +475,15 @@ int main()
 //   [D3] 非连续 view 上 Reshape 必须 throw (含被 Slice 挖沟的情形)
 //   [D4] 连续 view 上 Reshape 正常
 //   [D5] 非连续 view 上 Flatten 必须 throw
-//   [D6] Slice(0,...) 仍连续          ← 只削外层
-//   [D7] Slice(1,...) **不连续**      ← 内层被跳过
+//   [D6] Slice(0,...) 仍连续          <- 只削外层
+//   [D7] Slice(1,...) **不连续**      <- 内层被跳过
 //
 // 【E】显式深拷贝 / 物化 (换掉 [P18])
 //   [E1] Tensor(view) 保留 view 的 shape
 //   [E2] 拷贝结果连续, 且 strides == ComputeStrides(shape) (重新算, 不是拷来的)
 //   [E3] 拷贝后指针不同
-//   [E4] dense(k,i,j) == host(i,j,k)   ← odometer 写对了的证明
-//   [E5] 改宿主后 dense 不变           ← 真深拷贝
+//   [E4] dense(k,i,j) == host(i,j,k)   <- odometer 写对了的证明
+//   [E5] 改宿主后 dense 不变           <- 真深拷贝
 //   [E6] 拷贝结果可 Reshape
 //
 // 【F】逐元素 (换掉 [P19]–[P24])

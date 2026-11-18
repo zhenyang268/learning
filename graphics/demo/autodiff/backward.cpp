@@ -17,9 +17,9 @@
 //   · 老写法的 `main()` + `Checker` 计分板**已删除** (GTest::gtest_main 提供 main)。
 //   · 迁移前 31 项断言。迁移后 34 条:
 //       条文变多的只有 [E] 段 —— 老写法把「Forward 抛 + Backward 抛」压成**一条**
-//       bool 聚合, 现在按硬规则 5 用 EXPECT_EXACT_THROW 逐条判, 于是 [E1] 1→2、[E3] 1→3。
+//       bool 聚合, 现在按硬规则 5 用 EXPECT_EXACT_THROW 逐条判, 于是 [E1] 1->2、[E3] 1->3。
 //       **没有合并、没有放宽**, 只是把"抛哪种"从 `catch(logic_error&)` 变成精确类型。
-//   · [F] 段是"同一份模板跑 float 与 Complex<double>" ⇒ 由 TYPED_TEST_SUITE 保证两域,
+//   · [F] 段是"同一份模板跑 float 与 Complex<double>" => 由 TYPED_TEST_SUITE 保证两域,
 //     阈值随域不同 (float 1e-4 / Complex 1e-12), 故塞进 fixture 的静态成员。
 //   · 判据编号 [A1]–[F] 全部保留, 通过 SCOPED_TRACE 携带。
 //
@@ -115,7 +115,7 @@ double MakeY(const std::vector<double>& xv)
     return y->matrix(0, 0).value;
 }
 
-// [F] 段的分域阈值: float 放宽到 1e-4 (float eps ≈ 1.2e-7 经求和放大), Complex 1e-12
+// [F] 段的分域阈值: float 放宽到 1e-4 (float eps ~= 1.2e-7 经求和放大), Complex 1e-12
 template <typename T>
 struct DomainTol { static constexpr double value = 1e-12; };
 template <>
@@ -175,7 +175,7 @@ bool RunMinLoopDomain()
 #define STEP(label) SCOPED_TRACE(label)
 
 // ===========================================================================
-// [A] 最小闭环 y = sum(w ⊙ x) + b —— 三方对拍
+// [A] 最小闭环 y = sum(w .* x) + b —— 三方对拍
 // ===========================================================================
 TEST(Backward, MinimumLoop)
 {
@@ -291,7 +291,7 @@ TEST(Backward, PerOperator)
         { STEP("[B8] MultAll -> [x1,x0]=[3,2]"); EXPECT_TRUE(AV(x,0)==3 && AV(x,1)==2); }
     }
     {   // MatrixMult (列向量): y = W·x, W 2x3, x 3x1
-        //   期望 dW = ā_y·xᵀ (2x3 全 1), dx = Wᵀ·ā_y = [5,7,9]
+        //   期望 dW = a_bar_y·x^T (2x3 全 1), dx = W^T·a_bar_y = [5,7,9]
         //   旧版是 1x2 · 2x1 的点积, 只覆盖了 Row·Col 一种形状; 现改成非方阵, 两侧都查。
         auto W = Leaf(MM({{1,2,3},{4,5,6}}));
         auto x = Leaf(MV({1,1,1}));
@@ -416,7 +416,7 @@ TEST(Backward, Placeholders)
         { STEP("[E2] Inverse: Forward 仍 throw (占位)");
           EXPECT_EXACT_THROW((void)y->Forward(), std::logic_error); }
     }
-    {   // Sigmoid: Forward throw, Backward 是**空 body** ⇒ 静默 0
+    {   // Sigmoid: Forward throw, Backward 是**空 body** => 静默 0
         auto x = Leaf(MV({0.5}));
         auto y = Op(GradOp::Sigmoid, {x}, 1, 1);
         { STEP("[E3] Sigmoid: Forward throw");
@@ -424,7 +424,7 @@ TEST(Backward, Placeholders)
         y->adjoint = MV({1}); x->adjoint = MV({0});
         { STEP("[E3] Sigmoid: Backward 不抛 (空 body)");
           EXPECT_NO_THROW(y->Backward()); }
-        { STEP("[E3] Sigmoid: Backward 空 body ⇒ 静默 0 (待实现)");
+        { STEP("[E3] Sigmoid: Backward 空 body => 静默 0 (待实现)");
           EXPECT_EQ(AV(x, 0), 0.0); }
     }
 }

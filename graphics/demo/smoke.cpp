@@ -32,14 +32,14 @@
 //     一行没动 —— 它不是"某个模板跑两遍", 而是一张**登记表**。
 //     [A1]/[A2] 仍是两条独立断言 (double / Complex 各数一次), **不改成 TYPED_TEST**
 //     (改成 TYPED_TEST 会让 kEntryCount 与 EntryTable 的一一对应关系散在两个实例里)。
-//   · [B] 段才是"同一模板跑两域" ⇒ NumericGate<T> 由 TYPED_TEST_SUITE 跑 double + Complex。
+//   · [B] 段才是"同一模板跑两域" => NumericGate<T> 由 TYPED_TEST_SUITE 跑 double + Complex。
 //   · 异常判据走 EXPECT_EXACT_THROW。
 //
 // ---------------------------------------------------------------------------
 // 支线定案 (S6 遗留三条, 2026-10-16 全部结算)
 // ---------------------------------------------------------------------------
 //   · `Dot` (operator.hpp) 零调用方 —— 本文件成为它的**第一个调用方** ([B12])。
-//     判据顺带把它和 `Abs2` 钉在一起: <v,v> = Σ|v_i|², 复数域必须共轭第一个参数。
+//     判据顺带把它和 `Abs2` 钉在一起: <v,v> = sum|v_i|^2, 复数域必须共轭第一个参数。
 //   · `MatrixType` —— **用户定案**: 它按用途划分 ("怎么用是上层的责任"), 已从 core/common.hpp
 //     挪到应用层 `demo/common.hpp`; core 层只留按代数结构分的 `MatrixKind` (带 tol 判定)。
 //   · `qr_inverse` (inverse.hpp) —— 已补 `A^{-1} = R^{-1}·Q^H` (S-App6), [B6d] 随之改为数值判据。
@@ -50,7 +50,7 @@
 //   段 | 阈值                  | 边界 / 病态输入               | 专抓什么错
 //  ----|-----------------------|-------------------------------|--------------------------
 //   A  | **入口计数 == 40**    | double / Complex 各一次        | 新增入口没登记 (闸门静默变小)
-//   B  | 1e-10 (smoke 级)      | 4×4 良态; SPD = M·Mᴴ + 4I      | 入口跑不通 / 方向错
+//   B  | 1e-10 (smoke 级)      | 4x4 良态; SPD = M·M^H + 4I      | 入口跑不通 / 方向错
 //      | 1e-8 (V1.2/V1.4 借用) | 负定 Hermitian (Gershgorin 判据) | SPD 档误判
 //      | 精确 0 (B11a/B13)     | expm(0) / 容器出口              | 精确性退化
 //
@@ -62,10 +62,10 @@
 // ---------------------------------------------------------------------------
 //  ① **闸门只保证"登记过的入口"被实例化, 不保证"全部入口"被登记** ——
 //     历史事故两次: `expm_pade` 漏登记 (expm.hpp)、`so3.hpp` 整个文件漏登记。
-//     注入对照: 从 EntryTable 删掉一行 + 不同步改 kEntryCount ⇒ [A1]/[A2] **仍绿**
+//     注入对照: 从 EntryTable 删掉一行 + 不同步改 kEntryCount => [A1]/[A2] **仍绿**
 //     (计数是 GateCount 数的, 不是 EntryTable 数的)。这条盲区只能用
 //     docs/standard/05-traceability.md §4.1 的"接口全图"兜, 本文件兜不住。
-//  ② 删掉一行 **且** 同步把 kEntryCount 减 1 ⇒ 全绿且闸门变小。**这是设计使然**。
+//  ② 删掉一行 **且** 同步把 kEntryCount 减 1 => 全绿且闸门变小。**这是设计使然**。
 //  ③ [B] 段阈值 1e-10 抓不到"数值略退化" (专项用例抓 1e-8/1e-12 那些才抓得到)。
 //
 // ---------------------------------------------------------------------------
@@ -228,7 +228,7 @@ void NumericGate(const char* tag)
         return std::string("[") + id + "] " + tag + " " + body;
     };
 
-    // ---- [B1] Solve: 残差 ‖A·x − b‖∞ / (1 + ‖b‖∞) ----
+    // ---- [B1] Solve: 残差 ||A·x - b||inf / (1 + ||b||inf) ----
     const Mat A = RandMatrix<T>(4, 4, 1001u, -1.0, 1.0) + Mat::Identity(4) * R(real_t(4.0));
     const Mat b = RandMatrix<T>(4, 1, 1002u, -1.0, 1.0);
     const Mat x = Solve(A, b);
@@ -248,7 +248,7 @@ void NumericGate(const char* tag)
       EXPECT_TRUE(std::sqrt(double(unit_dev)) < TOL_SMOKE && std::sqrt(double(low_dev)) < TOL_SMOKE)
           << "偏差 " << Fmt(std::sqrt(double(unit_dev))) << " / " << Fmt(std::sqrt(double(low_dev))); }
 
-    // ---- [B3] Inverse 自动分发: ‖A·A⁻¹ − I‖∞ (V1.2 判据 1e-8) ----
+    // ---- [B3] Inverse 自动分发: ||A·A^-1 - I||inf (V1.2 判据 1e-8) ----
     const Mat Ai = Inverse(A);
     const real_t res_inv = NormInf(A * Ai - Mat::Identity(4));
     { SCOPED_TRACE(suit("B3", "Inverse 残差 < 1e-8"));
@@ -263,7 +263,7 @@ void NumericGate(const char* tag)
     const Mat M4 = RandMatrix<T>(4, 4, 1003u, -1.0, 1.0);
     const Mat SPD = M4 * M4.Adjoint() + Mat::Identity(4) * R(real_t(4.0));   // 必然 SPD/Hermitian 正定
     const Mat HERM = A + A.Adjoint();                                        // Hermitian
-    // 负定 Hermitian: 对角 ~8−20 = −12, 非对角 ≤ 2, Gershgorin 圆全在左半轴 => 必非正定
+    // 负定 Hermitian: 对角 ~8-20 = -12, 非对角 <= 2, Gershgorin 圆全在左半轴 => 必非正定
     const Mat NEG = HERM - Mat::Identity(4) * R(real_t(20.0));
     const real_t tol4 = DefaultTol<T>(4);
     { SCOPED_TRACE(suit("B5a", "is_diagonal / is_symmetric / is_orthogonal / !is_positive_definite"));
@@ -297,13 +297,13 @@ void NumericGate(const char* tag)
 
     // ---- [B7] Cholesky: 重构 + 解方程 ----
     const Mat L = cholesky(SPD);
-    { SCOPED_TRACE(suit("B7a", "cholesky 重构 L·Lᴴ − A"));
+    { SCOPED_TRACE(suit("B7a", "cholesky 重构 L·L^H - A"));
       EXPECT_LT(NormInf(L * L.Adjoint() - SPD), TB); }
     const Mat xs = cholesky_solve(SPD, b);
     { SCOPED_TRACE(suit("B7b", "cholesky_solve 残差"));
       EXPECT_LT(NormInf(SPD * xs - b) / (real_t(1) + NormInf(b)), TB); }
 
-    // ---- [B8] QR 三入口: 重构 + 列正交 (thin 口径 Q: m×n) ----
+    // ---- [B8] QR 三入口: 重构 + 列正交 (thin 口径 Q: mxn) ----
     const Mat A43 = RandMatrix<T>(4, 3, 1004u, -1.0, 1.0);
     const auto qr_check = [&](const char* nm, const QRcomposition<T>& q) {
         const real_t rec  = NormInf(q.Q * q.R - A43);
@@ -324,7 +324,7 @@ void NumericGate(const char* tag)
     { SCOPED_TRACE(suit("B9b", "eig 重构"));
       EXPECT_LT(NormInf(e2.Q * e2.Lamda * e2.Q.Adjoint() - HERM), TB); }
     {
-        // 2x2 Hermitian 子块 [[a, z], [conj z], b]] 一次旋转后: 特征值满足 迹 = a+b, 积 = ab − |z|²
+        // 2x2 Hermitian 子块 [[a, z], [conj z], b]] 一次旋转后: 特征值满足 迹 = a+b, 积 = ab - |z|^2
         const real_t a = real_t(3), bb = real_t(-1);
         const T z = R(real_t(0.5));
         real_t c = 0, s = 0, a_new = 0, b_new = 0;
@@ -351,18 +351,18 @@ void NumericGate(const char* tag)
     { SCOPED_TRACE(suit("B10b", "svd 奇异值非负且降序"));
       EXPECT_TRUE(sv_ok); }
 
-    // ---- [B11] expm: expm(0) = I (精确) + 小范数下 expm(X)·expm(−X) = I ----
+    // ---- [B11] expm: expm(0) = I (精确) + 小范数下 expm(X)·expm(-X) = I ----
     { SCOPED_TRACE(suit("B11a", "expm(0) == I (精确)"));
       EXPECT_EQ(MaxAbs2(expm(Mat::Zero(4, 4)) - Mat::Identity(4)), real_t(0)); }
     const Mat X = RandMatrix<T>(3, 3, 1005u, -1.0, 1.0) * R(real_t(0.25));
     const real_t res_exp = NormInf(expm(X) * expm(X * R(real_t(-1))) - Mat::Identity(3));
-    { SCOPED_TRACE(suit("B11b", "expm(X)·expm(−X) 残差"));
+    { SCOPED_TRACE(suit("B11b", "expm(X)·expm(-X) 残差"));
       EXPECT_LT(res_exp, TB) << Fmt(double(res_exp)); }
 
-    // ---- [B12] Dot / Abs2: <v,v> = Σ|v_i|² (Dot 的第一个调用方) ----
+    // ---- [B12] Dot / Abs2: <v,v> = sum|v_i|^2 (Dot 的第一个调用方) ----
     const Mat v = RandMatrix<T>(3, 1, 1006u, -1.0, 1.0);
     const real_t dot_dev = ScalarTraits<T>::abs2(Dot(v, v) - ScalarTraits<T>::fromReal(Abs2(v)));
-    { SCOPED_TRACE(suit("B12", "Dot(v,v) − Abs2(v) = 0"));
+    { SCOPED_TRACE(suit("B12", "Dot(v,v) - Abs2(v) = 0"));
       EXPECT_LE(dot_dev, TB2) << Fmt(std::sqrt(double(dot_dev))); }
 
     // ---- [B13] Matrix 容器入口 ----
@@ -397,7 +397,7 @@ TEST(Smoke, InstantiationGate)
       EXPECT_EQ(nc, kEntryCount); }
 }
 
-// ---- [B] 最小数值闸门: 同一模板跑两域 ⇒ TYPED_TEST ----
+// ---- [B] 最小数值闸门: 同一模板跑两域 => TYPED_TEST ----
 template <typename T>
 class SmokeNumericTest : public ::testing::Test
 {

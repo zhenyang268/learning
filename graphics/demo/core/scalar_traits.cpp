@@ -15,7 +15,7 @@
 // ---------------------------------------------------------------------------
 //   段 | 阈值                | 边界 / 病态输入          | 专抓什么错
 //  ----|---------------------|--------------------------|----------------------
-//   A  | 编译期 (static_assert) | 组合类型 Dual<Complex> | concept 悄悄不满足 → 报错飘到 linalg 深处
+//   A  | 编译期 (static_assert) | 组合类型 Dual<Complex> | concept 悄悄不满足 -> 报错飘到 linalg 深处
 //   B  | 1e-9 (精确值)       | 常数种子 derive 必须 =0  | fromReal 把常数填进 epsilon 槽
 //   C  | 精确比较            | Dual 的 epsilon 分量     | conj 只 conj(value) 漏 conj(derive)
 //   D  | 逐位相等            | 复 / Dual / Dual<Complex> | 乘法实现依赖顺序 (反交换被当成"能过")
@@ -100,7 +100,7 @@ TEST(ScalarTraits, ConjAndAbs2OnComplex)
 }
 
 // Dual: conj 逐分量转发基域共轭 —— epsilon 分量也要 conj
-// (逐分量对、只 conj(epsilon) 错: d(z̄) = conj(dz))
+// (逐分量对、只 conj(epsilon) 错: d(z_bar) = conj(dz))
 TEST(ScalarTraits, ConjOnDualConjugatesBothSlots)
 {
     const D x(3.0f, 4.0f);
@@ -216,7 +216,7 @@ TEST(DualFunctions, Log)
     EXPECT_NEAR(l.derive, 0.5, 1e-7);
 }
 
-// sqrt 里用 fromReal(0.5): d√x = dx/(2√x)
+// sqrt 里用 fromReal(0.5): dsqrt(x) = dx/(2sqrt(x))
 TEST(DualFunctions, SqrtPropagatesDerivative)
 {
     const D r = sqrt(D(4.0f, 2.0f));                 // (2, 0.5)

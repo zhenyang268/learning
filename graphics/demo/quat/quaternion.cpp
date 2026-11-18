@@ -21,7 +21,7 @@
 // ---------------------------------------------------------------------------
 // T = double 与 T = float **各跑一遍** (模板 bug 只在实例化时暴露;
 // 本项目单域探针连续误判过 5 次, 正反两个方向都栽过)。
-// float 的阈值放宽到 ~1e-5 (float eps ≈ 1.2e-7, sin/cos 相对误差 ~1e-7)。
+// float 的阈值放宽到 ~1e-5 (float eps ~= 1.2e-7, sin/cos 相对误差 ~1e-7)。
 //
 // 框架: googletest + TYPED_TEST (2026-10-30 迁移) —— 双域由 TYPED_TEST_SUITE 保证,
 // 不再靠手写两遍调用; 判据编号 [X#] 通过 SCOPED_TRACE 保留, 与 docs/standard/05-traceability.md 对得上。
@@ -43,19 +43,19 @@
 //   段 | 阈值                    | 边界 / 病态输入            | 专抓什么错
 //  ----|-------------------------|----------------------------|----------------------
 //   A  | 1e-6 abs; 单位元用 ==   | 零四元数、极值分量          | 构造/四则的顺序与符号
-//   B  | |q|²=30 逐位精确        | 1e-300 极小非零 (IsZero)   | 共轭漏翻号 / 容差误判近零
-//   C  | 1e-6, 结合律放宽 ×10    | 基元 i/j/k、q(θ+2π)        | **叉积符号**、乘法顺序
-//   D  | 1e-6; q⁻¹≠q* 差 > 1e-3  | **非单位 q,|q|=√30**       | 写死"只支持单位四元数"
+//   B  | |q|^2=30 逐位精确        | 1e-300 极小非零 (IsZero)   | 共轭漏翻号 / 容差误判近零
+//   C  | 1e-6, 结合律放宽 x10    | 基元 i/j/k、q(θ+2π)        | **叉积符号**、乘法顺序
+//   D  | 1e-6; q^-1!=q* 差 > 1e-3  | **非单位 q,|q|=sqrt(30)**       | 写死"只支持单位四元数"
 //   E  | 1e-5 (float 同阈)       | θ=0 / θ=π / 非单位轴 / 4 分支| Rotate 量纲、Shepperd 分支漏
-//   F  | 匀速 ptp ≤ 1e-4         | 0°→350° 短弧、d>0.9995     | 漏短弧翻号、sin 权重写成线性
+//   F  | 匀速 ptp <= 1e-4         | 0deg->350deg 短弧、d>0.9995     | 漏短弧翻号、sin 权重写成线性
 //   G  | 异常**类型**精确到子类   | 零四元数 / 零轴 / 3x3 vs 3x1| runtime_error 不派生 logic_error
 //
 // 关键阈值的来历:
 //   · **1e-6 而非 1e-12**: 多处经过 sin/cos (float 相对误差 ~1e-7), 卡太紧会假红。
-//   · **float 与 double 同用 1e-5 (E 段)**: float eps ≈ 1.2e-7, 再紧就测的是舍入。
-//   · **D2 的 1e-3 是"差足够大"**: 非单位 q 下 q⁻¹ 与 q* 差 O(1), 不是比精度。
+//   · **float 与 double 同用 1e-5 (E 段)**: float eps ~= 1.2e-7, 再紧就测的是舍入。
+//   · **D2 的 1e-3 是"差足够大"**: 非单位 q 下 q^-1 与 q* 差 O(1), 不是比精度。
 //   · **F9 的 1e-4 是 ptp (峰峰值)**: 均匀时应为 0, 只留浮点噪声余量。
-//   · **F10 期望 5° 而不是 175°**: 两者差 O(1), 一抓一个准; 阈值 1e-4 够宽。
+//   · **F10 期望 5deg 而不是 175deg**: 两者差 O(1), 一抓一个准; 阈值 1e-4 够宽。
 //   · **G 段用 EXPECT_EXACT_THROW**: std::invalid_argument 与 std::out_of_range
 //     都派生自 logic_error, 判基类会假绿 (见 demo/common.hpp 的说明)。
 //
@@ -110,7 +110,7 @@ Matrix<T> V3(T a, T b, T c)
     return Matrix<T>(3, 1, std::vector<T>{a, b, c});
 }
 
-// 矩阵∞范数差 (元素级最大绝对差, 与全库口径一致: D7 只比实数域)
+// 矩阵inf范数差 (元素级最大绝对差, 与全库口径一致: D7 只比实数域)
 template <typename T>
 double MatDiff(const Matrix<T>& A, const Matrix<T>& B)
 {
@@ -230,7 +230,7 @@ TYPED_TEST(QuaternionTest, ConjugateNorm)
 // 都**抓不到** (正反抵消), 只有
 //   ① 基元乘法表 (i*j=+k 等 5 条)  —— 钉死 ij=k 还是 ji=k
 //   ② 共轭反自同构 (ab)* = b* a*   —— 钉死乘法**顺序**
-//   ③ 非交换 [i,k] ≠ 0             —— 钉死"确实不是复数"
+//   ③ 非交换 [i,k] != 0             —— 钉死"确实不是复数"
 // 三者合起来才能唯一确定 Hamilton 约定。
 
 TYPED_TEST(QuaternionTest, HamiltonProduct)
@@ -302,7 +302,7 @@ TYPED_TEST(QuaternionTest, HamiltonProduct)
 
 // ---- [D] ② 逆与归一化 -----------------------------------------------------
 //
-// 这一节的核心是**左右逆都测**: 四元数不交换, 所以 q·q⁻¹ 与 q⁻¹·q 是两次
+// 这一节的核心是**左右逆都测**: 四元数不交换, 所以 q·q^-1 与 q^-1·q 是两次
 // 独立的乘法, 只测一边漏掉一半代数。
 
 TYPED_TEST(QuaternionTest, InverseNormalize)
@@ -311,27 +311,27 @@ TYPED_TEST(QuaternionTest, InverseNormalize)
     using Q = Quaternion<T>;
     const T tol = TestFixture::kTol;
 
-    // 关键: 用**非单位**四元数 (|q| = sqrt(30) ≈ 5.48)。
-    // 单位四元数下 q⁻¹ = q*, 看不出来是不是真的除了 |q|²。
+    // 关键: 用**非单位**四元数 (|q| = sqrt(30) ~= 5.48)。
+    // 单位四元数下 q^-1 = q*, 看不出来是不是真的除了 |q|^2。
     const Q a(T(1), T(2), T(3), T(4));
     const Q inv = a.Inverse();
 
-    CHECK_TRUE("[D1] 左右逆: q·q⁻¹ = q⁻¹·q = 1 (非单位 q)",
+    CHECK_TRUE("[D1] 左右逆: q·q^-1 = q^-1·q = 1 (非单位 q)",
                SameQ(a * inv, Q::Identity(), tol) && SameQ(inv * a, Q::Identity(), tol));
 
-    // 非单位四元数下 q⁻¹ != q* —— 差是 O(1), 专抓"写死成只支持单位四元数"
-{ STEP("[D2] 非单位 q: q⁻¹ != q*  (差 O(1))");
+    // 非单位四元数下 q^-1 != q* —— 差是 O(1), 专抓"写死成只支持单位四元数"
+{ STEP("[D2] 非单位 q: q^-1 != q*  (差 O(1))");
     EXPECT_FALSE(SameQ(inv, a.Conjugate(), T(1e-3)))
-    << "|q⁻¹-w - q*-w| = " << std::fabs(inv.w - a.Conjugate().w); }
+    << "|q^-1-w - q*-w| = " << std::fabs(inv.w - a.Conjugate().w); }
 
 
-    // 精确值: q*/|q|² = (1,-2,-3,-4)/30
-{ STEP("[D3] q⁻¹ = q*/|q|² 逐位");
+    // 精确值: q*/|q|^2 = (1,-2,-3,-4)/30
+{ STEP("[D3] q^-1 = q*/|q|^2 逐位");
     EXPECT_TRUE(SameQ(inv, Q(T(1) / T(30), T(-2) / T(30), T(-3) / T(30), T(-4) / T(30)), tol))
     << FmtQ(inv); }
 
 
-    CHECK_TRUE("[D4] (q⁻¹)⁻¹ = q", SameQ(inv.Inverse(), a, tol * T(10)));
+    CHECK_TRUE("[D4] (q^-1)^-1 = q", SameQ(inv.Inverse(), a, tol * T(10)));
 
     // Normalize: |q/|q|| = 1
     const Q n = a.Normalize();
@@ -347,8 +347,8 @@ TYPED_TEST(QuaternionTest, InverseNormalize)
     // 单位四元数: Normalize 是恒等 (幂等)
     CHECK_TRUE("[D7] Normalize 幂等 (已单位化再归不变)", SameQ(n.Normalize(), n, tol));
 
-    // 单位四元数下 q⁻¹ == q* —— 这条与 [D2] 一起把"两种情形"都钉住
-    CHECK_TRUE("[D8] 单位 q: q⁻¹ = q*", SameQ(n.Inverse(), n.Conjugate(), tol));
+    // 单位四元数下 q^-1 == q* —— 这条与 [D2] 一起把"两种情形"都钉住
+    CHECK_TRUE("[D8] 单位 q: q^-1 = q*", SameQ(n.Inverse(), n.Conjugate(), tol));
 }
 
 // ---- [E] ③ 轴角与矩阵互转 + Rotate ----------------------------------------
@@ -402,7 +402,7 @@ TYPED_TEST(QuaternionTest, AxisAngleAndMatrix)
 
     // 是旋转矩阵: R^T R = I, det = 1
     const Matrix<T> RtR = R.Transpose() * R;
-{ STEP("[E7] ToMatrix: RᵀR = I");
+{ STEP("[E7] ToMatrix: R^TR = I");
     EXPECT_LE(MatDiff(RtR, Matrix<T>::Identity(3)), static_cast<double>(tol)); }
 
 
@@ -432,8 +432,8 @@ TYPED_TEST(QuaternionTest, AxisAngleAndMatrix)
     branchCheck(Q::FromAxisAngle(T(1), T(0), T(0), pi), "[E10] 分支2 (绕x转π, R00=1)");
     branchCheck(Q::FromAxisAngle(T(0), T(1), T(0), pi), "[E10] 分支3 (绕y转π, R11=1)");
     branchCheck(Q::FromAxisAngle(T(0), T(0), T(1), pi), "[E10] 分支4 (绕z转π, R22=1)");
-    // 再加一条一般轴: 混合轴 120° (三个对角元相等, 考验并列)
-    branchCheck(Q::FromAxisAngle(T(1), T(1), T(1), T(2) * pi / T(3)), "[E10] 混合轴 120°");
+    // 再加一条一般轴: 混合轴 120deg (三个对角元相等, 考验并列)
+    branchCheck(Q::FromAxisAngle(T(1), T(1), T(1), T(2) * pi / T(3)), "[E10] 混合轴 120deg");
 
     // ---- Rotate: 与 ToMatrix()*v 对拍 (两条独立路径) ----
     const Q q = Q::FromAxisAngle(T(0.3), T(-0.7), T(0.5), T(1.1));
@@ -536,15 +536,15 @@ TYPED_TEST(QuaternionTest, AngleAndInterpolation)
     }
 
     // ---- Slerp 短弧: 这是**必需件**, 不是优化 ----
-    // q0 = 0°, q1 = 绕 z 转 350°。短弧应走 -10° (中点约 -5°)。
-    // 不翻号会走 +175° 长弧, 中点差 O(1)。
+    // q0 = 0deg, q1 = 绕 z 转 350deg。短弧应走 -10deg (中点约 -5deg)。
+    // 不翻号会走 +175deg 长弧, 中点差 O(1)。
     {
         const T deg = pi / T(180);
         const Q z0 = Q::FromAxisAngle(T(0), T(0), T(1), T(0));
         const Q z1 = Q::FromAxisAngle(T(0), T(0), T(1), T(350) * deg);
         const T mid = Slerp(z0, z1, T(0.5)).AngleOf();
-        const T want = T(5) * deg;                  // 最短表示 => 5°
-{ STEP("[F10] Slerp 短弧: 0°→350° 中点 = 5° (不翻号会得 175°)");
+        const T want = T(5) * deg;                  // 最短表示 => 5deg
+{ STEP("[F10] Slerp 短弧: 0deg->350deg 中点 = 5deg (不翻号会得 175deg)");
     EXPECT_LE(static_cast<double>(std::fabs(mid - want)), 1e-4); }
 
     }

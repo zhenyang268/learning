@@ -1,4 +1,4 @@
-// dual_complex.cpp -- V1.5 验收: linalg × autodiff 交叉 (Dual<Complex<double>>)
+// dual_complex.cpp -- V1.5 验收: linalg x autodiff 交叉 (Dual<Complex<double>>)
 //
 // V1.5 原文 :
 //   `Dual<Complex<double>>` 作为 Matrix 元素编译通过, 2x2 复矩阵 LU 的 value
@@ -16,9 +16,9 @@
 //   ③ 用法: 非全纯场合的补救 = 双种子。**一个种子只给出实雅可比 J 的一列**
 //      (复值 derive 的实/虚部就是那一列的 2 个元素); 两个线性无关种子 (1 与 i)
 //      才凑齐整张 2x2 实 J, 从而能分离出 Wirtinger 的两个分量:
-//        ∂f/∂z  = (d0 − i·d1) / 2   —— 恒可定义, 全纯时它就是 f'(z)
-//        ∂f/∂z̄ = (d0 + i·d1) / 2   —— **非全纯判据**: 这个 0 不 0
-//      全纯时 J 的第 2 列由第 1 列唯一决定 (转 90°: d1 = i·d0), 所以一个种子就够 ——
+//        ∂f/∂z  = (d0 - i·d1) / 2   —— 恒可定义, 全纯时它就是 f'(z)
+//        ∂f/∂z_bar = (d0 + i·d1) / 2   —— **非全纯判据**: 这个 0 不 0
+//      全纯时 J 的第 2 列由第 1 列唯一决定 (转 90deg: d1 = i·d0), 所以一个种子就够 ——
 //      这正是 C-R 方程的雅可比说法。
 //
 // 判据 (判据先行 —— 先写"多少算对", 再对着判据写实现):
@@ -27,8 +27,8 @@
 //   [B] 跨域一致 derive 置零时, Dual 矩阵解方程的结果 value 与纯 Complex 逐元一致 < 1e-12
 //   [C] 全纯     z^2 的复导数唯一: 两种子 (s=1, s=i) 的 derive/s 相同, 且 = 2z0
 //   [D] 非全纯   |z|^2 无复导数: 两方向 derive/s 必然不同 (**本段的真判据**);
-//                Wirtinger 对拍: ∂f/∂z̄ = (d0+i·d1)/2 = z0 ≠ 0 (非全纯标志),
-//                                ∂f/∂z  = (d0−i·d1)/2 = z̄0  (恒可定义, 不是判据)
+//                Wirtinger 对拍: ∂f/∂z_bar = (d0+i·d1)/2 = z0 != 0 (非全纯标志),
+//                                ∂f/∂z  = (d0-i·d1)/2 = z_bar_0  (恒可定义, 不是判据)
 //   [E] 实用形态 解 A(theta)x = b 时 dx/dtheta 自动传播, 与解析式 + 中心差分三方对拍
 //   [F] 边界     1x1 通过; 非方阵 / 主元近奇异 全部 throw (D12)
 //
@@ -40,22 +40,22 @@
 //   · 迁移前 22 项断言 -> 迁移后 22 条 EXPECT (逐条对应, 一条没合并)。
 //   · 段号 [A]–[F] 原样保留, 通过 SCOPED_TRACE 携带。
 //   · 异常判据走 EXPECT_EXACT_THROW: 非方阵 `invalid_argument`, 奇异 `runtime_error`。
-//   · 单域 (Dual<Complex<double>>) ⇒ 全用 TEST, 不需要 TYPED_TEST。
+//   · 单域 (Dual<Complex<double>>) => 全用 TEST, 不需要 TYPED_TEST。
 //
 // ---------------------------------------------------------------------------
 // 判据边界表 (格式见 docs/standard/04-test-writing.md §4.3.1)
 // ---------------------------------------------------------------------------
 //   段 | 阈值                    | 边界 / 病态输入                  | 专抓什么错
 //  ----|-------------------------|----------------------------------|--------------------------
-//   A  | value 1e-12; derive 1e-10| 随机 3×3 (RandFill<Dual<Complex>>)| Dual 的乘法/加法没写 derive 项
-//      |                         | 手写 2×2 双分量                  | 链式法则漏 A'·A 那一半
+//   A  | value 1e-12; derive 1e-10| 随机 3x3 (RandFill<Dual<Complex>>)| Dual 的乘法/加法没写 derive 项
+//      |                         | 手写 2x2 双分量                  | 链式法则漏 A'·A 那一半
 //   B  | value 1e-12; 残差 1e-10 | n=2/4/6, 对角加 n+1 压条件数     | Dual 版 LU 静默算错 (value 就偏)
-//   C  | 1e-12 / 1e-10           | z0 = 0.6 − 0.8i, 种子 1 与 i     | 用"单种子"假证全纯 (d1 = i·d0 未验)
+//   C  | 1e-12 / 1e-10           | z0 = 0.6 - 0.8i, 种子 1 与 i     | 用"单种子"假证全纯 (d1 = i·d0 未验)
 //   D  | spread **> 1e-3**       | 同上, **必须剥掉种子方向**       | 拿原始 derive 相减 (z^2 上会漏判)
 //      | Wirtinger 1e-10         |                                  | conj 不翻 derive 符号
 //   E  | value 1e-12 / 1e-10     | n=3, θ=0.37, 中心差分 h=1e-6     | 自动传播退化成"只传 value"
-//      | 差分 1e-7               |                                  | 解析式 −A⁻¹A₁x 符号写反
-//   F  | **异常类型精确到子类**  | 1×1 / 2×3 非方阵 / 行 2 = 2×行 1 | 用 logic_error 判基类假绿
+//      | 差分 1e-7               |                                  | 解析式 -A^-1A_1x 符号写反
+//   F  | **异常类型精确到子类**  | 1x1 / 2x3 非方阵 / 行 2 = 2x行 1 | 用 logic_error 判基类假绿
 //
 // ---------------------------------------------------------------------------
 // 已知盲区 (注入对照的方案写在这里)
@@ -145,7 +145,7 @@ void RunSolveCross(int n, unsigned seed)
 
     { SCOPED_TRACE("[B] n=" + std::to_string(n) + " Solve: Dual<Complex> 的 value = 纯 Complex 解");
       EXPECT_LT(e, VALUE_TOL) << Fmt(e); }
-    { SCOPED_TRACE("[B] n=" + std::to_string(n) + " 残差 ‖A·x − b‖∞");
+    { SCOPED_TRACE("[B] n=" + std::to_string(n) + " 残差 ||A·x - b||inf");
       EXPECT_LT(res, 1e-10) << Fmt(res); }
 }
 
@@ -258,15 +258,15 @@ TEST(DualComplex, NonHolomorphic)
     { STEP("[D] 两方向 derive/s 不同 — 复导数不存在");
       EXPECT_GT(spread, 1e-3) << "|Δ| = " << Fmt(spread); }
 
-    // 双种子重组: comb = d0 − i·d1，按 Wirtinger 它是 2·∂f/∂z。
-    // 对 |z|^2 恰好 = 2·z̄0，所以数值上就是那个 2·zbar —— 但**别把它当成非全纯判据**:
+    // 双种子重组: comb = d0 - i·d1，按 Wirtinger 它是 2·∂f/∂z。
+    // 对 |z|^2 恰好 = 2·z_bar_0，所以数值上就是那个 2·zbar —— 但**别把它当成非全纯判据**:
     // ∂f/∂z 对任何实可微的 f 都定义, 全纯的 z^2 上它同样非零 (那里 = 2z0)。
-    // 「非全纯」只体现在 ∂f/∂z̄ = (d0 + i·d1)/2 ≠ 0 (本段 = z0 ≠ 0),
+    // 「非全纯」只体现在 ∂f/∂z_bar = (d0 + i·d1)/2 != 0 (本段 = z0 != 0),
     // 以及上面那条 spread —— 方向不同, 归一化后的导数就不同。
     const C comb = ratio[0] * seeds[0] - C(0.0, 1.0) * (ratio[1] * seeds[1]);
     const C want(2.0 * z0.real, -2.0 * z0.imag);
     const double dc = Mod(comb - want);
-    { STEP("[D] d0 − i·d1 = 2·∂f/∂z = 2·z̄0 (Wirtinger 重组)");
+    { STEP("[D] d0 - i·d1 = 2·∂f/∂z = 2·z_bar_0 (Wirtinger 重组)");
       EXPECT_LT(dc, DERIVE_TOL) << Fmt(dc); }
 }
 
@@ -310,7 +310,7 @@ TEST(DualComplex, PracticalParameterSensitivity)
 
     { STEP("[E] solve 的 value = x(theta0)");
       EXPECT_LT(e_val, VALUE_TOL) << Fmt(e_val); }
-    { STEP("[E] 自动传播的 dx/dtheta = 解析 −A^-1·A1·x");
+    { STEP("[E] 自动传播的 dx/dtheta = 解析 -A^-1·A1·x");
       EXPECT_LT(e_ana, DERIVE_TOL) << Fmt(e_ana); }
     { STEP("[E] 自动传播的 dx/dtheta = 中心差分");
       EXPECT_LT(e_fd, 1e-7) << Fmt(e_fd); }
@@ -341,7 +341,7 @@ TEST(DualComplex, BoundaryAndContract)
     { STEP("[F] 奇异矩阵 Solve 抛异常 (D12)");
       MC sing(2, 2);
       sing(0, 0) = C(1.0, 0.0); sing(0, 1) = C(2.0, 0.0);
-      sing(1, 0) = C(2.0, 0.0); sing(1, 1) = C(4.0, 0.0);   // 第二行 = 2 × 第一行
+      sing(1, 0) = C(2.0, 0.0); sing(1, 1) = C(4.0, 0.0);   // 第二行 = 2 x 第一行
       MC rhs(2, 1);
       EXPECT_EXACT_THROW((void)Solve(sing, rhs), std::runtime_error); }
 }

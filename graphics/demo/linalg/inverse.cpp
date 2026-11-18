@@ -1,7 +1,7 @@
 // inverse.cpp -- linalg/inverse.hpp 验收 (S2: Inverse 分发; S2a-2: SPD 档接入; S-App6: qr_inverse)
 //
 // 判据清单 (判据先行: 先写「多少算对」再写实现):
-//   ① V1.2 硬指标: 随机矩阵 ‖A·A⁻¹ − I‖∞ < 1e-8, 且 ‖A⁻¹·A − I‖∞ < 1e-8
+//   ① V1.2 硬指标: 随机矩阵 ||A·A^-1 - I||inf < 1e-8, 且 ||A^-1·A - I||inf < 1e-8
 //   ② double 与 Complex<double> 共用同一份 linalg 源码 (V1.1)
 //   ③ 结构分支: 对角 -> 逐元倒数; 正交(旋转) -> A^T; 单位阵 -> I (解析对拍)
 //   ④ Classify 语义: 对角/旋转/随机/对称 分别落到对应 kind
@@ -9,7 +9,7 @@
 //   ⑥ 异常: 奇异 / 非方阵 / 0x0
 //   ⑦ SPD 档 (S2a-2): Classify 分出 SymmetricPositiveDefinite 走 cholesky_inverse,
 //      与 LU 路径对拍 + 正定性判据 (结构探测口径)
-//   ⑧ qr_inverse (S-App6, 2026-10-16): A = Q·R ⇒ A⁻¹ = R⁻¹·Qᴴ (对上三角 R 回代);
+//   ⑧ qr_inverse (S-App6, 2026-10-16): A = Q·R => A^-1 = R^-1·Q^H (对上三角 R 回代);
 //      残差 + 与 lu_inverse 逐元一致 + 奇异/非方阵/空矩阵 throw; double 与 Complex 各一遍
 //
 // ---------------------------------------------------------------------------
@@ -17,7 +17,7 @@
 // ---------------------------------------------------------------------------
 //   · 老写法的 `main()` + `Checker` 计分板**已删除** (GTest::gtest_main 提供 main)。
 //   · 迁移前 85 项断言 -> 迁移后 85 条 EXPECT (逐条对应, 一条没合并)。
-//   · 判据名原样保留并加段号 [A]–[H], 通过 SCOPED_TRACE 携带; 段 ↔ 上面的清单:
+//   · 判据名原样保留并加段号 [A]–[H], 通过 SCOPED_TRACE 携带; 段 <-> 上面的清单:
 //       A/B -> ① ②, C -> ③, D -> ④, E -> ⑤, F -> ⑥, G -> ⑦, H -> ⑧。
 //   · 异常判据走 EXPECT_EXACT_THROW (老写法 `catch (const std::exception&)` 连
 //     `logic_error` 都收, 判不出"抛哪一种"; 契约见 inverse.hpp「一、API 契约」)。
@@ -27,24 +27,24 @@
 // ---------------------------------------------------------------------------
 //   段 | 阈值                       | 边界 / 病态输入                     | 专抓什么错
 //  ----|----------------------------|-------------------------------------|--------------------------
-//   A  | 1e-8 (V1.2 硬指标)         | n=2..6 × 4 seed, 随机良态           | LU 路径的残差退化
-//   B  | 1e-8                       | Complex<double>, n=2..4 × 3 seed    | 实域能过、复域编不过/算错
-//   C  | 对角 1e-15 / 正交 1e-12    | diag(2,-4,0.5), 2×2 旋转, I3, Hermitian| 快路径退化成通用 LU
+//   A  | 1e-8 (V1.2 硬指标)         | n=2..6 x 4 seed, 随机良态           | LU 路径的残差退化
+//   B  | 1e-8                       | Complex<double>, n=2..4 x 3 seed    | 实域能过、复域编不过/算错
+//   C  | 对角 1e-15 / 正交 1e-12    | diag(2,-4,0.5), 2x2 旋转, I3, Hermitian| 快路径退化成通用 LU
 //   D  | DefaultTol(3)              | **A^T·A 对角全 1 但非对角 0.5**      | is_orthogonal 只看对角线
 //      |                            | 对称不定 / 上三角非对称              | SPD 档吞掉 Symmetric 档
 //   E  | 1e-14                      | n=3..5 随机                          | hint 改了结果 (只该跳过探测)
-//   F  | **异常类型精确到子类**     | 奇异 / 1×1? 非方阵 / 0×0 / 假 SPD hint| 用 logic_error 判基类假绿
+//   F  | **异常类型精确到子类**     | 奇异 / 1x1? 非方阵 / 0x0 / 假 SPD hint| 用 logic_error 判基类假绿
 //   G  | 1e-8 残差; 1e-10 两路差    | 真/假两侧都测 (半正定奇异、全负对角)  | **平铺 if 让 SPD 档永不可达**
-//   H  | 1e-8 残差; 1e-10 两路差    | **复数 2×2** (Qᴴ 写成 Qᵀ 只有复域能抓)| 漏 conj / 与 LU 不是同一个逆
+//   H  | 1e-8 残差; 1e-10 两路差    | **复数 2x2** (Q^H 写成 Q^T 只有复域能抓)| 漏 conj / 与 LU 不是同一个逆
 //
 // ---------------------------------------------------------------------------
 // 已知盲区 (注入对照的方案写在这里)
 // ---------------------------------------------------------------------------
-//  ① **Classify 把 is_symmetric 排到 is_diagonal 前面**: 对角阵被对称档吃掉 ⇒
+//  ① **Classify 把 is_symmetric 排到 is_diagonal 前面**: 对角阵被对称档吃掉 =>
 //     [D] 的「对角 -> Diagonal」与 [G] 的「单位阵 -> Diagonal」必红。
 //     ⚠ 残差类判据**全绿** (对称路径也能算对) —— 这正是「必须专门证明分支被命中」的理由。
-//  ② **qr_inverse 里 Qᴴ 写成 Qᵀ**: 实域**完全抓不到** (实矩阵 Qᵀ = Qᴴ),
-//     只有 [H] ② 的复数 2×2 会红。别以为 double 那段能兜住。
+//  ② **qr_inverse 里 Q^H 写成 Q^T**: 实域**完全抓不到** (实矩阵 Q^T = Q^H),
+//     只有 [H] ② 的复数 2x2 会红。别以为 double 那段能兜住。
 //  ③ **is_orthogonal 只查对角线**: [D] 的 `A^T·A 对角全 1 但非对角非零` 是唯一必红判据
 //     (随机矩阵的非对角本来就不为 0, 抓不到)。
 //  ④ **cholesky 路径与 LU 路径差 1e-10 的判据**抓不到"两条路同错",
@@ -81,7 +81,7 @@ std::string Fmt(double v)
     return std::string(buf);
 }
 
-// ‖A·X − I‖∞ (元素最大模; demo/common.hpp 的 NormInf 就是这个口径)
+// ||A·X - I||inf (元素最大模; demo/common.hpp 的 NormInf 就是这个口径)
 template <CommutativeScalar T>
 typename ScalarTraits<T>::real_t InvResid(const Matrix<T>& A, const Matrix<T>& X)
 {
@@ -100,7 +100,7 @@ void CheckRandomInv(const char* sec, const char* tag, int n, unsigned seed, doub
     if (double(r) > worst) worst = double(r);
 
     SCOPED_TRACE(std::string("[") + sec + "] " + tag + " n=" + std::to_string(n)
-                 + " seed=" + std::to_string(seed) + ": ‖A·A⁻¹ − I‖∞ < 1e-8");
+                 + " seed=" + std::to_string(seed) + ": ||A·A^-1 - I||inf < 1e-8");
     EXPECT_LT(double(r), V12_TOL) << Fmt(double(r));
 }
 
@@ -148,7 +148,7 @@ TEST(Inverse, StructuralBranches)
 
     { STEP("[C] 旋转 2x2: 逆 = A^T");
       EXPECT_TRUE(IsApprox(Ri, R.Transpose(), 1e-12))
-          << "‖A⁻¹ − Aᵀ‖∞ = " << NormInf(Ri - R.Transpose()); }
+          << "||A^-1 - A^T||inf = " << NormInf(Ri - R.Transpose()); }
 
     { STEP("[C] 旋转 2x2: 残差 < 1e-12");
       EXPECT_LT(NormInf(R * Ri - Matrix<D>::Identity(2)), 1e-12); }
@@ -203,7 +203,7 @@ TEST(Inverse, HintConsistency)
         Matrix<D> X1 = Inverse(A);
         Matrix<D> X2 = Inverse(A, MatrixKind::Generic);
         SCOPED_TRACE("[E] n=" + std::to_string(n) + ": hint=Generic 与自动探测一致");
-        EXPECT_TRUE(IsApprox(X1, X2, 1e-14)) << "‖X1 − X2‖∞ = " << NormInf(X1 - X2);
+        EXPECT_TRUE(IsApprox(X1, X2, 1e-14)) << "||X1 - X2||inf = " << NormInf(X1 - X2);
     }
 }
 
@@ -265,8 +265,8 @@ TEST(Inverse, SpdPath)
       EXPECT_EQ(Classify(Matrix<D>::Identity(3), DefaultTol<D>(3)), MatrixKind::Diagonal); }
 
     // ③ 随机 SPD 对拍: cholesky 路径 vs LU 路径 (hint 只换算法, 不换结果)
-    //    SPD 生成: S = M·Mᵀ + n·I —— 前项半正定, 加 n·I 保证严格正定且条件数可控。
-    //    M·Mᵀ 逐位对称 (a*b == b*a, 求和顺序也相同), 所以不会跟 is_symmetric 的容差打架。
+    //    SPD 生成: S = M·M^T + n·I —— 前项半正定, 加 n·I 保证严格正定且条件数可控。
+    //    M·M^T 逐位对称 (a*b == b*a, 求和顺序也相同), 所以不会跟 is_symmetric 的容差打架。
     double worst_spd = 0.0;
     for (int n = 2; n <= 6; n++) {
         Matrix<D> M = RandMatrix<D>(n, n, 200u + unsigned(n));
@@ -284,7 +284,7 @@ TEST(Inverse, SpdPath)
         const std::string tag = "[G] 随机 SPD n=" + std::to_string(n);
         { STEP(tag + ": Classify -> SymmetricPositiveDefinite");
           EXPECT_EQ(Classify(S, DefaultTol<D>(n)), MatrixKind::SymmetricPositiveDefinite); }
-        { STEP(tag + ": ‖A·A⁻¹ − I‖∞ < 1e-8");
+        { STEP(tag + ": ||A·A^-1 - I||inf < 1e-8");
           EXPECT_LT(r, V12_TOL) << Fmt(r); }
         { STEP(tag + ": cholesky 与 LU 逐元差 < 1e-10");
           EXPECT_LT(dx, 1e-10) << Fmt(dx); }
@@ -311,13 +311,13 @@ TEST(Inverse, SpdPath)
       EXPECT_TRUE(IsApprox(Inverse(Aut), Inverse(Aut, MatrixKind::Generic), 1e-14)); }
 }
 
-// ---- [H] qr_inverse (S-App6): A = Q·R ⇒ A⁻¹ = R⁻¹·Qᴴ ----
+// ---- [H] qr_inverse (S-App6): A = Q·R => A^-1 = R^-1·Q^H ----
 TEST(Inverse, QrInverse)
 {
     double worst_qr = 0.0;
 
     // ① 随机方阵: 残差 + 与 LU 路径逐元一致 —— 两条独立实现互为判据
-    //    (只判"残差小"是不够的: A·X ≈ I 在 X 有系统性偏差时也可能近似成立,
+    //    (只判"残差小"是不够的: A·X ~= I 在 X 有系统性偏差时也可能近似成立,
     //     与 lu_inverse 对拍才把"算的是同一个逆"钉住。)
     for (int n = 2; n <= 5; n++) {
         Matrix<D> A  = RandMatrix<D>(n, n, 500u + unsigned(n));
@@ -333,7 +333,7 @@ TEST(Inverse, QrInverse)
             << "残差 " << Fmt(rq) << ", 逐元差 " << Fmt(dx);
     }
 
-    // ② 复数域必须单测 (D7 老坑: 漏 conj 时实数域永远 0 FAIL —— QR 里 Qᴴ 极易写成 Qᵀ)
+    // ② 复数域必须单测 (D7 老坑: 漏 conj 时实数域永远 0 FAIL —— QR 里 Q^H 极易写成 Q^T)
     {
         Matrix<C> A  = {{C(2, 1), C(1, -3)}, {C(0, 2), C(1, 1)}};
         Matrix<C> Xq = qr_inverse(A);

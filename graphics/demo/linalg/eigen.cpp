@@ -1,10 +1,10 @@
 // eigen.cpp -- linalg/eigen.hpp 验收 (S3: cyclic Jacobi 迭代 / V1.3 硬判据)
 //
 // 判据清单 (判据先行: 先写「多少算对」再写实现):
-//   ① V1.3 硬指标: 对称阵重构 max|A − Q·Λ·Q^H| < 1e-8; Hermitian 复矩阵过同一份源码
+//   ① V1.3 硬指标: 对称阵重构 max|A - Q·Λ·Q^H| < 1e-8; Hermitian 复矩阵过同一份源码
 //   ② 特征向量定义: 逐列 A·q_j = λ_j·q_j
-//   ③ Q 正交/酉: ‖Q^H·Q − I‖∞ < 1e-12
-//   ④ 相似变换不变量: Σλ = tr(A)
+//   ③ Q 正交/酉: ||Q^H·Q - I||inf < 1e-12
+//   ④ 相似变换不变量: sumλ = tr(A)
 //   ⑤ 解析对拍: 2x2 闭式特征值
 //   ⑥ 边界: 1x1 / 已对角 / 零矩阵; 异常: 非方阵 / 空 / 非对称 (阶段 2 未实现)
 //
@@ -24,23 +24,23 @@
 // ---------------------------------------------------------------------------
 //   段 | 阈值                     | 边界 / 病态输入                    | 专抓什么错
 //  ----|--------------------------|------------------------------------|--------------------------
-//   A  | 1e-12 (λ) / 1e-14 (重构)| 2×2 闭式三例: 一般 / 负非对角 / 已对角| 排序假设 (λ 顺序不该被假设)
-//   B  | 1e-8 重构; 1e-12 其余   | n=2..6 × 3 seed, S = M + Mᵀ        | 只判重构 (不判逐列特征对)
-//   C  | 同上                     | Complex Hermitian, n=2..4 × 2 seed | 复域漏 conj / ᴴ 写成 ᵀ
-//   D  | 1e-15 (虚部) / 1e-12    | Hermitian 2×2 (λ = 4/1)            | 复特征值带虚部仍"重构对"
-//   E  | 1e-15 / 1e-14           | 1×1 / 3×3 零矩阵 / 对角 / 非对称 / 非方阵| 空矩阵当错误码、对称探测漏判
+//   A  | 1e-12 (λ) / 1e-14 (重构)| 2x2 闭式三例: 一般 / 负非对角 / 已对角| 排序假设 (λ 顺序不该被假设)
+//   B  | 1e-8 重构; 1e-12 其余   | n=2..6 x 3 seed, S = M + M^T        | 只判重构 (不判逐列特征对)
+//   C  | 同上                     | Complex Hermitian, n=2..4 x 2 seed | 复域漏 conj / ^H 写成 ^T
+//   D  | 1e-15 (虚部) / 1e-12    | Hermitian 2x2 (λ = 4/1)            | 复特征值带虚部仍"重构对"
+//   E  | 1e-15 / 1e-14           | 1x1 / 3x3 零矩阵 / 对角 / 非对称 / 非方阵| 空矩阵当错误码、对称探测漏判
 //
 // ---------------------------------------------------------------------------
 // 已知盲区 (注入对照的方案写在这里)
 // ---------------------------------------------------------------------------
-//  ① **重构 ‖A − QΛQᵀ‖ 抓不到"Q 的两列互换 + Λ 对角元没跟着换"**? —— 抓得到
-//     (那样 QΛQᵀ 就不等于 A)。但**抓不到**「Q 被整体乘一个置换」这类只在
+//  ① **重构 ||A - QΛQ^T|| 抓不到"Q 的两列互换 + Λ 对角元没跟着换"**? —— 抓得到
+//     (那样 QΛQ^T 就不等于 A)。但**抓不到**「Q 被整体乘一个置换」这类只在
 //     特征值排序上不同的错: 所以 [A] 只比**排序后**的 λ, 不比顺序本身。
-//  ② **Q 正交判据看不见特征向量符号**: q_j 与 −q_j 同样正交、同样重构。
+//  ② **Q 正交判据看不见特征向量符号**: q_j 与 -q_j 同样正交、同样重构。
 //     符号错误只有 [B]/[C] 的**逐列特征对**判据 (A·q_j = λ_j q_j) 能抓。
 //  ③ **Jacobi 不收敛** (把 kMaxSweep 改成 1): [B]/[C] 的重构与对角化判据全红,
-//     而 [A] 的 2×2 小例子可能仍绿 —— 小规模先收敛。
-//  ④ **[D] 的"特征值为实数"是唯一能抓"复域用了 ᵀ 而不是 ᴴ"的**:
+//     而 [A] 的 2x2 小例子可能仍绿 —— 小规模先收敛。
+//  ④ **[D] 的"特征值为实数"是唯一能抓"复域用了 ^T 而不是 ^H"的**:
 //     漏 conj 时重构判据在 Hermitian 上也可能凑得很近, 但虚部会立刻非 0。
 //
 // ---------------------------------------------------------------------------
@@ -79,28 +79,28 @@ std::string Fmt(double v)
 template <CommutativeScalar T>
 double Re(const T& x) { return double(ScalarTraits<T>::real(x)); }
 
-// ‖A − Q·Λ·Q^H‖∞ —— V1.3 判据本体
+// ||A - Q·Λ·Q^H||inf —— V1.3 判据本体
 template <CommutativeScalar T>
 double ReconResid(const Matrix<T>& A, const Eigendecomposition<T>& e)
 {
     return double(NormInf(A - e.Q * e.Lamda * e.Q.Adjoint()));
 }
 
-// ‖Q^H·Q − I‖∞ —— 正交 / 酉
+// ||Q^H·Q - I||inf —— 正交 / 酉
 template <CommutativeScalar T>
 double OrthResid(const Matrix<T>& Q)
 {
     return double(NormInf(Q.Adjoint() * Q - Matrix<T>::Identity(Q.Rows())));
 }
 
-// ‖Q^H·A·Q − Λ‖∞ —— 真的把 A 转成对角了吗
+// ||Q^H·A·Q - Λ||inf —— 真的把 A 转成对角了吗
 template <CommutativeScalar T>
 double DiagResid(const Matrix<T>& A, const Eigendecomposition<T>& e)
 {
     return double(NormInf(e.Q.Adjoint() * A * e.Q - e.Lamda));
 }
 
-// max_j ‖A·q_j − λ_j·q_j‖∞ —— 特征对的定义 (比"重构"更强: 逐列认证)
+// max_j ||A·q_j - λ_j·q_j||inf —— 特征对的定义 (比"重构"更强: 逐列认证)
 template <CommutativeScalar T>
 double EigenpairResid(const Matrix<T>& A, const Eigendecomposition<T>& e)
 {
@@ -119,7 +119,7 @@ double EigenpairResid(const Matrix<T>& A, const Eigendecomposition<T>& e)
     return double(worst);
 }
 
-// |Σλ − tr(A)| —— 相似变换保迹 (与特征值取值无关的独立校验)
+// |sumλ - tr(A)| —— 相似变换保迹 (与特征值取值无关的独立校验)
 template <CommutativeScalar T>
 double TraceGap(const Matrix<T>& A, const Eigendecomposition<T>& e)
 {
@@ -145,7 +145,7 @@ bool RunEig(const Matrix<T>& A, Eigendecomposition<T>& out, const std::string& t
     }
 }
 
-// B/C 段共用的五条判据 (每 seed 一组)。dense = true 时用 ᵀ 的措辞, false 用 ᴴ。
+// B/C 段共用的五条判据 (每 seed 一组)。dense = true 时用 ^T 的措辞, false 用 ^H。
 template <typename T>
 void CheckSymmetricCase(const Matrix<T>& A, const std::string& tag, bool hermitian, double& worst)
 {
@@ -161,13 +161,13 @@ void CheckSymmetricCase(const Matrix<T>& A, const std::string& tag, bool hermiti
 
     { SCOPED_TRACE(tag + (hermitian ? ": 重构 < 1e-8" : ": 重构 < 1e-8"));
       EXPECT_LT(rr, V13_TOL) << Fmt(rr); }
-    { SCOPED_TRACE(tag + (hermitian ? ": Q 酉 ‖QᴴQ − I‖∞ < 1e-12" : ": Q 正交 ‖QᵀQ − I‖∞ < 1e-12"));
+    { SCOPED_TRACE(tag + (hermitian ? ": Q 酉 ||Q^HQ - I||inf < 1e-12" : ": Q 正交 ||Q^TQ - I||inf < 1e-12"));
       EXPECT_LT(ro, 1e-12) << Fmt(ro); }
-    { SCOPED_TRACE(tag + (hermitian ? ": 对角化 ‖QᴴAQ − Λ‖∞ < 1e-12" : ": 对角化 ‖QᵀAQ − Λ‖∞ < 1e-12"));
+    { SCOPED_TRACE(tag + (hermitian ? ": 对角化 ||Q^HAQ - Λ||inf < 1e-12" : ": 对角化 ||Q^TAQ - Λ||inf < 1e-12"));
       EXPECT_LT(rd, 1e-12) << Fmt(rd); }
-    { SCOPED_TRACE(tag + ": 特征对 max‖A·q_j − λ_j·q_j‖∞ < 1e-12");
+    { SCOPED_TRACE(tag + ": 特征对 max||A·q_j - λ_j·q_j||inf < 1e-12");
       EXPECT_LT(rp, 1e-12) << Fmt(rp); }
-    { SCOPED_TRACE(tag + ": 迹不变 |Σλ − tr(A)| < 1e-10");
+    { SCOPED_TRACE(tag + ": 迹不变 |sumλ - tr(A)| < 1e-10");
       EXPECT_LT(rg, 1e-10) << Fmt(rg); }
 }
 
@@ -184,8 +184,8 @@ TEST(Eigen, Analytical2x2)
     const double s5 = std::sqrt(5.0);
     const double s2 = std::sqrt(2.0);
 
-    { STEP("[A] [[2,1],[1,3]]: λ = (5±√5)/2 = 3.618034 / 1.381966");
-      Matrix<D> A1 = {{2.0, 1.0}, {1.0, 3.0}};          // λ = (5±√5)/2
+    { STEP("[A] [[2,1],[1,3]]: λ = (5+-sqrt(5))/2 = 3.618034 / 1.381966");
+      Matrix<D> A1 = {{2.0, 1.0}, {1.0, 3.0}};          // λ = (5+-sqrt(5))/2
       auto e1 = eig(A1);
       auto p1 = sorted(Re(e1.Lamda(0, 0)), Re(e1.Lamda(1, 1)));
       EXPECT_LT(std::abs(p1.first - (5.0 + s5) / 2), 1e-12) << "λ1 = " << p1.first;
@@ -196,8 +196,8 @@ TEST(Eigen, Analytical2x2)
       auto e1 = eig(A1);
       EXPECT_LT(ReconResid(A1, e1), 1e-14) << Fmt(ReconResid(A1, e1)); }
 
-    { STEP("[A] [[1,-1],[-1,3]]: λ = 2±√2 = 3.414214 / 0.585786");
-      Matrix<D> A2 = {{1.0, -1.0}, {-1.0, 3.0}};        // λ = 2±√2
+    { STEP("[A] [[1,-1],[-1,3]]: λ = 2+-sqrt(2) = 3.414214 / 0.585786");
+      Matrix<D> A2 = {{1.0, -1.0}, {-1.0, 3.0}};        // λ = 2+-sqrt(2)
       auto e2 = eig(A2);
       auto p2 = sorted(Re(e2.Lamda(0, 0)), Re(e2.Lamda(1, 1)));
       EXPECT_LT(std::abs(p2.first - (2.0 + s2)), 1e-12) << "λ1 = " << p2.first;
