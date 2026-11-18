@@ -97,7 +97,8 @@
 | 岗位抽样的市场事实（20 条 JD 的频次） | `docs/career/market-sample.md` |
 | 面试问法与「明确不做」 | `docs/career/interview.md` |
 | git remote 口径、危险操作禁令 | `docs/runbook/env-git.md` |
-| 接下来做什么（**唯一**） | `NOW.md` |
+| 本期接下来做什么（**唯一**） | `NOW.md` |
+| 长期版本先后 / 候选扩展 / 深浅 | `learning-todo` 仓 `version.md`（外仓，跨仓规划） |
 | 现在大致在哪（不含下一步） | `docs/status/progress.md` §0 |
 | 什么算做到了（工程就绪） | `docs/status/readiness.md` |
 | 数学学习进度（外仓） | `learning-todo` 仓 `math-log.md` / `notebook/math/question-bank.md` |
