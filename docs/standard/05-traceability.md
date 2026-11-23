@@ -378,9 +378,10 @@ done
 uv run python -c "import re;s=open('graphics/src/core/tensor.hpp',encoding='utf-8').read();print(len(re.findall(r'(?m)^\s*throw\s+std::',s)))"
 ```
 
-### 4.4 完全无代码的模块（无 ctest，因为无实现）
+### 4.4 无实现的模块（无 ctest）
 
-`src/math/`（`ode.hpp` / `pde.hpp` / `fourier.hpp`）**目录不存在**。
+`pde.hpp` **不存在**（PDE 侧落在 `grid` / `assemble`）。
+`grid` / `assemble` / `forms` / `geom` / `taylor`、`linalg/{sparse,cg}`、`io/npy` 均已有骨架但**无 ctest**。
 `src/linalg/operator.hpp` 的 `LinearOperator` 只有 40 行骨架。
 `classify.hpp` 不存在（`Classify` 暂住在 `inverse.hpp`）。
 

@@ -70,7 +70,7 @@
 | **判据方法论的可读呈现** | 注入对照 / 双域实例化 / 未解释行全部只存在于代码注释，无对外文章 |
 | **README 的「3 分钟验证」入口** | 有 README，但无 demo 索引、无「这证明了什么」 |
 | **系统性的边界测试** | `[G]` 段覆盖异常**类型**；NaN / Inf / 奇异 / 零步长 / 空张量未系统覆盖 |
-| **`src/math/`** | 目录不存在 -> `ode.hpp` / `fourier.hpp` / `pde.hpp` 全未建 |
+| **`src/math/`** | 11 个头已在盘上；`pde.hpp` **不存在**（PDE 落在 `grid` / `assemble`）；半数仍是 `throw` 骨架 |
 | **benchmark 代码** | `learning-benchmark/` 只有 `docs/ notes/ tools/`，**零源码** |
 | **格式化 / 静态分析配置** | 无 `.clang-format` / `.clang-tidy`；只有 `-Wall -Wextra` |
 | **版本号 / 发布 tag** | `git tag` **0 个**；`CHANGELOG.md` **已有**（2026-10-31 新增，按日期分组、未语义化） |

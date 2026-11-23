@@ -599,4 +599,4 @@ graphics/demo/                              (48 = 源码 45 + 运行产物 3)
 
 **目录本身就是文档**：`core/ autodiff/ linalg/ quat/` 一一对应 `src/` 下的同名目录。
 **找不到某个算法的用例，就说明它没有验收** —— 这是最快发现覆盖漏洞的方法。
-（反例：`src/math/` 目录不存在 ⇒ 没有对应 demo 目录 ⇒ 没有验收，一致。）
+（反例：`src/math/` 有 `grid` / `assemble` / `forms` 等 11 个头，但 `demo/math/` 只有 `ode.cpp` ⇒ 没有验收。）

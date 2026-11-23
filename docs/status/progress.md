@@ -16,13 +16,13 @@
 | ② 稠密代数 | `linalg/`：LU / QR / SVD / eigen / cholesky / expm / inverse / solve / so3 | **齐全**，ctest 覆盖 |
 | ③ 微分 | `autodiff/`：`Dual` / `Jacobian` / `grad_graph` | **齐全**，jacobian 18 项 / backward 29 项 |
 | ④ 变换与分布 | `math/`：`fourier` / `series` / `special` / `prob` | **骨架，`待实现` 36 处**（fourier 14 / special 10 / prob 8 / series 4）；`ode` 已实现（536 行，`throw` 仅 2 处入参校验） |
-| ⑤ 离散化 | `grid` / `sparse` / `assemble` | **不存在**（闭环缺口，见 `NOW.md` §1） |
-| ⑥ 求解与产物 | `cg` / `io/npy` | **不存在** |
+| ⑤ 离散化 | `grid` / `sparse` / `assemble` | **骨架**（2026-11-16 建，2026-11-23 实测）：函数体全 `throw`，无 ctest |
+| ⑥ 求解与产物 | `cg` / `io/npy` | **骨架**（2026-11-16 建，2026-11-23 实测）：函数体全 `throw`，无 ctest |
 | 测试基础设施 | gtest 1.15.2 pin sha256；`run_tests.sh` 一键；覆盖率 gcovr | **20 个 ctest 注册 / 19 有效**；唯一红 = `math/ode`（`demo/math/ode.cpp` 仍是「断言仍 throw」的占位，**不是回归**）；行覆盖 **79.2%** / 分支 35.7%（分母只算 `src/`） |
 | 附加区 | `demo/apps/` | 不进 ctest，`run_apps.sh` 跑 |
 | 微基准 | `learning-benchmark/`（独立子仓） | **设计闭合（6 份文档，10 提交），代码未开工**（M1 的 T1.1–T1.6 未写）；两条定案：硬件 PMU 不可用 ⇒ 只走唯一变量对照；不绑核 ⇒ 多线程数据 `reliable=false` |
 
-**一句话**：①–④ 基本齐，⑤⑥ 为零，测试基础设施已换代。
+**一句话**：①–④ 基本齐，⑤⑥ 只有骨架（全 `throw`），测试基础设施已换代。
 
 ---
 

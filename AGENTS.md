@@ -48,7 +48,8 @@ ctest --test-dir graphics/build --output-on-failure
 
 - 验收项 / 能力接口带前缀：`IF-*`、`E-*`、`W*`。
 - 笔记代号（`B1` / `E1` / `de1` / `lie1`）与 `§NN.N` 属 `notebook` 仓，本仓不用，读到按「已迁出」处理。
-- `L0`–`L5`、十段表、`V1.1`–`V6.4` 已废弃，只为读懂旧日志（对照表 `docs/standard/02-redlines.md` §4）。
+- `L0`–`L5`、十段表 已废弃（学习侧掌握度旧标尺，只在旧日志里出现，**无对照表**）。
+- `V1.1`–`V6.4` 已废弃，只为读懂旧日志（对照表 `docs/standard/02-redlines.md` §4）。
 - `Gate A/B/C` = `docs/status/progress.md` 的小项目门槛。
 
 ---

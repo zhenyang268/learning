@@ -230,8 +230,8 @@
 | 时间积分 / ODE | `src/math/ode.hpp` | ◐ 实现完成，`demo` 真判据未写 |
 | FFT / 卷积 | `src/math/fourier.hpp` | ◐ 骨架，14 处待实现 |
 | 特殊函数 / 概率 | `src/math/{special,prob}.hpp` | ◐ 骨架，18 处待实现 |
-| PDE / 离散化 | `grid` / `sparse` / `assemble` | ❌ 不存在 |
-| 迭代求解 + 预条件 | `cg.hpp` | ❌ 不存在 |
+| PDE / 离散化 | `grid` / `sparse` / `assemble` | ◐ 骨架，函数体全 `throw`，未验收 |
+| 迭代求解 + 预条件 | `cg.hpp` | ◐ 骨架，函数体全 `throw`；预条件明确不做 |
 | Gauss–Legendre 求积 | — | ❌ 零行代码 |
 | 并行（OpenMP/CUDA/ISPC） | — | ❌ 全库零命中（benchmark 在独立子仓） |
 | BRDF / 路径追踪 / BVH / NURBS | — | ❌ 全库零命中 |
