@@ -51,7 +51,9 @@ CodeBuddy 的用户级落点是 `~/.codebuddy/CODEBUDDY.md`（官方 6 级加载
 |---|---|
 | 项目规则、文档分类、提交安全 | `AGENTS.md` |
 | 文档路由（什么问题读哪份） | `docs/INDEX.md` §2 |
-| 当前做什么 / 到哪了 | `NOW.md` / `docs/status/` |
+| 新公式归属 / 具体契约 | `docs/reference/math-to-code.md` §6 → `README.md` 目录 → 对应头文件 |
+| 数学对象如何组合 / 设计取舍 / 场景数据流 | [设计导读](../design/README.md) · [初衷与取舍](../design/origin.md) · [计算案例](../design/scenarios.md) |
+| 本期任务 / 实测结果 | `NOW.md` / `docs/status/progress.md` |
 | 技术契约、判据、测试门槛 | `docs/standard/` |
 | 讲解标准（回答约束、判档、六问、反模式） | `notebook/LEARNING.md` |
 | 本机 git 事故 / 技术坑 | `docs/runbook/env-git.md`、`docs/runbook/pitfalls.md` |

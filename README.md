@@ -1,27 +1,26 @@
-# learning — 项目总纲
+# learning · graphics 数学库与仿真验证
 
-> **读者**：人（项目全景）
-> 给 agent 的协作规约与硬规则在 **`AGENTS.md`**（每 session 自动加载）；本文负责项目全景与目录/文件地图，不重复规约内容。
->
-> **真源约定**：**现在做什么 → `NOW.md`**（唯一滚动文件）；**其余真源（红线 / 数值契约 / 判据 /
-> 踩坑）→ `docs/INDEX.md` §4 的分工表**，本文不维护第二份。学习方法 → `notebook/LEARNING.md`。
->
-> **不再维护时间排期型的大阶段计划**（周次表 / 八刀 / 六阶段读书表）。能力阶段见 `NOW.md` §0.0。
-> 要做的事只进 `NOW.md`，1–2 个月为限，过期整篇重写。理由见 `AGENTS.md` §一。
+`graphics/` 是主工程。用泊松、频谱分析、流体和几何场景发现数学库缺少的能力。交付物包括 **C++ 数学库、能复现的仿真案例、能识别错误的验证体系**。
 
-> 自学数学系（→ PDE / 图形学工程数学）的多仓学习工程：**后端算、前端看。**
-> 目标口径：NS / PDE 是**打开路线的钥匙**（用于选题与排序），基础本身也是目标 —— 不是可跳过的脚手架。
-
----
+| 我想知道 | 入口 |
+|---|---|
+| 数学库如何组合，为什么这样设计 | [九个主题](docs/design/README.md) · [四个计算案例](docs/design/scenarios.md) · [设计初衷与取舍](docs/design/origin.md) |
+| 有了新公式，应该扩展哪个文件 | [从场景定位文件](docs/reference/math-to-code.md#6-从场景定位文件) · [完整目录](#目录关系) |
+| 一个场景怎样才算通过 | [验收依据](docs/reference/closure-spec.md) |
+| 现在做什么，实际能跑到哪 | [本期目标](NOW.md) · [实测状态](docs/status/progress.md) |
+| 写代码和测试要遵守什么 | [开发手册](docs/standard/README.md) · [提交流程](CONTRIBUTING.md) |
+| 岗位需要哪些证据 | [岗位要求](docs/career/roles.md) |
+| 其他文档谁负责维护 | [文档索引](docs/INDEX.md) |
 
 ## 快速开始
 
 ```bash
+./graphics/scripts/fetch_deps.sh  # 首次准备 GoogleTest 和覆盖率工具
 uv sync                 # Python 依赖
 ./graphics/run_tests.sh # C++ 构建 + ctest 一键（-d 明细 / -c 从零 / -w 全告警）
 ```
 
-> **完整命令表在 `AGENTS.md` §三**（含 `cmake` 分步、覆盖率、脚本）—— 本文不重复。
+> **完整命令表在 `AGENTS.md` §二**（含 `cmake` 分步、覆盖率、脚本）—— 本文不重复。
 
 > **笔记编译不在本仓**：`notebook/` 是独立仓，LaTeX 引擎坑（必须 `-pdfxe`）见该仓文档。
 
@@ -34,36 +33,15 @@ uv sync                 # Python 依赖
 
 ## 仓库职责
 
-> **`viz` 与 `web` 不是一条链上的两层**（2026-11-02 口径）：`learning-web` 是**纯独立仓**，
-> 只做内容真源与阅读面（2026-12-05 起），与计算链路无关；
-> `learning-viz` 是**几何算子仓**（Python + vtk），只消费 `graphics` 产出的 `.npy + meta`，
-> 产出 glTF / `.vtp`。依据 `docs/standard/02-redlines.md` §0.1 **A1–A9**，见下「项目设计」。
->
-> 规约与设计真源在各自子仓（`learning-viz/README.md`、`learning-web/AGENTS.md` + `DESIGN.md`，
-> 只能按绝对路径访问）。
-
-| 仓 | 地址 | 职责 | 状态 |
-|---|---|---|---|
-| `learning` | https://github.com/zhenyang268/learning.git （镜像 `git@gitee.com:we_we_we/learning.git`） | 主仓/后端。C++ 单一实现（`graphics`），单元测试保接口与数据正确。 | 开发中 |
-| `learning-todo` | https://github.com/zhenyang268/learning-todo.git | **跨仓规划 + 产物仓**：`levels.md`（档位）/ `coverage.md`（能力覆盖）/ `math-log.md`（学习日志）+ `daily/`（每日执行）/ `anim/`（manim 演示）。详见该仓 `README.md`。 | 使用中 |
-| `learning-viz` | https://github.com/zhenyang268/learning-viz.git | **几何算子仓**（Python + vtk）：读 `graphics` 的 `.npy + meta`，做 contour / cut / streamline / glyph / clip，产 **glTF → UE5**、**`.vtp` → ParaView**。**不算数、不做服务端**（A5/A6/A3）。 | 骨架，待 M0' |
-| `learning-web` | https://github.com/zhenyang268/learning-web.git | **内容真源 + 阅读面（纯独立）**：`json/` + `guide/` 是内容真源，`dist/` 出单文件 HTML；`build/` 做校验与转换。旧笔记转换线（318/318）已归档。**与计算链路无关**（2026-11-02 口径）。 | 使用中 |
-| `learning-408` | 独立子仓（被 `.gitignore` 忽略，各自管理） | 408 实践代码汇总。本体只保留一份**主题 → 代码导航**（该仓 `README.md`）；下辖 `jos/`（操作系统）、`csapp/`（组成）、`algorithm/`（数据结构）、`raft/`（分布式，含 C++ `craft/`）、`parallel-cs149/`、`nand2tetris/`、`cs336/` 七个实践子仓。 | 使用中 |
-| `learning-benchmark` | 独立子仓（被 `.gitignore` 忽略） | **微基准与归因框架**：`docs/bench-*.md` 六份设计闭合，代码未开工（M1 T1.1–T1.6）。 | 设计完成，代码未开工 |
-| `notebook` | 独立子仓（被 `.gitignore` 忽略）；remote 沿用原 `11408-notebook`（Gitee；GitHub 侧仓未建） | **历史笔记仓**（2026-12-05 起内容真源迁到 `learning-web`，见该仓 D31）。`math/`（LaTeX 历史源，PDF 编译链仍用）· `kaoyan/`（考研源与题库）· `projects/`（工程笔记历史源）。学习准则 `LEARNING.md` 与题库 `math/question-bank.md` 仍在此，被跨仓按节号引用。 | 历史源（只读） |
-
-**`notebook/` 的三层**（内容真源已是 `learning-web`；本仓只留历史源与方法层）：
-
-| 子目录 | 内容 | 技术栈 |
-|---|---|---|
-| `notebook/math/` | 数学笔记 A–R 各篇 + 专题一（微分方程）/ 二（李群）/ 三（跨篇串讲） | LaTeX，`latexmk -pdfxe` |
-| `notebook/kaoyan/` | 11408 考研体系：`syllabus/`（考纲 + KP 主键）、`exam/`（一个 KP = 一个文件）、`projects/`、`reviews/`、`tools/` + 五件套 | Markdown + KaTeX，`tools/lint.py` 校验 |
-| `notebook/projects/` | 与考纲无关的工程笔记（cs149 / cs231n / cs336 / cmu11785 / pku-cg） | Markdown + KaTeX |
-
-**`notebook/kaoyan/` 只服务考研，与 408 实践代码仓是两回事**；
-agent 默认不碰（用户 2026-10-17 明确「不用管考研线」）。
-
----
+| 仓库 | 职责 |
+|---|---|
+| [`learning`](https://github.com/zhenyang268/learning) | 主仓（镜像 `git@gitee.com:we_we_we/learning.git`）。维护 `graphics`、验收依据和工程状态 |
+| [`learning-todo`](https://github.com/zhenyang268/learning-todo) | 跨仓规划、版本取舍与学习日志 |
+| [`learning-viz`](https://github.com/zhenyang268/learning-viz) | 消费数组与元数据，做几何处理和资产导出 |
+| [`learning-web`](https://github.com/zhenyang268/learning-web) | 学习内容及阅读、交互演示，独立于计算管线 |
+| `learning-408` | 计算机基础实践 |
+| `learning-benchmark` | 微基准和性能归因 |
+| `notebook` | 历史笔记、学习方法及题库 |
 
 ## 项目设计
 
@@ -90,110 +68,41 @@ agent 默认不碰（用户 2026-10-17 明确「不用管考研线」）。
 
 ## 目录关系
 
-> 数据怎么流、谁调谁 → 上一节「项目设计」。**本节只写「文件是什么」**：
-> 每个头的契约与判据在头文件 ①③ 段，实现状态在 `NOW.md` / `docs/status/progress.md` —— 这里不抄，
-> 所以本表只在**增删文件**时改。
+按**数学职责**定位。表中列出文件归属，能否用于计算以 [实测状态](docs/status/progress.md) 为准。下列路径相对 `graphics/src/`。
 
-```
-learning/                          主仓（父仓只管 graphics + docs 这一层）
-├── graphics/                      C++ 引擎：header-only、零第三方
-│   ├── src/
-│   │   ├── core/                  ① 值（哑容器 + 标量域）
-│   │   │   ├── common.hpp         容差常量与公共小工具
-│   │   │   ├── scalar.hpp         Scalar 概念、ScalarTraits<Dual>
-│   │   │   ├── scalar_traits.hpp  实 / 复 / 对偶域分流
-│   │   │   ├── complex.hpp        Complex（自实现，Smith 除法）
-│   │   │   ├── matrix.hpp         Matrix<T>：访问 / 转置 / 乘法
-│   │   │   └── tensor.hpp         Tensor / TensorView（strides 与视图别名）
-│   │   ├── linalg/                ② 稠密代数 + ⑥ 迭代解
-│   │   │   ├── solve.hpp          LU 分解与直接解
-│   │   │   ├── cholesky.hpp       对称正定分解与求解
-│   │   │   ├── qr.hpp             Householder / Givens / Shimit
-│   │   │   ├── svd.hpp            奇异值分解
-│   │   │   ├── eigen.hpp          一般与对称特征值（Jacobi）
-│   │   │   ├── expm.hpp           矩阵指数（Padé）
-│   │   │   ├── inverse.hpp        矩阵分类 + 各结构求逆
-│   │   │   ├── operator.hpp       Dot / Abs2
-│   │   │   ├── so3.hpp            Cross / Hat / Vee
-│   │   │   ├── sparse.hpp         CSR 存储、SpMV、三对角直接解
-│   │   │   └── cg.hpp             共轭梯度（吃「能乘向量」，不绑 CSR）
-│   │   ├── autodiff/              ③ 微分
-│   │   │   ├── dual.hpp           Dual 前向模式（含二阶入口）
-│   │   │   ├── dual_matrix.hpp    矩阵上的 Apply / Derive / Jacobian
-│   │   │   └── grad_graph.hpp     反向图
-│   │   ├── math/                  ④ 变换与分布 + ⑤ 离散化
-│   │   │   ├── fourier.hpp        DFT / FFT / 卷积 / 频轴
-│   │   │   ├── series.hpp         傅里叶级数系数与重构
-│   │   │   ├── special.hpp        erf / 正态 pdf·cdf·分位数
-│   │   │   ├── prob.hpp           特征函数 / 采样 / 统计推断
-│   │   │   ├── ode.hpp            Euler / RK4 / 辛 Euler / Verlet
-│   │   │   ├── grid.hpp           1D / 2D 结构化网格与边界自由度
-│   │   │   ├── assemble.hpp       P1 刚度、载荷、Dirichlet
-│   │   │   ├── forms.hpp          微分形式 / 外微分 / Hodge / Stokes
-│   │   │   ├── taylor.hpp         多变元截断泰勒代数
-│   │   │   └── geom.hpp           Christoffel / Riemann / 测地线
-│   │   ├── io/npy.hpp             ⑥ .npy + .meta.json 落盘
-│   │   └── quat/quaternion.hpp    四元数
-│   ├── demo/                      按 src 同名目录放 ctest 用例（ctest 名 = 文件名）
-│   │   ├── core/ autodiff/ linalg/ math/ quat/    与 src/ 同名目录一一对应
-│   │   ├── smoke.cpp              公开入口的实例化闸门（EntryTable + kEntryCount）
-│   │   └── apps/                  不进 ctest 的现象演示
-│   ├── scripts/fetch_deps.sh      预下载 gtest / gcovr（构建期不联网）
-│   ├── run_tests.sh  run_apps.sh  一键构建 + ctest / 跑 apps
-│   └── third_party/gtest          vendored，许可见 THIRD_PARTY.md
-├── docs/                          文档（路由见 docs/INDEX.md）
-│   ├── standard/                  01 数值契约 · 02 红线 · 03 测试标准 · 04 写法 · 05 追溯
-│   ├── design/                    .npy + meta → UE5 / VTK 数据契约
-│   ├── reference/                 数学→代码 · 选型与 ADR · 闭环验收规格
-│   ├── runbook/                   git 事故 · 坑集 · 文档体检
-│   ├── career/                    岗位 ↔ 载体 · 市场抽样 · 面试
-│   ├── status/                    进度 · 就绪度 · 文档登记
-│   ├── context/                   agent 接入与真源地图
-│   └── logs/                      月日志（append-only）
-├── NOW.md                         本期做什么（唯一滚动，过期整篇重写）
-├── AGENTS.md                      工程规约（每 session 自动加载）
-├── CONTRIBUTING.md                提交流程（三道门槛）
-└── 以下为独立仓（父仓不跟踪，按绝对路径访问）
-    ├── notebook/                  math/（LaTeX 历史源）· kaoyan/（考研）· projects/
-    ├── learning-todo/             levels / coverage / version / math-log + daily/ + anim/
-    ├── learning-viz/              几何算子：python/{app,contracts,tests,viz_modules}（旧骨架，待重排）
-    ├── learning-web/              内容真源 + 阅读面：json/ + guide/ → dist/ 单文件 HTML
-    ├── learning-408/              408 实践子仓群（导航见该仓 README）
-    └── learning-benchmark/        微基准与归因框架
-```
+| 需要扩展的能力 | 文件 |
+|---|---|
+| 通用数值约定、标量域、实复分流 | [`core/common.hpp`](graphics/src/core/common.hpp)、[`core/scalar.hpp`](graphics/src/core/scalar.hpp)、[`core/scalar_traits.hpp`](graphics/src/core/scalar_traits.hpp) |
+| 复数、矩阵、张量与视图的表示 | [`core/complex.hpp`](graphics/src/core/complex.hpp)、[`core/matrix.hpp`](graphics/src/core/matrix.hpp)、[`core/tensor.hpp`](graphics/src/core/tensor.hpp) |
+| 直接解、正定分解、按结构求逆 | [`linalg/solve.hpp`](graphics/src/linalg/solve.hpp)、[`linalg/cholesky.hpp`](graphics/src/linalg/cholesky.hpp)、[`linalg/inverse.hpp`](graphics/src/linalg/inverse.hpp) |
+| 正交分解、奇异值、对称或 Hermitian 特征问题 | [`linalg/qr.hpp`](graphics/src/linalg/qr.hpp)、[`linalg/svd.hpp`](graphics/src/linalg/svd.hpp)、[`linalg/eigen.hpp`](graphics/src/linalg/eigen.hpp) |
+| 矩阵指数、内积与算子基础 | [`linalg/expm.hpp`](graphics/src/linalg/expm.hpp)、[`linalg/operator.hpp`](graphics/src/linalg/operator.hpp) |
+| 旋转代数、四元数 | [`linalg/so3.hpp`](graphics/src/linalg/so3.hpp)、[`quat/quaternion.hpp`](graphics/src/quat/quaternion.hpp) |
+| 稀疏表示与乘法、共轭梯度迭代 | [`linalg/sparse.hpp`](graphics/src/linalg/sparse.hpp)、[`linalg/cg.hpp`](graphics/src/linalg/cg.hpp) |
+| 前向微分、矩阵微分与雅可比、反向图 | [`autodiff/dual.hpp`](graphics/src/autodiff/dual.hpp)、[`autodiff/dual_matrix.hpp`](graphics/src/autodiff/dual_matrix.hpp)、[`autodiff/grad_graph.hpp`](graphics/src/autodiff/grad_graph.hpp) |
+| 频域变换与卷积、级数重构 | [`math/fourier.hpp`](graphics/src/math/fourier.hpp)、[`math/series.hpp`](graphics/src/math/series.hpp) |
+| 特殊函数、概率与统计 | [`math/special.hpp`](graphics/src/math/special.hpp)、[`math/prob.hpp`](graphics/src/math/prob.hpp) |
+| 网格和连接、有限元装配与边界、时间推进 | [`math/grid.hpp`](graphics/src/math/grid.hpp)、[`math/assemble.hpp`](graphics/src/math/assemble.hpp)、[`math/ode.hpp`](graphics/src/math/ode.hpp) |
+| 微分形式、截断泰勒代数、曲率与测地线 | [`math/forms.hpp`](graphics/src/math/forms.hpp)、[`math/taylor.hpp`](graphics/src/math/taylor.hpp)、[`math/geom.hpp`](graphics/src/math/geom.hpp) |
+| 数组与元数据写出 | [`io/npy.hpp`](graphics/src/io/npy.hpp) |
 
----
+`graphics/demo/` 存放可判定对错的用例，`demo/apps/` 放观察现象的程序，`graphics/test/` 放独立实验。运行入口为 `graphics/run_tests.sh` 和 `graphics/run_apps.sh`。依赖由 `graphics/deps.manifest` 锁定，GoogleTest 下载到未入库的 `graphics/third_party/googletest/`。
 
-## 工程示例（谁算、谁做几何、谁呈现）
+## 工程示例（设计用途，完成度见实测状态）
 
 | 示例 | `graphics`（算 → `kind`） | 呈现 |
 |---|---|---|
 | **太阳系** | Kepler 求解 → `trajectory` | UE5（离线档播放或实时档积分） |
-| **三体 / 刚体** | `ode.hpp` → `trajectory` | UE5 实时档（状态 ≤ 10³、单帧 < 2 ms） |
+| **三体 / 刚体** | `ode.hpp` → `trajectory` | UE5 实时档（状态 ≤ 10^3、单帧 < 2 ms） |
 | **热传导** | FDM → `scalar_field` | vtk contour → glTF → UE5 |
 | **流场** | → `vector_field` | vtk stream tracer → glTF → UE5 |
 | **谱分析** | FFT → `spectrum` | PNG（2D 图不进 glTF） |
 | **张量 / 特征值** | → `matrix` | PNG 热图 |
-| **自动微分** | `grad_graph` / `dual` → DAG + 数值 | 2D 图（PNG，或 `web`） |
+| **自动微分** | `grad_graph` / `dual` → DAG + 数值 | 2D 图（PNG） |
 | **TCP 传输** | （`learning-408` 承担） | `web` 时间轴（独立线，不经 `graphics`） |
 
 > 双档判据与 `kind` 表见 `docs/design/ue5-pipeline.md` §2.1 / 表 2。
 > 2D 图（谱 / 矩阵热图）**一律不进 glTF**（表 3 硬约束）。
-
----
-
-## 文档导航
-
-> **完整文档地图在 `docs/INDEX.md`**（作用 × 维护纪律两轴表、按任务选入口、冲突优先级、
-> 全仓「一条事实只在一个文件里定义」分工表）。本节只留最常用的五条，**不重复维护逐文件表**。
-
-| 我要… | 读 |
-|---|---|
-| 知道**现在做什么** | `NOW.md`（全仓唯一滚动文件） |
-| 知道**代码 / 测试怎么写、怎么验** | `docs/standard/README.md`（开发手册 01–05 门户） |
-| 知道**目标岗位要什么** | `docs/career/roles.md` |
-| 知道**什么算「做到了」** | `docs/status/readiness.md`、`docs/status/progress.md` |
-| **找某个具体文档** | `docs/INDEX.md` §1 |
 
 ---
 
@@ -205,4 +114,3 @@ learning/                          主仓（父仓只管 graphics + docs 这一�
 - 第三方组件与许可清单见 `THIRD_PARTY.md`（全部为 GPL 兼容许可）。
 - **已知约束**：`graphics` 采用 GPL 后，**不得被链进 UE5 产物对外分发**（GPL 与 Epic EULA 冲突）；
   自用或本机开发不受限制。要发布 UE 版时，需走"双许可"或"独立进程交付"二选一。
-
