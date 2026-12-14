@@ -54,7 +54,6 @@
 2. **共轭走 `ScalarTraits<T>::conj`**，算法层写 `x * conj(y)` 而不是 `if constexpr (is_complex)`。
    实复差异**只存在于 traits 特化**，算法层零分支（呼应 `docs/standard/02-redlines.md` 红线 #1）。
 3. **取实部走 `ScalarTraits<T>::real(x)`**，判据函数内部统一 `double(real(x))` 再比。
-   源码里 `demo/linalg/svd.cpp:41` 的 `Re()` 就是这个口径。
 
 **为什么这条重要**：`Dual<T>` 的「比较」会退化成比 value 槽，`Complex<T>` 无全序。
 一旦在算法层写 `a < b`，模板在 `Dual` 域实例化时**要么编不过、要么静默比错的槽**。
@@ -72,10 +71,8 @@
 
 ### 3.1 两层约定（核心）
 
-| 层 | 谁 | 行为 | 依据 |
-|---|---|---|---|
-| **第 1 层：标量层** | `Complex::operator/`、`Matrix` 逐元素除 | **不判、不抛**，让 IEEE 的 `inf`/`NaN` 沿运算传播 | `src/core/complex.hpp:46` |
-| **第 2 层：算法层** | `LU` / `Inverse` / `cholesky` / `diagonal_inverse` / `qr_inverse` | **显式判 `|pivot| <= tol`，抛 `runtime_error`** | `src/linalg/{solve,inverse,cholesky,qr}.hpp` |
+- **标量层**的浮点除法允许 IEEE 非有限值传播，不代替上层做奇异性判断。
+- **算法层**在除法前检查算法所需条件。选主元后，若主元模长不超过适用容差，按数值失败处理，抛出 `runtime_error`。正定性等附加条件由相应算法规定。
 
 **为什么必须分两层，不能统一成一层**：
 
@@ -90,13 +87,7 @@
 
 ### 3.2 容差必须由调用方显式给
 
-`is_diagonal` / `is_symmetric` / `is_orthogonal` / `Classify` / `diagonal_inverse` 等
-**结构探测与快路径入口**，容差是**参数**，不是内部默认值：
-
-```cpp
-bool is_diagonal(const Matrix<T>& A, typename ScalarTraits<T>::real_t tol);
-Matrix<T> diagonal_inverse(const Matrix<T>& A, typename ScalarTraits<T>::real_t tol);
-```
+结构探测与快路径依赖的容差由调用方显式指定。
 
 **理由**：同一份代码要在不同尺度上用。判「这个矩阵是否对角」时，
 `tol = 1e-12`（严格）和 `tol = 1e-6`（容忍工艺误差）都可能正确，**取决于调用场景**。
@@ -106,40 +97,15 @@ Matrix<T> diagonal_inverse(const Matrix<T>& A, typename ScalarTraits<T>::real_t 
 
 ### 3.3 例外：四元数求逆只判**精确 0**
 
-`Quaternion::Inverse()` 的约定与矩阵求逆**不同**，必须分开记：
-
-| | 判据 | 理由 |
-|---|---|---|
-| 矩阵求逆 | `|pivot| <= DefaultTol(n)` | 近奇异时**结果无意义**（条件数爆炸），必须拒 |
-| **四元数求逆** | **只判 `SquaredNorm() == 0`（精确 0）** | 近零四元数**仍然可逆**（逆模长很大但正确）；用 `DefaultTol` 判会把**合法输入拒掉** |
-
-源码原文（`src/quat/quaternion.hpp:131`）：
-
-> 建议**只对精确 0 抛**，不要带容差：近零四元数仍然可逆（只是逆很大），
-> 用 `DefaultTol` 判会把合法输入拒掉。
-
-**为什么四元数能承受近零**：它是**标量除法**，`1/ε` 数值上大但仍精确；
-矩阵求逆要解方程组，近奇异时舍入被条件数放大，结果**不是"大"而是"错"**。
-
-**还有一条**：单位四元数下有捷径 `q^{-1} = q*`，但**别写死成「只支持单位四元数」**——
-`Slerp` 的中间量与 `FromMatrix` 的原值都可能**暂时不是单位长度**。
+四元数求逆只在计算出的平方范数精确为零时拒绝输入。近零的非零四元数仍然可逆，逆的模可能很大。仅对单位四元数可直接用共轭代替逆。极端尺度还需考虑浮点上溢和下溢。
 
 ---
 
 ## 4. 容差体系（本仓实测阈值，不是教科书抄的）
 
-### 4.1 `DefaultTol<T>(n)` 的定义与三个必须知道的点
+### 4.1 默认容差
 
-```cpp
-// src/core/scalar.hpp:123
-template <typename T>
-typename ScalarTraits<T>::real_t DefaultTol(int n)
-{
-    return real_t(8) * real_t(n) * std::numeric_limits<real_t>::epsilon();
-}
-```
-
-**① 系数 8 与因子 `n` 都是必需的**。`8n·eps` 的量级是「n 次累加的最坏舍入」。
+**① 基准为 `8n·eps`**。这里 n 反映累加规模，eps 取实际实数域的机器精度，8 是本仓采用的余量。它不能替代具体算法的尺度和误差分析。定义见 [scalar.hpp](../../graphics/src/core/scalar.hpp)。
 
 **② 绝不能换成全局常数**（源码注释明确记录过这个错）：
 
@@ -195,34 +161,13 @@ typename ScalarTraits<T>::real_t DefaultTol(int n)
 
 ---
 
-## 5. 错误类型语义（三种，不能混用）
+## 5. 错误类型语义
 
-代码里到处 `throw`，但**抛哪一种是有约定的**。混用会让调用方无法区分
-「我传错了」和「数学上没有解」。
+1. **违反前置条件**。形状或参数不满足要求用 `invalid_argument`。有专门定义域或索引越界约定的，按头文件分别检查 `domain_error` 或 `out_of_range`。
+2. **数值失败**。参数形式合法，但出现主元过小、分解失败、迭代不收敛等情况，按数值契约报告，约定抛异常时用 `runtime_error`。奇异系统可能无解，也可能有多个解。
+3. **未实现或不可达分支**。明确的占位使用 `logic_error`。不能让占位通过充当已实现的证据，也不能用基类匹配代替精确类型检查。
 
-| 异常类型 | 语义 | 触发条件 | 例子 |
-|---|---|---|---|
-| `std::invalid_argument` | **调用方的错**：参数在**语义上**就不合法 | 非方阵、空矩阵、`m < n`（thin QR）、形状不符、行数不匹配 | `"LU: A 必须是方阵"`、`"Cross: 入参必须是两个 3x1 列向量"`、`"QR_Householder: 需要 m >= n (thin QR)"` |
-| `std::runtime_error` | **输入的错**：参数合法但**数值上做不到** | 奇异 / 近奇异 / 非正定 / 迭代不收敛 | `"LU: 主元近奇异 (判据 |p| <= tol)"`、`"cholesky: A 非正定或近奇异"`、`"eig_symmetric: Jacobi 迭代 …"` |
-| `std::logic_error` | **实现的错**（本该永不发生） | 未实现的分支、不可达逻辑 | `"Inverse: RigidTransform 分支未实现"`、`"Inverse: 未覆盖的 MatrixKind"` |
-
-**三条使用规则**：
-
-1. **`invalid_argument` 与 `runtime_error` 的分界是「换个输入能不能成功」**。
-   非方阵换个矩阵就好了（调用方问题）；奇异矩阵说明这组数据无解（输入问题）。
-   **调用方需要区分这两者**：前者是 bug，后者是可预期的失败路径。
-2. **`logic_error` 表示「这不该发生」**。它出现在 `switch` 的 `default` 分支或未实现入口。
-   **生产路径上出现 `logic_error` 就是 bug**，不要 `catch` 它继续跑。
-3. **不拿「空矩阵 / 0×0」当错误码**。`D12` 相关记录明确：
-   `0×0` 走 `invalid_argument` 显式抛，**不返回空矩阵表示失败**
-   （静默返回错误结果是原 `matrix.md` §0.6 的反例 N4 —— 该文件已删，编号解码见本文 §9）。
-
-**必查清单**：每个公开入口至少要有
-- 一条**形状检查**（`invalid_argument`）
-- 一条**数值检查**（`runtime_error`）—— 若该算法有奇异可能
-
-`demo/smoke.cpp` 的 `[A]` 段只保证「能实例化」，**不保证这两条存在**。
-哪条缺失，见 `docs/standard/05-traceability.md` §4 的覆盖表。
+空容器是否有效取决于所做的运算。要求非空的算法遇到空输入应明确拒绝，禁止以空矩阵充当失败码。具体触发条件查头文件，独立失败用例见 [05 §2](05-traceability.md)。
 
 ---
 
@@ -236,22 +181,12 @@ typename ScalarTraits<T>::real_t DefaultTol(int n)
 | **线性映射** | `y = W·x`，`W` 是 m×n |
 | **雅可比** | `J_ij = ∂y_i/∂x_j`，形状 **m×n**（行 = 输出，列 = 输入） |
 | **链式法则** | 自然序 `J_{f∘g} = J_f·J_g`（旧口径是镜像的 `J_g·J_f`） |
-| **标量输出的 J** | **1×n 行**；梯度 = `J^T` 是 n×1，与被微对象同形 |
-| **`Jacobian(f,x)` 填法** | 一次 sweep 填**第 j 列** |
+| **实标量输出的 J** | 1×n 行，实欧氏梯度为 J^T，形状 n×1 |
+| **前向微分** | 用第 j 个坐标方向播种时得到雅可比第 j 列 |
 
-**三个由它派生的硬约束**：
+检查形状须逐维比较。旋转向量用 3×1 列，叉乘对应的反对称矩阵为 3×3。向量到叉乘矩阵的映射保持线性，不能隐含归一化。
 
-1. **形状契约必须逐维比，不能只比一个维度**。
-   历史 bug：`Apply` 的形状检查写成 `A.Cols() != f.Cols()`，在列向量下**退化成恒真**，
-   导致越界读。**必须 `Rows()` 与 `Cols()` 都比**（1×1 广播除外）。
-2. **`so3.hpp` 的入参出参一律 3×1 列向量**，形状不对 `throw invalid_argument`，
-   **不静默接受**。`Hat` 绝不归一化（`hat(λu) = λ·hat(u)` 是线性的，θ 要乘在外面）。
-3. **转置 = 伴随，不是改行列布局**。
-   `A^T` 的定义是 `⟨A^T u, v⟩ = ⟨u, A v⟩`。换度量后是 `G⁻¹A^T G`。
-   梯度上冒转置的原因是：按雅可比定义 `df` 是 **1×n 行**，
-   把梯度写成列 `∇f = (df)^T` **本身就付了一次转置** —— 与布局约定无关。
-
-**`det J = 1` 不够、`J` 对称也不够**：只有 `J` **正交**时 `J^{-T} = J` 才无感。
+标准实内积下伴随为转置，标准复内积下为共轭转置。定义域与值域的度量分别为 G、H 时，伴随为 G^(-1) A^H H，其中 A^H 表示共轭转置。实可逆方阵满足 J^(-T) = J 当且仅当 J 正交，单凭对称或行列式为 1 无法推出。
 
 ---
 
@@ -259,22 +194,13 @@ typename ScalarTraits<T>::real_t DefaultTol(int n)
 
 呼应 `docs/standard/02-redlines.md` 红线 #1 与 #5。这一节是**编译期**约束，不是运行期。
 
-### 7.1 `real_t` 与 `T` 不能直接相乘
+### 7.1 标量转换
 
-```cpp
-// 错：real_t * T 没有定义
-// 对：
-ScalarTraits<T>::fromReal(x) * y
-```
+泛型运算通过标量特征把实系数提升到目标域。不要假定混合乘法、零值构造和嵌套类型的隐式转换都存在。
 
-`Dual<Complex>` 的字面量必须是 `DC(C(0,0), C(0,0))`，不能写 `0.0`。
+### 7.2 随机填充
 
-### 7.2 随机填充需要单列特化
-
-`RandFill<Dual<Complex<U>>>` **必须单列一条**，不能复用 `RandFill<Dual<U>>`。
-原因（`demo/common.hpp:88-92` 实测记录）：那里写 `static_cast<U>(a)`，
-`U = Complex<U'>` 时 **`Complex` 没有单参构造**，报
-`no matching conversion for static_cast from 'double' to 'Complex<double>'`。
+对支持的嵌套域分别验证值、导数及实虚分量。复数上的对偶数需要单独处理构造，实数域的填充通过不能证明嵌套域可用。
 
 ### 7.3 D16：四元数封死
 
@@ -285,14 +211,9 @@ ScalarTraits<T>::fromReal(x) * y
   且会让 `so(3)` 反向依赖 `quat`。**别来"去重"。**
 - **demo 层不受此约束**（`demo/linalg/so3.cpp` 的 `[F]` 段就用四元数对拍 `Cross`）。
 
-### 7.4 `Matrix` 的运算符限制（写模板时会撞上）
+### 7.4 矩阵运算
 
-| 表达式 | 有吗 |
-|---|---|
-| `Matrix * T` | ✅（成员重载） |
-| `T * Matrix` | ❌ |
-| `Matrix / T` | ❌（只有 `cwiseDivision`） |
-| `Matrix += Matrix` | ✅（只有 `+=`） |
+以 [matrix.hpp](../../graphics/src/core/matrix.hpp) 声明为准。左右乘与逐元素运算分别实例化，不能假定反向重载自动存在。
 
 ---
 
@@ -304,12 +225,9 @@ ScalarTraits<T>::fromReal(x) * y
 - [ ] **数值检查** → `runtime_error`（若算法有奇异可能；§3.1 推论）
 - [ ] **容差是参数**，不是内部魔数（§3.2；`§10.8①` 不写 `1e-9` 这类魔数）
 - [ ] **比较走 `abs2`**，共轭走 `conj`（§2 D7）
-- [ ] **实复零分支**：`double` / `Complex<double>` 各实例化一次（`docs/standard/02-redlines.md` §1 第 1 条）
-- [ ] **`Dual<Complex>` 也实例化**（泛型域最后一格，最易漏）
-- [ ] **`smoke.cpp` 补两处**：`EntryTable` 一行 + `GateCount()` 一行 + `kEntryCount` 计数
-      （三处，漏一处闸门静默失效）
+- [ ] **实复零分支**。按声明支持的域分别实例化，支持嵌套域时检查复数上的对偶数
+- [ ] 按 [05 §1](05-traceability.md) 同步烟测登记与计数
 - [ ] **对应 ctest 补真判据**（不是「断言它 throw」的占位）
-- [ ] **`docs/standard/05-traceability.md` 的接口表补一行**
 
 ---
 
@@ -337,7 +255,7 @@ ScalarTraits<T>::fromReal(x) * y
 ## 10. 一句话记法
 
 > **标量层不管，算法层必管；容差是参数不是常数；比大小走 `abs2`，比相等要分槽；
-> 抛异常先问「换个输入能不能成功」；形状逐维比，向量是列；傅里叶的 `i` 方向不许统一。**
+> 抛异常区分前置条件、数值失败与占位；形状逐维比，向量是列；傅里叶的 `i` 方向不许统一。**
 
 ---
 
@@ -355,7 +273,7 @@ ScalarTraits<T>::fromReal(x) * y
 | 循环卷积 | `FFT(x ⊛ y)_k = X_k * Y_k`，**无附加因子** |
 | Parseval | `sum_n |x_n|^2 = (1/N) * sum_k |X_k|^2`，**带 1/N** |
 
-**为什么选这个**：它就是 `np.fft.fft` / `np.fft.ifft` 的口径，`pyapps` 侧的对照脚本零适配。
+**为什么选这个**：它就是 `np.fft.fft` / `np.fft.ifft` 的口径，独立对照无需额外归一化。
 代价是 `1/N` 出现在**两处**（IFFT 与 Parseval），必须同时正确 —— 写错的症状是「差整数倍」，
 在 `N = 2^k` 下非常好抓。
 
@@ -366,7 +284,7 @@ ScalarTraits<T>::fromReal(x) * y
 
 ```
 phi_X(t) = E[exp(i*t*X)]        ← 注意是 +i，不是 -i
-phi_{X+Y} = phi_X * phi_Y       ← 卷积定理的概率版
+X,Y 独立时 phi_{X+Y} = phi_X * phi_Y       ← 卷积定理的概率版
 phi^{(k)}(0) = i^k * E[X^k]     ← 矩由原点导数给出
 N(mu, sigma^2): phi(t) = exp(i*mu*t - sigma^2*t^2/2)
 ```
@@ -399,7 +317,7 @@ phi_X(2*pi*xi) = P(-xi)                 ← 特征函数 = 傅里叶变换取负
 | DFT vs FFT 逐点 | radix-2 位反转、蝶形 | **同族**，只抓实现错 |
 | `Convolve` 三路对拍：时域直接 / 频域乘法 / **循环矩阵乘** | 补零长度、卷积定义 | **跨模块**（第三路复用 `linalg`），最强 |
 | Parseval 带 `1/N` | 归一化口径 | 独立于实现路径 |
-| 高斯不动点 | 符号方向、缩放 | **外部解析真值**，唯一不靠自洽 |
+| 高斯不动点 | 缩放和采样误差。正负号用偏移脉冲另验 | **外部解析真值**，唯一不靠自洽 |
 
 **⚠ 高斯不动点在 DFT 上只是近似，不是恒等式。**
 `exp(-pi*x^2)` 是**连续**傅里叶变换的不动点；离散化要过采样与周期化（Poisson 求和），
@@ -481,10 +399,4 @@ phi_X(2*pi*xi) = P(-xi)                 ← 特征函数 = 傅里叶变换取负
 
 ### 12.6 回填记录（2026-11-18）
 
-回填前实测：`Aᴴ` 28 / `A^H` 12、`Qᴴ` 13 / `Q^H` 9、`Aᵀ` 15 / `A^T` 3、`n×n` 32 / `n x n` 7、`Σ` 71 / `sum_` 21 ——
-两个方向都有，说明此前无规则可依，不是"某次写错"。
-
-已批量替换 **53 个源文件**（`graphics/src/` + `graphics/demo/`），含 `CMakeLists.txt` 注释里的 `→` 与 `m×n`。
-复查后剩余的非中文非 ASCII 字符只有 §12.1 的保留清单：希腊字母、`∂ ∇ ∫ ∧ ∘ · ⊛ ∐`、矩阵括号 `⎡⎤⎣⎢⎥⎦`、结构符与圈号。
-
-验证：编译 0 告警；`ctest` 19/20 —— `ode` 的 6 条 `EXPECT_EXACT_THROW` 是**既有红灯**（`ode.hpp` 已实现，占位判据按设计要求变红），与本规则无关。
+[当月日志](../logs/2026-11.md) 记录了载体规则和此前的符号混用。后续回填涉及 53 个源文件，包含构建文件注释。当前构建结果见 [进度](../status/progress.md)。

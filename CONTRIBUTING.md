@@ -29,7 +29,7 @@ uv sync                              # Python 库
 第 3 条是硬门槛。理由与事故案例 → `docs/standard/03-test-standard.md`（注入规程）、
 `docs/runbook/pitfalls.md`。
 
-Python 侧：`uv run pytest` 必须通过。
+涉及 Python 验收时运行 `uv run pytest`，明确记录测试范围。退出码 5 表示没有收集到用例，不计为通过。纯 C++ 工作不依赖未建立的 Python 测试。
 
 ---
 
@@ -42,16 +42,20 @@ Python 侧：`uv run pytest` 必须通过。
 
 ---
 
-## 4. 改文档要同步的几处
+## 4. 根据事实变化选择要改的文件
 
-| 改了什么 | 必须同步 |
+**默认只改源码、测试和必要的构建注册。** 改接口时，头文件负责签名、适用范围、异常及公式，测试负责判据编号、具体阈值、边界和注入记录。新增一个重载、修改循环、增加测试输入都不要求重写手册。
+
+| 发生的变化 | 写在哪里 |
 |---|---|
-| `docs/standard/` 任一章 | `docs/INDEX.md` §4 真源表、`docs/context/agent-context.md`、`docs/logs/<YYYY-MM>.md` 记一行 |
-| 任何文件的**增删或改名** | `docs/INDEX.md` §1 两轴表（文档）；`README.md` §目录关系（`graphics/` 逐文件表） |
-| **口径**变化（推翻旧说法 / 改判据 / 改契约） | `docs/logs/<YYYY-MM>.md` 一行制 + 对应真源文件 |
-| 文档大改之后 | 过一遍 `docs/runbook/doc-checkup.md` |
+| 模块新增、改名、职责迁移 | `README.md` 目录。场景归属判断也变了才修改 `math-to-code.md` §6 |
+| 全库约束、架构、验收方法改变 | 只改对应标准。场景的独立真值或通过条件改变才改 `closure-spec.md` |
+| 外部数据语义或兼容性改变 | `docs/design/ue5-pipeline.md`。按架构规则记取舍与兼容边界 |
+| 实测结论或阻塞改变 | 覆盖 `docs/status/progress.md` 对应条目。目标和任务范围改变时由用户决定更新 `NOW.md` |
+| 文档新增、改名、职责迁移 | `docs/INDEX.md` §1 和受影响的引用。只有入口或归属变化才同步 §4 及 `docs/context/agent-context.md` |
+| 推翻口径、纠错、关键实测或踩坑 | `docs/logs/<YYYY-MM>.md` 一行，指向真源。旧日志保持原样 |
 
-> `docs/logs/` 里的旧路径不许改 —— 那是当时的真实状态。
+大改后按 [体检清单](docs/runbook/doc-checkup.md) 复核。普通文案调整不触发全仓刷新。
 
 ---
 
@@ -73,4 +77,4 @@ Python 侧：`uv run pytest` 必须通过。
 | 数值契约（除零、容差、错误类型、布局、傅里叶约定） | `docs/standard/01-numerics.md` |
 | 架构红线与已定决策 | `docs/standard/02-redlines.md` §0 |
 | 测试标准与用例写法 | `docs/standard/03-test-standard.md` / `04-test-writing.md` |
-| 接口 ↔ 用例映射 | `docs/standard/05-traceability.md` |
+| 从能力追到测试证据 | `docs/standard/05-traceability.md` |

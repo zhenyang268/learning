@@ -6,10 +6,13 @@
 > （`docs/reference/method-selection.md` §0.1）。学习侧深度在 `notebook/LEARNING.md`，两套不互相要求。
 > **角色边界**：agent 不主动写实现代码（`src/` 的 `.hpp` / `.cpp`、演示 `.py`），除非用户当次明确要求。职责是设计契约（骨架 / 注释规格）、验收阈值、代码审查、文档、排期。「要动手不要只给建议」指文档与工程决策要落地，不是去写代码。
 >
+> **执行和验收**　在目标仓先用 `git status --short` 和目标文件的差异确认已有改动，只改本次相关部分。查错先复现或给出可区分原因的观测，审查按影响列出位置、触发条件与后果。文档核对路径和引用，代码或测试按对应契约验证。汇报写明改了什么、实际跑了什么、结果和未验证项。骨架按预期抛错只能证明占位行为，不能算算法通过。
+>
 > **读法**：本文件每次会话自动加载，是项目规则的唯一预读入口；开场不要先读 `docs/INDEX.md`、`NOW.md` 或日志。其余文档由任务触发，一次读一两份：
 >
 > | 在做的事 | 读 |
 > |---|---|
+> | 从新公式或场景找扩展位置 | `docs/reference/math-to-code.md` §6、`README.md` §目录关系 |
 > | 出骨架、审查实现、改 `src/` | §四，再 `docs/standard/01-numerics.md`、`02-redlines.md` |
 > | 写或改测试、判断测够了没 | `docs/standard/03-test-standard.md`、`04-test-writing.md`、`05-traceability.md` |
 > | 写某交付物的验收规格 | `docs/reference/closure-spec.md`、`math-to-code.md` §3.1 |
@@ -27,11 +30,12 @@
 
 **唯一地图 → `docs/INDEX.md`**（作用 × 维护纪律、按任务选入口、全仓真源分工、冲突优先级）。
 **同一条事实只在一个文件里定义**，别处只引用。
+**维护边界**：文档写职责、标准、可复核事实和场景验收。接口签名、逐参数契约和局部公式归头文件；具体断言、阈值与注入记录归用例。日常改动优先只改源码和用例。只有实测结论改变才更新 `progress.md`，稳定文档按 `CONTRIBUTING.md` §4 的事实变化触发。
 
 | 作用 | 文件 | 只许写 |
 |---|---|---|
 | **写对** | `docs/standard/`（01–05）、`docs/design/`、`docs/reference/`、`docs/runbook/`、`docs/context/`、根 `README` / `CONTRIBUTING` | 「是什么」。**禁写**下一步、阶段、月份、时间表、进度 |
-| **对标岗位** | `docs/career/roles.md`、`docs/career/interview.md` | 岗位要求与证据形态 |
+| **对标岗位** | `docs/career/roles.md`、`docs/career/interview.md`、`docs/career/market-sample.md` | 岗位要求与证据形态 |
 | **上报进度** | `NOW.md`、`docs/status/progress.md`、`docs/status/readiness.md`、`docs/status/doc-register.md` | 状态（带实测日期）+ 判据 + 阻塞关系；不写先后 |
 | **历史** | `docs/logs/<YYYY-MM>.md`、`CHANGELOG.md` | append-only，不改旧条目 |
 
@@ -65,7 +69,7 @@ ctest --test-dir graphics/build --output-on-failure
 - 笔记代号（`B1` / `E1` / `de1` / `lie1`）与 `§NN.N` 属 `notebook` 仓，本仓不用，读到按「已迁出」处理。
 - `L0`–`L5`、十段表 已废弃（学习侧掌握度旧标尺，只在旧日志里出现，**无对照表**）。
 - `V1.1`–`V6.4` 已废弃，只为读懂旧日志（对照表 `docs/standard/02-redlines.md` §4）。
-- `Gate A/B/C` = `docs/status/progress.md` 的小项目门槛。
+- `Gate A/B/C/D` = `docs/status/progress.md` 的小项目门槛。
 
 ---
 
@@ -106,7 +110,7 @@ ctest --test-dir graphics/build --output-on-failure
 **`demo/**/*.cpp`**：先写判据清单与「段｜阈值｜病态输入｜专抓什么错」边界表；
 段号用 `[A]`–`[F]` 真判据、`[G]` 契约、`[P]` 占位。`[P]` 只用于实现后应正常返回的入口，
 用 `EXPECT_EXACT_THROW(..., std::logic_error)`，实现后应变红；`[G]` 异常精确到子类，不得为变绿改宽。
-注册用 `graphics_add_gtest`；新增公开入口同步 `smoke.cpp` 三处与 `05-traceability.md` §1。
+注册用 `graphics_add_gtest`；新增公开入口按 `05-traceability.md` §1 同步 `smoke.cpp` 三处和专项用例，不在文档逐项登记。
 
 **不要给实现体或编造阈值。** 阈值必须能追到 `01-numerics.md` 或实测记录，写不出量级理由就别写。
 
@@ -167,5 +171,5 @@ ctest --test-dir graphics/build --output-on-failure
 
 ## 十一、习惯（提醒，不是规定）
 
-- 默认只输出被要求的代码；若最小例子或验证代码能消除关键歧义、证明行为或防止回归，可主动补充并说明其作用。
+- 只有当次明确要求实现时才写实现。审查、设计和排错可以给复现输入、预期结果及验证命令，遵守开头的角色边界。
 - **演示归 `learning-web`**（交互、多页、系列讲解都在那边）；`learning-todo/anim` 只做**单概念三维**可视化（如立方体拆四面体），不做系列、不用静态截图。
