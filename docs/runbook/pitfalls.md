@@ -188,4 +188,6 @@ Matrix<Dual<T>> LocalDeriv(const Matrix<Dual<T>>& A, FunctionType f) {
   渲染器按行切分，跨行块被截成「未闭合的 `$`」⇒ 报
   `parse error: katex cannot use function '$' at position N`，**后面的公式也跟着不显示**。
   ⇒ 聊天回复里**只用单行行内 `$…$`**，一条公式一行；并列式子拆成两行，不要用 `\qquad` 硬塞。
-  细则在 `AGENTS.md` §五 的「聊天回复的渲染坑」。
+  细则在用户级 `CODEBUDDY.md`「表达」段。**2026-11-17 更正**：browser server 面板上
+  独占一行的 `$$…$$` 块是**可用**的（同次会话的展开式渲染成功），失效的是**行内 `$…$`**
+  （八种写法全原文）。所以"`$$` 不可用"只在终端 TUI 成立，两套宿主规则分开记。
