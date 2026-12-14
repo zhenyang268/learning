@@ -11,7 +11,7 @@
 | 你是谁 / 要干什么 | 先读 |
 |---|---|
 | **人**，第一次看这个仓 | `README.md` |
-| **agent**，新会话开场 | `AGENTS.md` →（需要时）`docs/context/agent-context.md` |
+| **agent**，新会话开场 | `AGENTS.md` →（换工具 / 换机器时才）`docs/context/agent-context.md` |
 | **任何人**，要找某个具体文档 | 本文件 §1 |
 
 ---
@@ -20,7 +20,7 @@
 
 **轴一 = 作用**（这份文档服务哪件事）；**轴二 = 维护纪律**（决定腐化速度与更新触发）。
 主仓只做 graphics 工程，所以作用只有四种：**写对 / 对标岗位 / 上报进度 / 记录历史**。
-数学学习与整体规划不在本仓（分别在 `notebook` 与 `learning-todo`）。
+数学学习内容与整体规划不在本仓（内容在 `learning-web`，方法在 `notebook/LEARNING.md`，规划在 `learning-todo`）。
 
 | 作用 | 文件 | 主要读者 | 维护纪律 |
 |---|---|---|---|
@@ -33,7 +33,7 @@
 | **对标岗位**<br>Scope / Requirements | `docs/career/roles.md`（岗位 → 载体 / 缺口）<br>`docs/career/market-sample.md`（20 条 JD 抽样）<br>`docs/career/interview.md`（做出来怎么讲） | 人 | 稳定。岗位要求变了才改 |
 | **上报进度**<br>Roadmap / STATUS | `NOW.md`（滚动）<br>`docs/status/progress.md`<br>`docs/status/readiness.md`<br>`docs/status/doc-register.md` | 人 + agent（进度检查） | **会腐化，各有触发条件**（见 §3）。这类是唯一需要主动维护的 |
 | **历史**<br>Changelog / Postmortem | `CHANGELOG.md`<br>`docs/logs/<YYYY-MM>.md`（**2026-10-31 起一行制**）<br>`docs/logs/dev-progress-status-2026-10-15.md` | 人 | **append-only，最新在上，不改旧条目** |
-| **Onboarding**<br>Context pack | `docs/context/agent-context.md` | agent（换工具 / 换机器） | 稳定。**只聚合跨会话必需项** |
+| **Onboarding**<br>Context pack | `docs/context/agent-context.md` | agent（换工具 / 换机器） | 稳定。**工具接入 + 真源地图**；用户画像与讲解标准在云端 `learning`（不在 git） |
 | **合规**<br>NOTICE | `THIRD_PARTY.md`（GPL-3.0-or-later；vendored 清单 + 禁入清单）、`LICENSE` | 人 + agent | 加依赖时更新；引第三方前先查许可 |
 | **文档治理** | `docs/runbook/doc-checkup.md` | 人 + agent | 低频。大改文档后或触犯某条才跑 |
 | **兄弟仓（不属本仓）** | `notebook/`、`learning-todo/`、`learning-viz/`、`learning-web/`、`learning-408/`、`learning-benchmark/` | 人 | 各自仓内维护；**只能用绝对路径访问** |
@@ -56,7 +56,7 @@
 | 什么算「做到了」 | `docs/status/readiness.md` | `docs/status/progress.md` |
 | 做出来怎么讲 / 面试会被问什么 | `docs/career/interview.md` | `docs/reference/method-selection.md` |
 | git 出问题 / 要跑危险命令 | `docs/runbook/env-git.md` §三 | — |
-| 新会话 / 换工具 / 换机器 | `docs/context/agent-context.md` | — |
+| 换工具 / 换机器（新会话不必） | `docs/context/agent-context.md` | — |
 | 大改文档之后 | `docs/runbook/doc-checkup.md` | 本文件 §1 |
 | 找人读得懂的项目说明 | `README.md` | `docs/reference/math-to-code.md` |
 
@@ -67,7 +67,7 @@
 **纪律的真源在 `AGENTS.md` §一「文档四类」**（写对 / 对标岗位 / 上报进度 / 历史，
 各自的允许内容与禁止事项）。本节**不重复**，只补三条表格里没写的：
 
-- **主仓边界**：不承载数学学习与整体规划（→ `notebook` / `learning-todo`）。
+- **主仓边界**：不承载数学学习与整体规划（内容 → `learning-web`，方法 → `notebook/LEARNING.md`，规划 → `learning-todo`）。
   对它们的引用只写仓名，**不写绝对路径**，也不要求主仓文档能跳转过去。
 - **改名或增删文件** → 改本文件 §1；**不改 `docs/logs/` 里的旧路径**（那是当时的真实状态）。
 - **迁移 / 重组** → 搬家用一个提交（`git mv`），改内容用另一个提交；两者混在一起历史不可读。

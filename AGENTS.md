@@ -4,7 +4,22 @@
 > `graphics/` 的工程目标是写对 / 对标岗位 / 上报进度；数学学习与整体规划在 `notebook` / `learning-todo`，不在本文件复制其方法。
 > **本仓的数学口径是工程数学**：能判类型 / 选算法 / 会验证就够，**不要求证明与手求解**
 > （`docs/reference/method-selection.md` §0.1）。学习侧深度在 `notebook/LEARNING.md`，两套不互相要求。
-> 展开内容按需读 `docs/INDEX.md`，不要一次全读。
+> **角色边界**：agent 不主动写实现代码（`src/` 的 `.hpp` / `.cpp`、演示 `.py`），除非用户当次明确要求。职责是设计契约（骨架 / 注释规格）、验收阈值、代码审查、文档、排期。「要动手不要只给建议」指文档与工程决策要落地，不是去写代码。
+>
+> **读法**：本文件每次会话自动加载，是项目规则的唯一预读入口；开场不要先读 `docs/INDEX.md`、`NOW.md` 或日志。其余文档由任务触发，一次读一两份：
+>
+> | 在做的事 | 读 |
+> |---|---|
+> | 出骨架、审查实现、改 `src/` | §四，再 `docs/standard/01-numerics.md`、`02-redlines.md` |
+> | 写或改测试、判断测够了没 | `docs/standard/03-test-standard.md`、`04-test-writing.md`、`05-traceability.md` |
+> | 写某交付物的验收规格 | `docs/reference/closure-spec.md`、`math-to-code.md` §3.1 |
+> | 定架构、选算法 | `02-redlines.md` §0.0、`docs/reference/method-selection.md` |
+> | 核对或更新进度 | `docs/status/progress.md`（实测后覆盖） |
+> | 增删或改名文档、改文档结构 | `docs/INDEX.md`、`CONTRIBUTING.md` §4 |
+> | git 出事、跑危险命令 | `docs/runbook/env-git.md` |
+> | 结果不对、查不出原因 | `docs/runbook/pitfalls.md` |
+>
+> `docs/INDEX.md` 是完整版地图（含真源分工、冲突优先级），改文档结构时才读。
 
 ---
 
@@ -20,7 +35,7 @@
 | **上报进度** | `NOW.md`、`docs/status/progress.md`、`docs/status/readiness.md`、`docs/status/doc-register.md` | 状态（带实测日期）+ 判据 + 阻塞关系；不写先后 |
 | **历史** | `docs/logs/<YYYY-MM>.md`、`CHANGELOG.md` | append-only，不改旧条目 |
 
-- `NOW.md` 是**唯一**写「**本期**接下来做什么」的文件：**1–2 个月一版**（按阶段推进，不写日历），过期整篇重写。**长期版本先后 / 候选扩展 / 深浅 → `learning-todo` 仓 `version.md`**（跨仓规划，不在本仓）。
+- `NOW.md` 是**唯一**写「**本期**接下来做什么」的文件：**1–2 个月一版**（按阶段推进，不写日历），过期整篇重写。**长期版本先后 / 候选扩展 / 深浅 → `learning-todo` 仓 `version.md`**（跨仓规划，不在本仓）。**读者是人**：`NOW.md` 是用户抽出来给人看的规划文档，agent 只在用户要求时改它（如状态列纠错），不按 agent 的加载成本瘦身或重组。
 - **「阶段」只允许是能力里程碑**（有判据、可打勾、可验收）；**日历排期**（第几周做哪步）仍然禁止。
 - 日志一行制：`- YYYY-MM-DD ｜ 做了什么 / 为什么 ｜ → 真源`。只写踩坑、推翻口径、实测数字、更正；不写过程与流水账。
 - 三条禁令：**不建时间排期型的大阶段计划**（周次表、读书表、扇面清单；**能力阶段不算**）；**不做周期性整理**（除非触发 `docs/runbook/doc-checkup.md` 或用户明确要求）；**旧路径不留跳转页**（删前先确认它是否兼任契约真源 —— 「看起来是计划」≠「只有计划」）。
