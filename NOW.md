@@ -77,8 +77,8 @@ A 与 B **无依赖，可并行**。判据范式 → `docs/reference/math-to-cod
 | ① 值 | 存**一点**的数据：数、向量、矩阵、张量 | `core/`（`Matrix`、`Complex`、`ScalarTraits`、`Tensor` 已实现） | — |
 | ② 稠密代数 | 解方程、分解、特征值、指数 | `linalg/` 齐全（LU / QR / SVD / eigen / cholesky / expm / inverse） | — |
 | ③ 微分 | 一个方向上的导数、雅可比、反向图 | `autodiff/` 齐全（`Dual`、`Jacobian`、`grad_graph`） | — |
-| ④ 变换与分布 | FFT / 卷积 / 特征函数 / 采样 | `math/` 下 `fourier`、`series`、`special`、`prob` **只有骨架（全 throw）** | 填实现 + ctest |
-| ⑤ **离散化** | 把连续的方程变成 `A u = b`：网格、自由度编号、装配、边界 | **完全没有** | `grid.hpp` + `sparse.hpp`(CSR) + `assemble.hpp` |
+| ④ 变换与分布 | FFT / 卷积 / 特征函数 / 采样 | `fourier` 已写但**编不过**；`series` 只落地一半；`special` / `prob` 仍全 `throw`（2026-12-08） | 修编译 + 填实现 + ctest |
+| ⑤ **离散化** | 把连续的方程变成 `A u = b`：网格、自由度编号、装配、边界 | **只有骨架**（`grid` / `sparse` / `assemble` 全 `throw`） | 填实现 + ctest |
 | ⑥ 求解与产物 | 迭代解、写成文件 | 直接解有（LU/Cholesky）；输出只有**契约**没有代码 | `cg.hpp` + `io/npy.hpp` |
 
 ### 0.5 三个词，解释为什么会有割裂感
@@ -124,12 +124,12 @@ A 与 B **无依赖，可并行**。判据范式 → `docs/reference/math-to-cod
 
 | # | 交付物 | 阶段 | 前置 | 状态 |
 |---|---|---|---|---|
-| 1 | `math/grid.hpp` 结构化网格（1D / 2D） | B | — | 未开始 |
-| 2 | `linalg/sparse.hpp` CSR + SpMV | B | — | 未开始 |
-| 3 | `math/assemble.hpp` P1 拉普拉斯 + Dirichlet | B | 1、2 | 未开始 |
-| 4 | `linalg/cg.hpp` 共轭梯度 | B | — | 未开始 |
-| 5 | `io/npy.hpp` 产物落盘 | B | — | 未开始 |
-| 6 | `math/` 四件填实现（fourier / series / special / prob） | — | — | 骨架，36 处待实现 |
+| 1 | `math/grid.hpp` 结构化网格（1D / 2D） | B | — | 骨架（全 `throw`） |
+| 2 | `linalg/sparse.hpp` CSR + SpMV | B | — | 骨架（全 `throw`） |
+| 3 | `math/assemble.hpp` P1 拉普拉斯 + Dirichlet | B | 1、2 | 骨架（全 `throw`） |
+| 4 | `linalg/cg.hpp` 共轭梯度 | B | — | 骨架（全 `throw`） |
+| 5 | `io/npy.hpp` 产物落盘 | B | — | 骨架（全 `throw`） |
+| 6 | `math/` 四件填实现（fourier / series / special / prob） | — | — | 部分落地（2026-12-08 实测） |
 | **6b** | **统计推断**（并入 `prob.hpp`）：`SampleStats` / `NormalCI` / `MonteCarloIntegrate` / `Coverage` | ④ | 6 的 `prob` 部分 | 未开始 |
 
 
