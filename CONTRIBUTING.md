@@ -47,7 +47,7 @@ Python 侧：`uv run pytest` 必须通过。
 | 改了什么 | 必须同步 |
 |---|---|
 | `docs/standard/` 任一章 | `docs/INDEX.md` §4 真源表、`docs/context/agent-context.md`、`docs/logs/<YYYY-MM>.md` 记一行 |
-| 任何文件的**增删或改名** | `docs/INDEX.md` §1 两轴表 |
+| 任何文件的**增删或改名** | `docs/INDEX.md` §1 两轴表（文档）；`README.md` §目录关系（`graphics/` 逐文件表） |
 | **口径**变化（推翻旧说法 / 改判据 / 改契约） | `docs/logs/<YYYY-MM>.md` 一行制 + 对应真源文件 |
 | 文档大改之后 | 过一遍 `docs/runbook/doc-checkup.md` |
 
