@@ -6,7 +6,7 @@
 > **本文件不重复别处**：判据与场景 → `docs/reference/closure-spec.md`；接口契约 → 各头文件；
 > 测试门禁 → `docs/standard/03-test-standard.md`；数值契约 → `01-numerics.md`；实测状态 → `docs/status/progress.md`。
 
-**本期基线（实测 2026-12-14，源码 `df4c8e8`）**：`src/` 34 个头 = ✅ 20 · ◐ 4 · ⬜ 10（`throw("待实现")` 92 处）；
+**本期基线（实测 2026-12-14，源码 `df4c8e8`）**：`src/` 32 个头 = ✅ 18 · ◐ 4 · ⬜ 10（`throw("待实现")` 92 处）；
 CTest 20 个注册程序 19 通过 / 1 失败（ODE 6 条占位）；`demo/` 缺 13 个专项用例。**树的进度看 §2，设计基线看 [README §目录关系](README.md#目录关系)。**
 
 ---
@@ -104,7 +104,7 @@ CTest 20 个注册程序 19 通过 / 1 失败（ODE 6 条占位）；`demo/` 缺
 
 ## 2. 本期执行（纯文件树）
 
-**这一节就是一棵树**：文件是枝，接口是叶，状态标在叶子上。**填它就是改状态**——不写「先做哪个」，顺序由自己定；树长满即本期结束。词汇与符号见 §2.4。状态：✅ 已通过 · ◐ 部分实现 · ⬜ 骨架（头在、全 `throw`） · ❌ 未建；括号里是该文件的公开入口，判据一键跳 [closure-spec](docs/reference/closure-spec.md)。
+**这一节就是一棵树**：文件是枝，状态标在枝上。**填它就是改状态**——不写「先做哪个」，顺序由自己定；树长满即本期结束。词汇与符号见 §2.4。状态：✅ 已通过 · ◐ 部分实现 · ⬜ 骨架（头在、全 `throw`） · ❌ 未建；判据见 [closure-spec](docs/reference/closure-spec.md)。
 
 ### 2.1 源码树（`graphics/src/`）
 
@@ -112,62 +112,56 @@ CTest 20 个注册程序 19 通过 / 1 失败（ODE 6 条占位）；`demo/` 缺
 graphics/src/
 ├── core/                          ① 数据：数、矩阵、张量
 │   ├── common.hpp                 ✅  容差常量 / 公共小工具
-│   ├── scalar.hpp                 ✅  Scalar 概念 / ScalarTraits / DefaultTol
-│   ├── scalar_traits.hpp          ✅  ScalarTraits 前向声明（只一行）
-│   ├── complex.hpp                ✅  Complex<T>（自实现，Smith 除法）
-│   ├── matrix.hpp                 ✅  Matrix<T> 哑容器
-│   └── tensor.hpp                 ✅  Tensor / TensorView（24 入口，148 项）
+│   ├── scalar.hpp                 ✅  标量域、标量能力和默认容差
+│   ├── scalar_traits.hpp          ✅  ScalarTraits 前向声明
+│   ├── complex.hpp                ✅  复数（自实现，Smith 除法）
+│   ├── matrix.hpp                 ✅  矩阵哑容器
+│   └── tensor.hpp                 ✅  张量 / 张量视图（148 项检查通过）
 │
 ├── linalg/                        ② 稠密代数 · ⑤ 存储 · ⑥ 迭代解
-│   ├── solve.hpp                  ✅  LU / Solve / SwapRow / SwapMultipliers
-│   ├── cholesky.hpp               ✅  cholesky / cholesky_solve
-│   ├── qr.hpp                     ✅  QR_Householder / QR_givens / QR_Shimit
-│   ├── svd.hpp                    ✅  svd
-│   ├── eigen.hpp                  ✅  eig / eig_symmetric / jacobi_rotation
-│   ├── expm.hpp                   ✅  expm / expm_pade
-│   ├── inverse.hpp                ✅  Classify / is_* / *_inverse / Inverse
-│   ├── operator.hpp               ✅  Dot / Abs2
-│   ├── so3.hpp                    ✅  Cross / Hat / Vee
-│   ├── sparse.hpp                 ⬜  CSR<T> / FromDense / ToDense / Multiply / NumNonzeros
-│   └── cg.hpp                     ⬜  CGResult / CG(apply, b, tol, maxIter)
+│   ├── solve.hpp                  ✅  LU 分解与线性求解
+│   ├── cholesky.hpp               ✅  正定 Cholesky 分解与求解
+│   ├── qr.hpp                     ✅  QR 分解（三条路径）
+│   ├── svd.hpp                    ✅  奇异值分解
+│   ├── eigen.hpp                  ✅  对称 / Hermitian 特征分解
+│   ├── expm.hpp                   ✅  矩阵指数（两条路线）
+│   ├── inverse.hpp                ✅  结构判别与按结构求逆
+│   ├── operator.hpp               ✅  内积 / 范数基础
+│   ├── so3.hpp                    ✅  so(3) 旋转代数
+│   ├── sparse.hpp                 ⬜  稀疏存储与矩阵乘向量（骨架）
+│   └── cg.hpp                     ⬜  共轭梯度迭代（骨架）
 │
 ├── autodiff/                      ③ 微分
-│   ├── dual.hpp                   ◐  Dual<T> 一阶已实现；Dual<Dual> 二阶入口未加
-│   ├── dual_matrix.hpp            ✅  Apply / Derive / LocalDeriv / Jacobian
-│   └── grad_graph.hpp             ✅  GradGraph / ComputationGraph / 反向（部分节点未接入）
+│   ├── dual.hpp                   ◐  对偶数：一阶已实现，二阶入口未加
+│   ├── dual_matrix.hpp            ✅  矩阵微分与雅可比
+│   └── grad_graph.hpp             ✅  计算图与反向传播（部分节点未接入）
 │
 ├── math/                          ④ 变换与分布 · ⑤ 离散化 · 阶段 A / D
-│   ├── fourier.hpp                ◐  DFT / FFT / IFFT / Frequencies / CircularConvolve /
-│   │                              LinearConvolve / NextPowerOfTwo
-│   ├── series.hpp                 ◐  FourierCoefficients / Reconstruct
-│   ├── special.hpp                ⬜  Erf / Erfc / NormalPdf / NormalCdf / NormalQuantile
-│   ├── prob.hpp                   ⬜  GaussianCharacteristicFunction / EmpiricalCharacteristicFunction /
-│   │                              CharacteristicFunctionFromPmf / BoxMuller / SampleStatsOf /
-│   │                              NormalCI / MonteCarloIntegrate / Coverage
-│   ├── ode.hpp                    ◐  EulerStep / RK4Step / Integrate / SymplecticEulerStep /
-│   │                              VerletStep / IntegratePhase
-│   ├── grid.hpp                   ⬜  Grid1D / Grid2D / Grid3D / DirichletDofs
-│   ├── assemble.hpp               ⬜  LaplacianMatrix ×2（3D 另 2）/ AssembleLoad ×2（3D 另 2）/
-│   │                              ApplyDirichlet
-│   ├── forms.hpp                  ⬜  Form / MakeForm / Binomial / LexIndex / LexUnindex / Wedge /
-│   │                              HodgeStar / InteriorProduct / Pullback / ExteriorDerivative
-│   ├── taylor.hpp                 ⬜  MakeTaylor / TaylorVariable / 截断加减乘 / Derivative / Evaluate
-│   └── geom.hpp                   ⬜  Christoffel / RiemannUp / Ricci / Kretschmann / GeodesicAcceleration
+│   ├── fourier.hpp                ◐  DFT / FFT / 卷积 / 频轴（显式实例化有编译错）
+│   ├── series.hpp                 ◐  傅里叶级数系数与重构（一半）
+│   ├── special.hpp                ⬜  特殊函数（erf、正态分布）（骨架）
+│   ├── prob.hpp                   ⬜  特征函数、抽样、统计推断（骨架）
+│   ├── ode.hpp                    ◐  常微分方程积分器（实现有，判据是占位）
+│   ├── grid.hpp                   ⬜  结构化网格 1D / 2D / 3D（骨架）
+│   ├── assemble.hpp               ⬜  有限元装配与边界（骨架）
+│   ├── forms.hpp                  ⬜  微分形式与 Stokes（骨架）
+│   ├── taylor.hpp                 ⬜  多元截断泰勒代数（骨架）
+│   └── geom.hpp                   ⬜  曲率与测地线（骨架）
 │
 ├── io/                            ⑥ 末端
-│   └── npy.hpp                    ⬜  WriteNpy / WriteMeta
+│   └── npy.hpp                    ⬜  .npy 与元数据写出（骨架）
 │
 └── quat/
-    └── quaternion.hpp             ✅  四元数（FromAxisAngle / ToMatrix / Slerp / AngleOf）
+    └── quaternion.hpp             ✅  四元数（旋转、插值）
 ```
 
-**状态合计**：✅ 20 文件 · ◐ 4（dual / fourier / series / ode）· ⬜ 10（sparse cg special prob grid assemble forms taylor geom npy）= 34 · `throw("待实现")` 92 处 · ctest 20 注册，19 过 1 败（ode 占位）。
+**状态合计**：✅ 18 · ◐ 4（dual / fourier / series / ode）· ⬜ 10（sparse cg special prob grid assemble forms taylor geom npy）= 32 · `throw("待实现")` 92 处 · ctest 20 注册，19 过 1 败（ode 占位）。
 
 ### 2.2 验收树（`graphics/demo/`）
 
 ```text
 graphics/demo/
-├── smoke.cpp                      ◐  EntryTable / GateCount / kEntryCount（现 40 条，入口变化须同步三处）
+├── smoke.cpp                      ◐  入口实例化闸门（现 40 条）
 ├── core/                          ✅  matrix · scalar_traits · tensor
 ├── autodiff/                      ✅  compute_graph · apply · backward · jacobian
 ├── linalg/                        ✅  solve · inverse · cholesky · eigen · svd · qr · expm · so3 ·
@@ -180,6 +174,7 @@ graphics/demo/
 │       forms.cpp forms_dec.cpp taylor.cpp geom.cpp      ❌ ×11（条目 6 / 6b / 1 / 3 / 9 / 14 / 11 / 17 / 13）
 ├── io/npy.cpp                     ❌  条目 5
 ├── apps/                          附加区，不进 ctest
+│   ├── string_modes.cpp           ✅  弦模态演示（已存在）
 │   └── poisson1d.cpp              ❌  条目 10（--mode analytic / fem）
 └── quat/                          ✅  quaternion
 ```
@@ -189,10 +184,11 @@ graphics/demo/
 | 文件 | 状态 |
 |---|---|
 | `graphics/scripts/quicklook.py` | ❌ `.npy + .meta.json` → PNG（Agg 无头，<10 s） |
+| `graphics/deps.manifest` | 不动（依赖版本清单） |
 | `graphics/CMakeLists.txt` | ☆ 加 `src/io`、`demo/io`、新 demo 目标 |
 | `graphics/run_tests.sh` · `run_apps.sh` · `scripts/fetch_deps.sh` · `third_party/gtest` | 不动 |
 
-**树长满时**：`src/` 36 个头、`demo/` 33 个 ctest 全绿、92 处占位归零、入口 ≈84；此后与 [README §目录关系](README.md#目录关系) 逐项对照，把实现的版本与设计版本对齐。
+**树长满时**：`src/` 32 个头、`demo/` 33 个 ctest 全绿、92 处占位归零；此后与 [README §目录关系](README.md#目录关系) 逐项对照，把实现的版本与设计版本对齐。
 
 ---
 

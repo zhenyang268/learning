@@ -68,82 +68,77 @@ uv sync                 # Python 依赖
 
 ## 目录关系
 
-按**数学职责**定位。下面是**完成版（100%）的文件树**：目录与公开入口的完整清单，取代散落在头文件里的入口说明。它是 `NOW.md §2` 这棵树长满后要对照的基准——**实时状态看 [NOW §2](NOW.md#2-本期执行纯文件树)，能否用于计算以 [实测状态](docs/status/progress.md) 为准**。
+按**数学职责**定位。下面是**完成版（100%）的文件树**：目录与文件职责的完整清单，取代散落在头文件里的入口说明。它是 `NOW.md §2` 这棵树长满后要对照的基准——**实时状态看 [NOW §2](NOW.md#2-本期执行纯文件树)，能否用于计算以 [实测状态](docs/status/progress.md) 为准**。
 
 ```text
 graphics/
-├── CMakeLists.txt                     构建入口（gtest、demo 目标、IO 模块）
-├── run_tests.sh · run_apps.sh         一键测试 / 附加区演示
+├── CMakeLists.txt                 构建入口（gtest、demo 目标、IO 模块）
+├── deps.manifest                  依赖版本清单
+├── run_tests.sh · run_apps.sh     一键测试 / 附加区演示
 │
 ├── scripts/
-│   ├── fetch_deps.sh                  依赖预下载（gtest + gcovr）
-│   └── quicklook.py                   .npy + .meta.json → PNG 预览
+│   ├── fetch_deps.sh              依赖预下载（gtest + gcovr）
+│   └── quicklook.py               .npy + .meta.json → PNG 预览
 │
 ├── src/
-│   ├── core/                          ① 数据：数、矩阵、张量
-│   │   ├── common.hpp                 容差常量 / 公共小工具
-│   │   ├── scalar.hpp                 Scalar 概念 / ScalarTraits / DefaultTol
-│   │   ├── scalar_traits.hpp          ScalarTraits 前向声明（只一行）
-│   │   ├── complex.hpp                Complex<T>（自实现，Smith 除法）
-│   │   ├── matrix.hpp                 Matrix<T> 哑容器
-│   │   └── tensor.hpp                 Tensor / TensorView（24 入口）
+│   ├── core/                      ① 数据：数、矩阵、张量
+│   │   ├── common.hpp             容差常量 / 公共小工具
+│   │   ├── scalar.hpp             Scalar 概念、ScalarTraits、默认容差
+│   │   ├── scalar_traits.hpp      ScalarTraits 前向声明（只一行）
+│   │   ├── complex.hpp            复数（自实现，Smith 除法）
+│   │   ├── matrix.hpp             矩阵哑容器
+│   │   └── tensor.hpp             张量 / 张量视图
 │   │
-│   ├── linalg/                        ② 稠密代数 · ⑤ 存储 · ⑥ 迭代解
-│   │   ├── solve.hpp                  LU / Solve / SwapRow / SwapMultipliers
-│   │   ├── cholesky.hpp               cholesky / cholesky_solve
-│   │   ├── qr.hpp                     QR_Householder / QR_givens / QR_Shimit
-│   │   ├── svd.hpp                    svd
-│   │   ├── eigen.hpp                  eig / eig_symmetric / jacobi_rotation
-│   │   ├── expm.hpp                   expm / expm_pade
-│   │   ├── inverse.hpp                Classify / is_* / *_inverse / Inverse
-│   │   ├── operator.hpp               Dot / Abs2
-│   │   ├── so3.hpp                    Cross / Hat / Vee
-│   │   ├── sparse.hpp                 CSR<T> / FromDense / ToDense / Multiply / NumNonzeros
-│   │   └── cg.hpp                     CGResult / CG(apply, b, tol, maxIter)
+│   ├── linalg/                    ② 稠密代数 · ⑤ 存储 · ⑥ 迭代解
+│   │   ├── solve.hpp              LU 分解与线性求解
+│   │   ├── cholesky.hpp           正定 Cholesky 分解与求解
+│   │   ├── qr.hpp                 QR 分解（Householder / Givens / Gram–Schmidt）
+│   │   ├── svd.hpp                奇异值分解
+│   │   ├── eigen.hpp              对称 / Hermitian 特征分解
+│   │   ├── expm.hpp               矩阵指数（Taylor / Padé）
+│   │   ├── inverse.hpp            结构判别与按结构求逆
+│   │   ├── operator.hpp           内积 / 范数基础
+│   │   ├── so3.hpp                so(3) 旋转代数
+│   │   ├── sparse.hpp             稀疏存储与矩阵乘向量
+│   │   └── cg.hpp                 共轭梯度迭代
 │   │
-│   ├── autodiff/                      ③ 微分
-│   │   ├── dual.hpp                   Dual<T> / Dual<Dual>（二阶 4 槽）/ 初等原语
-│   │   ├── dual_matrix.hpp            Apply / Derive / LocalDeriv / Jacobian
-│   │   └── grad_graph.hpp             GradGraph / ComputationGraph / 反向
+│   ├── autodiff/                  ③ 微分
+│   │   ├── dual.hpp               对偶数（值 + 一阶导；二阶入口待加）
+│   │   ├── dual_matrix.hpp        矩阵微分与雅可比
+│   │   └── grad_graph.hpp         计算图、反向传播
 │   │
-│   ├── math/                          ④ 变换与分布 · ⑤ 离散化 · 阶段 A / D
-│   │   ├── fourier.hpp                DFT / FFT / IFFT / Frequencies / CircularConvolve /
-│   │   │                              LinearConvolve / NextPowerOfTwo
-│   │   ├── series.hpp                 FourierCoefficients / Reconstruct
-│   │   ├── special.hpp                Erf / Erfc / NormalPdf / NormalCdf / NormalQuantile
-│   │   ├── prob.hpp                   GaussianCharacteristicFunction / EmpiricalCharacteristicFunction /
-│   │   │                              CharacteristicFunctionFromPmf / BoxMuller / SampleStatsOf /
-│   │   │                              NormalCI / MonteCarloIntegrate / Coverage
-│   │   ├── ode.hpp                    EulerStep / RK4Step / Integrate / SymplecticEulerStep /
-│   │   │                              VerletStep / IntegratePhase
-│   │   ├── grid.hpp                   Grid1D / Grid2D / Grid3D / DirichletDofs
-│   │   ├── assemble.hpp               LaplacianMatrix ×2（3D 另 2）/ AssembleLoad ×2（3D 另 2）/
-│   │   │                              ApplyDirichlet
-│   │   ├── forms.hpp                  Form / MakeForm / Binomial / LexIndex / LexUnindex / Wedge /
-│   │   │                              HodgeStar / InteriorProduct / Pullback / ExteriorDerivative
-│   │   ├── taylor.hpp                 MakeTaylor / TaylorVariable / 截断加减乘 / Derivative / Evaluate
-│   │   └── geom.hpp                   Christoffel / RiemannUp / Ricci / Kretschmann / GeodesicAcceleration
+│   ├── math/                      ④ 变换与分布 · ⑤ 离散化 · 阶段 A / D
+│   │   ├── fourier.hpp            DFT / FFT / 卷积 / 频轴
+│   │   ├── series.hpp             傅里叶级数系数与重构
+│   │   ├── special.hpp            特殊函数（erf、正态分布）
+│   │   ├── prob.hpp               特征函数、抽样、统计推断
+│   │   ├── ode.hpp                常微分方程积分器（Euler / RK4 / Verlet）
+│   │   ├── grid.hpp               结构化网格（1D / 2D / 3D）
+│   │   ├── assemble.hpp           有限元装配（拉普拉斯 / 载荷 / 边界）
+│   │   ├── forms.hpp              微分形式、外微分、拉回、Hodge 星
+│   │   ├── taylor.hpp             多元截断泰勒代数
+│   │   └── geom.hpp               曲率与测地线（Christoffel / Riemann / Ricci）
 │   │
-│   ├── io/                            ⑥ 末端
-│   │   └── npy.hpp                    WriteNpy / WriteMeta
+│   ├── io/                        ⑥ 末端
+│   │   └── npy.hpp                .npy 与元数据写出
 │   │
 │   └── quat/
-│       └── quaternion.hpp             四元数（FromAxisAngle / ToMatrix / Slerp / AngleOf）
+│       └── quaternion.hpp         四元数（旋转、插值）
 │
-├── demo/                              一 src 头 ↔ 一个 ctest 用例
-│   ├── smoke.cpp                      EntryTable / GateCount / kEntryCount（入口清单闸门）
-│   ├── core/                          matrix · scalar_traits · tensor
-│   ├── autodiff/                      compute_graph · apply · backward · jacobian
-│   ├── linalg/                        solve · inverse · cholesky · eigen · svd · qr · expm · so3 ·
-│   │                                  operator · dual_complex · sparse · cg
-│   ├── math/                          ode · fourier · series · special · prob · fft_prob · grid ·
-│   │                                  assemble · forms · forms_dec · taylor · geom
-│   ├── io/                            npy
-│   ├── apps/                          poisson1d（附加区，不进 ctest）
-│   └── quat/                          quaternion
+├── demo/                          一 src 头 ↔ 一个 ctest 用例
+│   ├── smoke.cpp                  入口实例化闸门
+│   ├── core/                      matrix · scalar_traits · tensor
+│   ├── autodiff/                  compute_graph · apply · backward · jacobian
+│   ├── linalg/                    solve · inverse · cholesky · eigen · svd · qr · expm · so3 ·
+│   │                              operator · dual_complex · sparse · cg
+│   ├── math/                      ode · fourier · series · special · prob · fft_prob · grid ·
+│   │                              assemble · forms · forms_dec · taylor · geom
+│   ├── io/                        npy
+│   ├── apps/                      附加区，不进 ctest（现 string_modes；待加 poisson1d）
+│   └── quat/                      quaternion
 │
-├── test/erf_taylor.cpp                独立实验（不进 ctest）
-└── third_party/gtest                  依赖（fetch_deps.sh 校验）
+├── test/erf_taylor.cpp            独立实验（不进 ctest）
+└── third_party/gtest              依赖（fetch_deps.sh 校验）
 ```
 
 **职责速查**（按数学意义分组，非目录顺序）：
