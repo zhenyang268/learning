@@ -9,10 +9,7 @@
 
 ## 1. 环境一次到位
 
-```bash
-./graphics/scripts/fetch_deps.sh     # C++ 依赖（gtest，pin sha256）+ Python 工具（gcovr）
-uv sync                              # Python 库
-```
+只跑 C++ 用例见[快速开始](README.md#快速开始)。需要覆盖率工具和 Python 库时，安装 uv 后在根目录执行 `./graphics/scripts/fetch_deps.sh`。脚本包含 `uv sync`。
 
 **构建期不联网**：CMake 里没有 `FetchContent`，依赖一律预下载（`graphics/deps.manifest`）。
 

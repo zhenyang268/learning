@@ -40,22 +40,10 @@ CodeBuddy 的用户级落点是 `~/.codebuddy/CODEBUDDY.md`（官方 6 级加载
 
 只有「本机路径」相关的内容需要真的能访问本机；其余照读即可。
 
-## 4. clone 之后的阅读顺序
+## 4. 新环境的阅读入口
 
-`AGENTS.md`（工程规约，每次会话自动加载）→ 按它开头的任务触发表决定下一份 →
-`docs/INDEX.md`（文档地图，改结构时才读）→ `NOW.md`（本期做什么）→ 云端 `learning`（离开本机时才需要）。
+先读[协作规约](../../AGENTS.md)，按任务选择文档。人读的项目入口、运行步骤和独立仓库地址见[主仓首页](../../README.md)。需要核对文件职责时查[文档索引](../INDEX.md) §1 和 §4。
 
-## 5. 真源地图（不在这里的内容）
+## 5. 独立仓库的分工
 
-| 要找什么 | 去哪 |
-|---|---|
-| 项目规则、文档分类、提交安全 | `AGENTS.md` |
-| 文档路由（什么问题读哪份） | `docs/INDEX.md` §2 |
-| 新公式归属 / 具体契约 | `docs/reference/math-to-code.md` §6 → `README.md` 目录 → 对应头文件 |
-| 数学对象如何组合 / 设计取舍 / 场景数据流 | [设计导读](../design/README.md) · [初衷与取舍](../design/origin.md) · [计算案例](../design/scenarios.md) |
-| 本期任务 / 实测结果 | `NOW.md` / `docs/status/progress.md` |
-| 技术契约、判据、测试门槛 | `docs/standard/` |
-| 讲解标准（回答约束、判档、六问、反模式） | `notebook/LEARNING.md` |
-| 本机 git 事故 / 技术坑 | `docs/runbook/env-git.md`、`docs/runbook/pitfalls.md` |
-| 用户与协作方式（真源） | `~/.workbuddy/user-*/MEMORY.md`（不在 git） |
-| 七仓地址与换端恢复包 | 云端文档 `learning` §1 |
+学习方法见 `notebook/LEARNING.md`。数学与工程的软上限、长期版本和能力覆盖由 `learning-todo` 维护，入口见[仓库职责](../../README.md#仓库职责)。本期目标和实测结果仍分别查 [NOW.md](../../NOW.md) 与[工程进度](../status/progress.md)。

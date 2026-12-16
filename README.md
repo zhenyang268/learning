@@ -2,15 +2,15 @@
 
 `graphics/` 是主工程。用泊松、频谱分析、流体和几何场景发现数学库缺少的能力。交付物包括 **C++ 数学库、能复现的仿真案例、能识别错误的验证体系**。
 
-| 我想知道 | 入口 |
+| 想做什么 | 从这里进入 |
 |---|---|
-| 数学库如何组合，为什么这样设计 | [九个主题](docs/design/README.md) · [四个计算案例](docs/design/scenarios.md) · [设计初衷与取舍](docs/design/origin.md) |
-| 有了新公式，应该扩展哪个文件 | [从场景定位文件](docs/reference/math-to-code.md#6-从场景定位文件) · [完整目录](#目录关系) |
-| 一个场景怎样才算通过 | [验收依据](docs/reference/closure-spec.md) |
-| 现在做什么，实际能跑到哪 | [本期目标](NOW.md) · [实测状态](docs/status/progress.md) |
-| 写代码和测试要遵守什么 | [开发手册](docs/standard/README.md) · [提交流程](CONTRIBUTING.md) |
-| 岗位需要哪些证据 | [岗位要求](docs/career/roles.md) |
-| 其他文档谁负责维护 | [文档索引](docs/INDEX.md) |
+| 区分计划和已验证的功能 | [本期目标](NOW.md) · [实测结果与阻塞](docs/status/progress.md) |
+| 理解库的设计哲学与取舍（完整版大 README） | [数学库设计通论](docs/design/README.md) · [设计初衷](docs/design/origin.md) |
+| 看四个算例的中间量与调用关系 | [计算案例](docs/design/scenarios.md) |
+| 选算法或接入新公式 | [方法选择](docs/reference/method-selection.md) · [按场景定位](docs/reference/math-to-code.md#6-从场景定位文件) · [头文件目录](#目录关系) |
+| 写代码、测试或排查失败 | [开发手册](docs/standard/README.md) · [运行与排障](docs/standard/04-test-writing.md) · [贡献流程](CONTRIBUTING.md) |
+| 判断成果能支持哪些岗位要求 | [岗位与工程证据](docs/career/roles.md) · [交付条件](docs/status/readiness.md) · [面试追问](docs/career/interview.md) |
+| 找数学与工程的软上限、长期规划和其他项目 | [仓库职责](#仓库职责) · [主仓文档索引](docs/INDEX.md) |
 
 ## 快速开始
 
@@ -68,43 +68,135 @@ uv sync                 # Python 依赖
 
 ## 目录关系
 
-按**数学职责**定位。表中列出文件归属，能否用于计算以 [实测状态](docs/status/progress.md) 为准。下列路径相对 `graphics/src/`。
+按**数学职责**定位。下面是**完成版（100%）的文件树**：目录与公开入口的完整清单，取代散落在头文件里的入口说明。它是 `NOW.md §2` 这棵树长满后要对照的基准——**实时状态看 [NOW §2](NOW.md#2-本期执行纯文件树)，能否用于计算以 [实测状态](docs/status/progress.md) 为准**。
+
+```text
+graphics/
+├── CMakeLists.txt                     构建入口（gtest、demo 目标、IO 模块）
+├── run_tests.sh · run_apps.sh         一键测试 / 附加区演示
+│
+├── scripts/
+│   ├── fetch_deps.sh                  依赖预下载（gtest + gcovr）
+│   └── quicklook.py                   .npy + .meta.json → PNG 预览
+│
+├── src/
+│   ├── core/                          ① 数据：数、矩阵、张量
+│   │   ├── common.hpp                 容差常量 / 公共小工具
+│   │   ├── scalar.hpp                 Scalar 概念 / ScalarTraits / DefaultTol
+│   │   ├── scalar_traits.hpp          ScalarTraits 前向声明（只一行）
+│   │   ├── complex.hpp                Complex<T>（自实现，Smith 除法）
+│   │   ├── matrix.hpp                 Matrix<T> 哑容器
+│   │   └── tensor.hpp                 Tensor / TensorView（24 入口）
+│   │
+│   ├── linalg/                        ② 稠密代数 · ⑤ 存储 · ⑥ 迭代解
+│   │   ├── solve.hpp                  LU / Solve / SwapRow / SwapMultipliers
+│   │   ├── cholesky.hpp               cholesky / cholesky_solve
+│   │   ├── qr.hpp                     QR_Householder / QR_givens / QR_Shimit
+│   │   ├── svd.hpp                    svd
+│   │   ├── eigen.hpp                  eig / eig_symmetric / jacobi_rotation
+│   │   ├── expm.hpp                   expm / expm_pade
+│   │   ├── inverse.hpp                Classify / is_* / *_inverse / Inverse
+│   │   ├── operator.hpp               Dot / Abs2
+│   │   ├── so3.hpp                    Cross / Hat / Vee
+│   │   ├── sparse.hpp                 CSR<T> / FromDense / ToDense / Multiply / NumNonzeros
+│   │   └── cg.hpp                     CGResult / CG(apply, b, tol, maxIter)
+│   │
+│   ├── autodiff/                      ③ 微分
+│   │   ├── dual.hpp                   Dual<T> / Dual<Dual>（二阶 4 槽）/ 初等原语
+│   │   ├── dual_matrix.hpp            Apply / Derive / LocalDeriv / Jacobian
+│   │   └── grad_graph.hpp             GradGraph / ComputationGraph / 反向
+│   │
+│   ├── math/                          ④ 变换与分布 · ⑤ 离散化 · 阶段 A / D
+│   │   ├── fourier.hpp                DFT / FFT / IFFT / Frequencies / CircularConvolve /
+│   │   │                              LinearConvolve / NextPowerOfTwo
+│   │   ├── series.hpp                 FourierCoefficients / Reconstruct
+│   │   ├── special.hpp                Erf / Erfc / NormalPdf / NormalCdf / NormalQuantile
+│   │   ├── prob.hpp                   GaussianCharacteristicFunction / EmpiricalCharacteristicFunction /
+│   │   │                              CharacteristicFunctionFromPmf / BoxMuller / SampleStatsOf /
+│   │   │                              NormalCI / MonteCarloIntegrate / Coverage
+│   │   ├── ode.hpp                    EulerStep / RK4Step / Integrate / SymplecticEulerStep /
+│   │   │                              VerletStep / IntegratePhase
+│   │   ├── grid.hpp                   Grid1D / Grid2D / Grid3D / DirichletDofs
+│   │   ├── assemble.hpp               LaplacianMatrix ×2（3D 另 2）/ AssembleLoad ×2（3D 另 2）/
+│   │   │                              ApplyDirichlet
+│   │   ├── forms.hpp                  Form / MakeForm / Binomial / LexIndex / LexUnindex / Wedge /
+│   │   │                              HodgeStar / InteriorProduct / Pullback / ExteriorDerivative
+│   │   ├── taylor.hpp                 MakeTaylor / TaylorVariable / 截断加减乘 / Derivative / Evaluate
+│   │   └── geom.hpp                   Christoffel / RiemannUp / Ricci / Kretschmann / GeodesicAcceleration
+│   │
+│   ├── io/                            ⑥ 末端
+│   │   └── npy.hpp                    WriteNpy / WriteMeta
+│   │
+│   └── quat/
+│       └── quaternion.hpp             四元数（FromAxisAngle / ToMatrix / Slerp / AngleOf）
+│
+├── demo/                              一 src 头 ↔ 一个 ctest 用例
+│   ├── smoke.cpp                      EntryTable / GateCount / kEntryCount（入口清单闸门）
+│   ├── core/                          matrix · scalar_traits · tensor
+│   ├── autodiff/                      compute_graph · apply · backward · jacobian
+│   ├── linalg/                        solve · inverse · cholesky · eigen · svd · qr · expm · so3 ·
+│   │                                  operator · dual_complex · sparse · cg
+│   ├── math/                          ode · fourier · series · special · prob · fft_prob · grid ·
+│   │                                  assemble · forms · forms_dec · taylor · geom
+│   ├── io/                            npy
+│   ├── apps/                          poisson1d（附加区，不进 ctest）
+│   └── quat/                          quaternion
+│
+├── test/erf_taylor.cpp                独立实验（不进 ctest）
+└── third_party/gtest                  依赖（fetch_deps.sh 校验）
+```
+
+**职责速查**（按数学意义分组，非目录顺序）：
 
 | 需要扩展的能力 | 文件 |
 |---|---|
-| 通用数值约定、标量域、实复分流 | [`core/common.hpp`](graphics/src/core/common.hpp)、[`core/scalar.hpp`](graphics/src/core/scalar.hpp)、[`core/scalar_traits.hpp`](graphics/src/core/scalar_traits.hpp) |
-| 复数、矩阵、张量与视图的表示 | [`core/complex.hpp`](graphics/src/core/complex.hpp)、[`core/matrix.hpp`](graphics/src/core/matrix.hpp)、[`core/tensor.hpp`](graphics/src/core/tensor.hpp) |
-| 直接解、正定分解、按结构求逆 | [`linalg/solve.hpp`](graphics/src/linalg/solve.hpp)、[`linalg/cholesky.hpp`](graphics/src/linalg/cholesky.hpp)、[`linalg/inverse.hpp`](graphics/src/linalg/inverse.hpp) |
-| 正交分解、奇异值、对称或 Hermitian 特征问题 | [`linalg/qr.hpp`](graphics/src/linalg/qr.hpp)、[`linalg/svd.hpp`](graphics/src/linalg/svd.hpp)、[`linalg/eigen.hpp`](graphics/src/linalg/eigen.hpp) |
-| 矩阵指数、内积与算子基础 | [`linalg/expm.hpp`](graphics/src/linalg/expm.hpp)、[`linalg/operator.hpp`](graphics/src/linalg/operator.hpp) |
-| 旋转代数、四元数 | [`linalg/so3.hpp`](graphics/src/linalg/so3.hpp)、[`quat/quaternion.hpp`](graphics/src/quat/quaternion.hpp) |
-| 稀疏表示与乘法、共轭梯度迭代 | [`linalg/sparse.hpp`](graphics/src/linalg/sparse.hpp)、[`linalg/cg.hpp`](graphics/src/linalg/cg.hpp) |
-| 前向微分、矩阵微分与雅可比、反向图 | [`autodiff/dual.hpp`](graphics/src/autodiff/dual.hpp)、[`autodiff/dual_matrix.hpp`](graphics/src/autodiff/dual_matrix.hpp)、[`autodiff/grad_graph.hpp`](graphics/src/autodiff/grad_graph.hpp) |
-| 频域变换与卷积、级数重构 | [`math/fourier.hpp`](graphics/src/math/fourier.hpp)、[`math/series.hpp`](graphics/src/math/series.hpp) |
-| 特殊函数、概率与统计 | [`math/special.hpp`](graphics/src/math/special.hpp)、[`math/prob.hpp`](graphics/src/math/prob.hpp) |
-| 网格和连接、有限元装配与边界、时间推进 | [`math/grid.hpp`](graphics/src/math/grid.hpp)、[`math/assemble.hpp`](graphics/src/math/assemble.hpp)、[`math/ode.hpp`](graphics/src/math/ode.hpp) |
-| 微分形式、截断泰勒代数、曲率与测地线 | [`math/forms.hpp`](graphics/src/math/forms.hpp)、[`math/taylor.hpp`](graphics/src/math/taylor.hpp)、[`math/geom.hpp`](graphics/src/math/geom.hpp) |
+| 通用数值约定、标量域、实复分流 | [`core/common.hpp`](graphics/src/core/common.hpp) · [`core/scalar.hpp`](graphics/src/core/scalar.hpp) · [`core/scalar_traits.hpp`](graphics/src/core/scalar_traits.hpp) |
+| 复数、矩阵、张量与视图 | [`core/complex.hpp`](graphics/src/core/complex.hpp) · [`core/matrix.hpp`](graphics/src/core/matrix.hpp) · [`core/tensor.hpp`](graphics/src/core/tensor.hpp) |
+| 直接解、正定分解、按结构求逆 | [`linalg/solve.hpp`](graphics/src/linalg/solve.hpp) · [`linalg/cholesky.hpp`](graphics/src/linalg/cholesky.hpp) · [`linalg/inverse.hpp`](graphics/src/linalg/inverse.hpp) |
+| 正交分解、奇异值、对称或 Hermitian 特征问题 | [`linalg/qr.hpp`](graphics/src/linalg/qr.hpp) · [`linalg/svd.hpp`](graphics/src/linalg/svd.hpp) · [`linalg/eigen.hpp`](graphics/src/linalg/eigen.hpp) |
+| 矩阵指数、内积与算子基础 | [`linalg/expm.hpp`](graphics/src/linalg/expm.hpp) · [`linalg/operator.hpp`](graphics/src/linalg/operator.hpp) |
+| 旋转代数、四元数 | [`linalg/so3.hpp`](graphics/src/linalg/so3.hpp) · [`quat/quaternion.hpp`](graphics/src/quat/quaternion.hpp) |
+| 稀疏表示与乘法、共轭梯度 | [`linalg/sparse.hpp`](graphics/src/linalg/sparse.hpp) · [`linalg/cg.hpp`](graphics/src/linalg/cg.hpp) |
+| 前向微分、矩阵微分与雅可比、反向图 | [`autodiff/dual.hpp`](graphics/src/autodiff/dual.hpp) · [`autodiff/dual_matrix.hpp`](graphics/src/autodiff/dual_matrix.hpp) · [`autodiff/grad_graph.hpp`](graphics/src/autodiff/grad_graph.hpp) |
+| 频域变换与卷积、级数重构 | [`math/fourier.hpp`](graphics/src/math/fourier.hpp) · [`math/series.hpp`](graphics/src/math/series.hpp) |
+| 特殊函数、概率与统计 | [`math/special.hpp`](graphics/src/math/special.hpp) · [`math/prob.hpp`](graphics/src/math/prob.hpp) |
+| 网格和连接、有限元装配与边界、时间推进 | [`math/grid.hpp`](graphics/src/math/grid.hpp) · [`math/assemble.hpp`](graphics/src/math/assemble.hpp) · [`math/ode.hpp`](graphics/src/math/ode.hpp) |
+| 微分形式、截断泰勒代数、曲率与测地线 | [`math/forms.hpp`](graphics/src/math/forms.hpp) · [`math/taylor.hpp`](graphics/src/math/taylor.hpp) · [`math/geom.hpp`](graphics/src/math/geom.hpp) |
 | 数组与元数据写出 | [`io/npy.hpp`](graphics/src/io/npy.hpp) |
 
-`graphics/demo/` 存放可判定对错的用例，`demo/apps/` 放观察现象的程序，`graphics/test/` 放独立实验。运行入口为 `graphics/run_tests.sh` 和 `graphics/run_apps.sh`。依赖由 `graphics/deps.manifest` 锁定，GoogleTest 下载到未入库的 `graphics/third_party/googletest/`。
+### 词汇速查
 
-## 工程示例（设计用途，完成度见实测状态）
-
-| 示例 | `graphics`（算 → `kind`） | 呈现 |
+| 英语 / 符号 | 中文 | 含义 |
 |---|---|---|
-| **太阳系** | Kepler 求解 → `trajectory` | UE5（离线档播放或实时档积分） |
-| **三体 / 刚体** | `ode.hpp` → `trajectory` | UE5 实时档（状态 ≤ 10^3、单帧 < 2 ms） |
-| **热传导** | FDM → `scalar_field` | vtk contour → glTF → UE5 |
-| **流场** | → `vector_field` | vtk stream tracer → glTF → UE5 |
-| **谱分析** | FFT → `spectrum` | PNG（2D 图不进 glTF） |
-| **张量 / 特征值** | → `matrix` | PNG 热图 |
-| **自动微分** | `grad_graph` / `dual` → DAG + 数值 | 2D 图（PNG） |
-| **TCP 传输** | （`learning-408` 承担） | `web` 时间轴（独立线，不经 `graphics`） |
+| matrix / tensor / vector | 矩阵 / 张量 / 向量 | 哑容器；运算全是自由函数 |
+| scalar / domain / scalar field | 标量 / 标量域 / 标量场 | 数；实/复/Dual 域；每点一个值的场 |
+| dense / sparse / CSR | 稠密 / 稀疏 / 压缩稀疏行 | CSR = `rowPtr` `colIdx` `values` |
+| LU / QR / Cholesky / SVD / eig | 分解 | 消元 / 正交化 / 正定 / 奇异值 / 特征 |
+| Householder / Givens / Gram–Schmidt | 三种 QR 路径 | 反射 / 旋转 / 正交化 |
+| tolerance `tol` · residual `r` | 容差 · 残差 | 判停阈值 · `‖Ax−b‖` |
+| Jacobian `J` / gradient `∇` / Hessian `H` | 雅可比 / 梯度 / 黑塞 | `J_ij = ∂y_i/∂x_j` |
+| Dual / Complex | 对偶数 / 复数 | `Dual(v, d) = v + d·ε`, `ε^2 = 0` |
+| forward / backward / adjoint `x̄` | 前向 / 反向 / 伴随 | 自动微分两方向；`∂L/∂x` |
+| topo order / ComputationGraph | 拓扑序 / 计算图 | 调度顺序；图结构 + 前向/反向 |
+| basis `φ_i` / dual `ψ^j` / coeff `U_i` | 基 / 对偶基 / 系数 | `B J = I`；展开系数 |
+| `g_ij` · `J` · `Γ^k_ij` | 度量 · 切基 · 联络 | `g = J^T J`；切基按列；Christoffel |
+| `R^ρ_{σμν}` · `R_μν` · `R` · Kretschmann | 黎曼 · 里奇 · 标量曲率 | 曲率各级缩并；`R_μν=0` 真空 |
+| `ω` · `dω` · `∧` · `*` · `∂M` | 形式 · 外微分 · 楔积 · Hodge 星 · 边界 | `d^2=0`；Stokes `∫∂M ω = ∫M dω` |
+| `∂_t` · `u_t` · `∇·u` · `∇×u` | 偏导 · 散度 · 旋度 | `∇·u` 散度；`∇×u` 旋度 |
+| `h` · `Δt` · `u_h` · `U_h` | 步长 · 时间步 · 离散解 · 离散空间 | `h` 网格/积分步长 |
+| `K` · `M` · `b` / `F` | 刚度 · 质量 · 右端 | `K_ij=∫∇φ_i·∇φ_j`；`M_ij=∫φ_iφ_j`；`b_i=∫fφ_i` |
+| `ℓ_i` · `DOF Map` · `Dirichlet` | 自由度泛函 · 映射 · 狄利克雷 | `ℓ_i(u)` 取自由度；局部→全局；边界固定值 |
+| `ODE` / `PDE` / `IVP` / `BVP` | 常/偏微分方程 · 初/边值问题 | 时间推进 / 空间离散 + 时间 |
+| `Euler` · `RK4` · `Verlet` · `Symplectic` | 积分器 | 阶：1 · 4 · 2 · 1（保辛） |
+| `FFT` · `DFT` · `Nyquist` · Gibbs | 快速/离散傅里叶 · 奈奎斯特 · 吉布斯 | 方波截断过冲 ≈ 1.0895 |
+| `CG` · `SPD` · `preconditioner` | 共轭梯度 · 对称正定 · 预条件 | 迭代法；前提；`M^{-1}A` |
+| `A u = b` · `A^T` · `A^H` · `A^†` | 线性系统 · 转置 · 共轭转置 · 伪逆 | 转置与共轭转置不同 |
+| `‖·‖_2` `‖·‖_F` `⟨·,·⟩` `ε` `κ(A)` | 2-范数 · Frobenius · 内积 · 机器 epsilon · 条件数 | 范数两种口径分开 |
+| `e_i` · `δ_ij` · `O(h^p)` | 单位基向量 · 克罗内克 δ · 阶 | `δ`=1 当 `i=j` 否则 0 |
+| `simulation` · `scenario` · `closure` | 仿真 · 场景 · 闭环 | 完整问题 / 验收用例 / 端到端 |
+| `reproducibility` · `injection` · `baseline` | 可复现 · 注入 · 基线 | 同输入可重跑 / 故障对拍 / 基准 |
 
-> 双档判据与 `kind` 表见 `docs/design/ue5-pipeline.md` §2.1 / 表 2。
-> 2D 图（谱 / 矩阵热图）**一律不进 glTF**（表 3 硬约束）。
-
----
+[验收用例](graphics/demo/)由 [CMake](graphics/demo/CMakeLists.txt) 注册。[现象演示](graphics/demo/apps/)用 [run_apps.sh](graphics/run_apps.sh) 运行，[独立实验](graphics/test/)另列。运行演示或实验不能代替通过相应验收。
 
 ## 许可
 

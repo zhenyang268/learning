@@ -221,7 +221,7 @@
 
 | 场景出现的新需求 | 如何拆分，应该打开哪里 | 最小验证 |
 |---|---|---|
-| 从节点值扩展到边积分或高阶自由度 | [grid.hpp](../../graphics/src/math/grid.hpp) 给出连接与定向，[assemble.hpp](../../graphics/src/math/assemble.hpp) 消费局部到全局的映射。独立映射是否需要新文件，按下文判定 | [共享边的两种用法](../design/README.md#03-空间) |
+| 从节点值扩展到边积分或高阶自由度 | [grid.hpp](../../graphics/src/math/grid.hpp) 给出连接与定向，[assemble.hpp](../../graphics/src/math/assemble.hpp) 消费局部到全局的映射。独立映射是否需要新文件，按下文判定 | [共享边的两种用法](../design/README.md#03-空间--曲面层) |
 | 同一中间公式被多处分支使用 | 逐元素规则看 [dual_matrix.hpp](../../graphics/src/autodiff/dual_matrix.hpp)，图连接和调度看 [grad_graph.hpp](../../graphics/src/autodiff/grad_graph.hpp) | [共享与独立节点对照](../design/README.md#09-验证) |
 | 由曲面参数化求切向梯度 | 求导看 [dual_matrix.hpp](../../graphics/src/autodiff/dual_matrix.hpp)，度量方程看 [solve.hpp](../../graphics/src/linalg/solve.hpp)，坐标形式看 [forms.hpp](../../graphics/src/math/forms.hpp) | [球面梯度的环境投影](../design/scenarios.md#球面梯度) |
 | 泊松换成长方形网格 | 节点坐标和三角形定向看 [grid.hpp](../../graphics/src/math/grid.hpp)，边长如何影响单元贡献看 [assemble.hpp](../../graphics/src/math/assemble.hpp) | 长宽不同的单元手算表 |
