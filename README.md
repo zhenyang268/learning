@@ -2,15 +2,23 @@
 
 `graphics/` 是主工程。用泊松、频谱分析、流体和几何场景发现数学库缺少的能力。交付物包括 **C++ 数学库、能复现的仿真案例、能识别错误的验证体系**。
 
-| 想做什么 | 从这里进入 |
+## 读法
+
+| 你要做什么 | 走这条 |
 |---|---|
-| 区分计划和已验证的功能 | [本期目标](NOW.md) · [实测结果与阻塞](docs/status/progress.md) |
-| 理解库的设计哲学与取舍（完整版大 README） | [数学库设计通论](docs/design/README.md) · [设计初衷](#设计初衷) |
-| 看四个算例的中间量与调用关系 | [计算案例](docs/design/scenarios.md) |
-| 选算法或接入新公式 | [方法选择](docs/reference/method-selection.md) · [按场景定位](docs/reference/math-to-code.md#6-从场景定位文件) · [头文件目录](#目录关系) |
-| 写代码、测试或排查失败 | [开发手册](docs/standard/README.md) · [运行与排障](docs/standard/04-test-writing.md) · [贡献流程](CONTRIBUTING.md) |
-| 判断成果能支持哪些岗位要求 | [岗位与工程证据](docs/career/roles.md) · [交付条件](docs/status/readiness.md) · [面试追问](docs/career/interview.md) |
-| 找数学与工程的软上限、长期规划和其他项目 | [仓库职责](#仓库职责) · [主仓文档索引](docs/INDEX.md) |
+| 首次编译并验证 QR 分解 | [快速开始](#快速开始) |
+| 拿到一个新公式，该进哪个文件 | [场景定位](docs/reference/math-to-code.md#6-从场景定位文件) → [头文件目录](#目录关系) → 文件头契约 |
+| 理解库为什么拆成这样 | [设计通论](docs/design/README.md) · [设计取舍](docs/design/origin.md) · [设计初衷](#设计初衷) |
+| 看算例的中间量与调用关系 | [计算案例](docs/design/scenarios.md) |
+| 定实现能不能改、选哪种算法 | [方法选择](docs/reference/method-selection.md) → [架构红线](docs/standard/02-redlines.md) §0 |
+| 写一个场景的验收 | [场景验收](docs/reference/closure-spec.md) |
+| 写/改测试，怀疑漏检 | [开发手册](docs/standard/README.md) · [03 测试标准](docs/standard/03-test-standard.md) → [04 排障](docs/standard/04-test-writing.md) §5.4 → [05 追溯](docs/standard/05-traceability.md) |
+| 现在做什么、做到哪 | [本期目标](NOW.md) → [实测结果](docs/status/progress.md) |
+| 判断成果能不能支持岗位 | [岗位证据](docs/career/roles.md) → [面试追问](docs/career/interview.md) |
+| 结果怎么交给别人（.npy / UE5 / viz） | [结果交换](docs/design/ue5-pipeline.md) · [交付条件](docs/status/readiness.md) |
+| 构建、编译、git 出事 | [排障](docs/standard/04-test-writing.md) · [环境与 Git](docs/runbook/env-git.md) · [协作规约](AGENTS.md) §二 |
+| 找软上限、长期规划和其他项目 | [仓库职责](#仓库职责) |
+| 查文档分工与冲突优先级 | [文档索引](docs/INDEX.md) |
 
 ## 设计初衷
 
@@ -44,90 +52,42 @@
 | 完整可复现的仿真案例 | 把能力组合起来走通一条链路 |
 | 系统化的数值验证体系 | 说明凭什么相信算对了 |
 
-工程协作边界：实现代码由用户完成；agent 负责设计拆解、数学契约、验收依据、代码审查和文档。除非当次明确要求，不代写实现。
-
----
-
----
-
-## 读法
-
-**按任务打开文档，不必按目录通读。** 顺序是：先「是什么」（design / reference），再「怎么做」（standard），最后「到哪了」（NOW / progress）。只在任务需要时才打开对应那份，其余不碰。
-
-| 你要做什么 | 走这条 |
-|---|---|
-| 拿到一个新公式，该进哪个文件 | [场景定位](docs/reference/math-to-code.md#6-从场景定位文件) → [头文件目录](#目录关系) → 文件头契约 |
-| 理解库为什么拆成这样 | [设计通论](docs/design/README.md) · [设计初衷](#设计初衷) |
-| 看算例的中间量与调用关系 | [计算案例](docs/design/scenarios.md) |
-| 定实现能不能改、选哪种算法 | [方法选择](docs/reference/method-selection.md) → [架构红线](docs/standard/02-redlines.md) §0 |
-| 写一个场景的验收 | [场景验收](docs/reference/closure-spec.md) 条目 N |
-| 写/改测试，怀疑漏检 | [开发手册](docs/standard/README.md) · [03 测试标准](docs/standard/03-test-standard.md) → [04 排障](docs/standard/04-test-writing.md) §5.4 → [05 追溯](docs/standard/05-traceability.md) |
-| 现在做什么、做到哪 | [本期目标](NOW.md) → [实测结果](docs/status/progress.md) |
-| 判断成果能不能支持岗位 | [岗位证据](docs/career/roles.md) → [面试追问](docs/career/interview.md) |
-| 结果怎么交给别人（.npy / UE5 / viz） | [结果交换](docs/design/ue5-pipeline.md) · [交付条件](docs/status/readiness.md) |
-| 构建、编译、git 出事 | [排障](docs/standard/04-test-writing.md) · [环境与 Git](docs/runbook/env-git.md) · [协作规约](AGENTS.md) §二 |
-
-**冲突时谁说了算**：红线 > 数值契约 > 测试标准 > 格式与登记 > 状态台账 > 日志（口诀：红线说「不许」，契约说「必须」，标准说「够不够」，格式说「怎么写」，台账说「到哪了」）。
-
-**同一条事实只有一个家**；某个事实的真源具体在哪，查[文档索引 §4](docs/INDEX.md)；文档的维护职责与触发条件见[文档索引 §1](docs/INDEX.md)。维护文档时，增删改名要同步更新本节的入口名。
-
 ## 快速开始
 
+在仓库根目录使用 Bash、CMake 和 C++20 编译器。首次下载 GoogleTest 需要联网。只验证 QR 分解可跳过 Python 环境。
+
 ```bash
-./graphics/scripts/fetch_deps.sh  # 首次准备 GoogleTest 和覆盖率工具
-uv sync                 # Python 依赖
-./graphics/run_tests.sh # C++ 构建 + ctest 一键（-d 明细 / -c 从零 / -w 全告警）
+./graphics/scripts/fetch_deps.sh --no-python
+cmake -S graphics -B graphics/build -DCMAKE_BUILD_TYPE=Debug
+cmake --build graphics/build --target qr -j 4
+ctest --test-dir graphics/build -R '^qr$' --output-on-failure
 ```
 
-> **完整命令表在 `AGENTS.md` §二**（含 `cmake` 分步、覆盖率、脚本）—— 本文不重复。
-
-> **笔记编译不在本仓**：`notebook/` 是独立仓，LaTeX 引擎坑（必须 `-pdfxe`）见该仓文档。
-
-> **六个独立仓（`learning-todo/`、`learning-viz/`、`learning-web/`、`learning-408/`、`notebook/`、`learning-benchmark/`）
-> 不在本仓跟踪范围内**（无 `.gitmodules`、无 gitlink），新 clone 或 `git worktree` 里都不会出现。
-> 绝对路径通常是 `~/develop/learning/<仓名>/`，**必须按绝对路径访问，改动在各自仓内提交**。
-> `notebook/` 是单一仓：`math/` `kaoyan/` `projects/` 共用一个 `.git`。
-
----
+确认 CTest 列出 `qr` 且结果为 `Passed`。这只验证 [QR 专项](graphics/demo/linalg/qr.cpp)。全量测试用 `./graphics/run_tests.sh`，对照[实测范围](docs/status/progress.md#0-已验证范围)区分算法验证和占位检查。覆盖率与 Python 环境见[命令表](AGENTS.md#二命令)。
 
 ## 仓库职责
+
+下表除主仓外均为独立 Git 仓，克隆主仓不会带入这些目录。文件路径相对各仓根目录。
 
 | 仓库 | 职责 |
 |---|---|
 | [`learning`](https://github.com/zhenyang268/learning) | 主仓（镜像 `git@gitee.com:we_we_we/learning.git`）。维护 `graphics`、验收依据和工程状态 |
-| [`learning-todo`](https://github.com/zhenyang268/learning-todo) | 跨仓规划、版本取舍与学习日志 |
+| [`learning-todo`](https://github.com/zhenyang268/learning-todo) | `levels.md` 数学与工程的软上限，`version.md` 长期规划，`coverage.md` 能力与案例 |
 | [`learning-viz`](https://github.com/zhenyang268/learning-viz) | 消费数组与元数据，做几何处理和资产导出 |
-| [`learning-web`](https://github.com/zhenyang268/learning-web) | 学习内容及阅读、交互演示，独立于计算管线 |
+| [`learning-web`](https://github.com/zhenyang268/learning-web) | 笔记、正文内联演示和系列讲义 |
+| `learning-lab` | 408 与数学一的独立交互教学实验 |
+| [`learning-procedural`](https://gitee.com/we_we_we/learning-procedural) | 程序化生成的独立 Web 演示与资产实验 |
 | `learning-408` | 计算机基础实践 |
 | `learning-benchmark` | 微基准和性能归因 |
 | `notebook` | 历史笔记、学习方法及题库 |
 
 ## 项目设计
 
-**两条线，互不依赖**（2026-11-02 起；依据 `docs/standard/02-redlines.md` §0.1 A1–A9）：
-
-```
-计算线  graphics (C++ header-only)
-          ├─ 离线档: .npy + meta.json ──▶ viz (vtk) ──▶ glTF / .vtp ──▶ UE5 / ParaView
-          └─ 实时档: UE Plugin 直接 #include（无文件、无中间层）
-
-展示线  web ── 笔记展示（与计算链路无关）
-```
-
-- **`graphics` 只产原始数据**（A4）：`.npy` + `meta.json`，不产任何几何格式；
-- **几何算子全在 `viz`**（A5），vtk 只准出现在这里（A6）；
-- **计算链不做 IPC / 服务端 / Web**（A3）：结果的 3D 展示归 UE5；
-- **交付不构建 `.so`、不做 Python 绑定**（A2）：`graphics` 是 header-only，UE 直接 include；
-  **测试侧**可选 pybind11 进程内对拍（精度 / 性能），不进交付产物、不进 `src/`。
-
-**原则**：单一实现、不重复实现（Python 只在测试层允许朴素对拍）；
-时间轴 = 渲染层、物理参数 = 计算层；每功能一份数据契约 + version。
-
----
+[数学库](docs/design/README.md)采用 C++20 头文件形式。实时档由自用 UE 插件调用，离线档由 `learning-viz` 读取数组和元数据，生成几何或二维图。两条路径见[结果交换与展示](docs/design/ue5-pipeline.md)，集成约束见[架构红线](docs/standard/02-redlines.md) §0.1。数学库可独立于 UE5、VTK 和网页演示运行。
 
 ## 目录关系
 
-按**数学职责**定位。下面是**完成版（100%）的文件树**：目录与文件职责的完整清单，取代散落在头文件里的入口说明。它是 `NOW.md §2` 这棵树长满后要对照的基准——**实时状态看 [NOW §2](NOW.md#2-本期执行纯文件树)，能否用于计算以 [实测状态](docs/status/progress.md) 为准**。
+下面是**目标文件树**，包含尚未创建的文件。查本期范围看[执行树](NOW.md#2-本期执行纯文件树)，查能否用于计算看[实测状态](docs/status/progress.md)。下方[职责速查](#职责速查)链接到已有头文件，接口契约以文件头为准。
 
 ```text
 graphics/
@@ -162,11 +122,11 @@ graphics/
 │   │   └── cg.hpp                 共轭梯度迭代
 │   │
 │   ├── autodiff/                  ③ 微分
-│   │   ├── dual.hpp               对偶数（值 + 一阶导；二阶入口待加）
+│   │   ├── dual.hpp               对偶数（值与一阶导）
 │   │   ├── dual_matrix.hpp        矩阵微分与雅可比
 │   │   └── grad_graph.hpp         计算图、反向传播
 │   │
-│   ├── math/                      ④ 变换与分布 · ⑤ 离散化 · 阶段 A / D
+│   ├── math/                      ④ 变换与分布 · ⑤ 离散化
 │   │   ├── fourier.hpp            DFT / FFT / 卷积 / 频轴
 │   │   ├── series.hpp             傅里叶级数系数与重构
 │   │   ├── special.hpp            特殊函数（erf、正态分布）
@@ -184,7 +144,7 @@ graphics/
 │   └── quat/
 │       └── quaternion.hpp         四元数（旋转、插值）
 │
-├── demo/                          一 src 头 ↔ 一个 ctest 用例
+├── demo/                          每个已注册的验收程序对应一个 CTest 条目
 │   ├── smoke.cpp                  入口实例化闸门
 │   ├── core/                      matrix · scalar_traits · tensor
 │   ├── autodiff/                  compute_graph · apply · backward · jacobian
@@ -193,14 +153,14 @@ graphics/
 │   ├── math/                      ode · fourier · series · special · prob · fft_prob · grid ·
 │   │                              assemble · forms · forms_dec · taylor · geom
 │   ├── io/                        npy
-│   ├── apps/                      附加区，不进 ctest（现 string_modes；待加 poisson1d）
+│   ├── apps/                      附加区，不进 ctest（如 string_modes）
 │   └── quat/                      quaternion
 │
 ├── test/erf_taylor.cpp            独立实验（不进 ctest）
-└── third_party/gtest              依赖（fetch_deps.sh 校验）
+└── third_party/googletest             依赖（fetch_deps.sh 校验）
 ```
 
-**职责速查**（按数学意义分组，非目录顺序）：
+### 职责速查
 
 | 需要扩展的能力 | 文件 |
 |---|---|
@@ -223,26 +183,26 @@ graphics/
 | 英语 / 符号 | 中文 | 含义 |
 |---|---|---|
 | matrix / tensor / vector | 矩阵 / 张量 / 向量 | 哑容器；运算全是自由函数 |
-| scalar / domain / scalar field | 标量 / 标量域 / 标量场 | 数；实/复/Dual 域；每点一个值的场 |
+| scalar / domain / scalar field | 标量 / 标量域 / 标量场 | 数；实数、复数或对偶数等标量类型；每点一个值的场 |
 | dense / sparse / CSR | 稠密 / 稀疏 / 压缩稀疏行 | CSR = `rowPtr` `colIdx` `values` |
 | LU / QR / Cholesky / SVD / eig | 分解 | 消元 / 正交化 / 正定 / 奇异值 / 特征 |
 | Householder / Givens / Gram–Schmidt | 三种 QR 路径 | 反射 / 旋转 / 正交化 |
-| tolerance `tol` · residual `r` | 容差 · 残差 | 判停阈值 · `‖Ax−b‖` |
+| tolerance `tol` · residual `r` | 容差 · 残差 | 判停阈值 · 残差向量可取 `r = b − Ax`，大小用 `‖r‖` 衡量 |
 | Jacobian `J` / gradient `∇` / Hessian `H` | 雅可比 / 梯度 / 黑塞 | `J_ij = ∂y_i/∂x_j` |
 | Dual / Complex | 对偶数 / 复数 | `Dual(v, d) = v + d·ε`, `ε^2 = 0` |
 | forward / backward / adjoint `x̄` | 前向 / 反向 / 伴随 | 自动微分两方向；`∂L/∂x` |
 | topo order / ComputationGraph | 拓扑序 / 计算图 | 调度顺序；图结构 + 前向/反向 |
 | basis `φ_i` / dual `ψ^j` / coeff `U_i` | 基 / 对偶基 / 系数 | `B J = I`；展开系数 |
-| `g_ij` · `J` · `Γ^k_ij` | 度量 · 切基 · 联络 | `g = J^T J`；切基按列；Christoffel |
-| `R^ρ_{σμν}` · `R_μν` · `R` · Kretschmann | 黎曼 · 里奇 · 标量曲率 | 曲率各级缩并；`R_μν=0` 真空 |
+| `g_ij` · `J` · `Γ^k_ij` | 度量 · 切基 · 联络 | 欧氏嵌入下 `g = J^T J`；切基按列；Christoffel |
+| `R^ρ_{σμν}` · `R_μν` · `R` · Kretschmann | 黎曼张量 · 里奇张量 · 标量曲率 · Kretschmann 标量 | 最后一项是黎曼张量与自身的完全缩并 |
 | `ω` · `dω` · `∧` · `*` · `∂M` | 形式 · 外微分 · 楔积 · Hodge 星 · 边界 | `d^2=0`；Stokes `∫∂M ω = ∫M dω` |
 | `∂_t` · `u_t` · `∇·u` · `∇×u` | 偏导 · 散度 · 旋度 | `∇·u` 散度；`∇×u` 旋度 |
 | `h` · `Δt` · `u_h` · `U_h` | 步长 · 时间步 · 离散解 · 离散空间 | `h` 网格/积分步长 |
 | `K` · `M` · `b` / `F` | 刚度 · 质量 · 右端 | `K_ij=∫∇φ_i·∇φ_j`；`M_ij=∫φ_iφ_j`；`b_i=∫fφ_i` |
 | `ℓ_i` · `DOF Map` · `Dirichlet` | 自由度泛函 · 映射 · 狄利克雷 | `ℓ_i(u)` 取自由度；局部→全局；边界固定值 |
-| `ODE` / `PDE` / `IVP` / `BVP` | 常/偏微分方程 · 初/边值问题 | 时间推进 / 空间离散 + 时间 |
-| `Euler` · `RK4` · `Verlet` · `Symplectic` | 积分器 | 阶：1 · 4 · 2 · 1（保辛） |
-| `FFT` · `DFT` · `Nyquist` · Gibbs | 快速/离散傅里叶 · 奈奎斯特 · 吉布斯 | 方波截断过冲 ≈ 1.0895 |
+| `ODE` / `PDE` / `IVP` / `BVP` | 常/偏微分方程 · 初/边值问题 | 区分方程类型与给定的初值、边界条件 |
+| `Euler` · `RK4` · `Verlet` · `Symplectic Euler` | 积分器 | 精度阶依次为 1、4、2、1 |
+| `FFT` · `DFT` · `Nyquist` · Gibbs | 快速/离散傅里叶 · 奈奎斯特 · 吉布斯 | 方波傅里叶部分和的单侧过冲趋于跳幅的 8.949% |
 | `CG` · `SPD` · `preconditioner` | 共轭梯度 · 对称正定 · 预条件 | 迭代法；前提；`M^{-1}A` |
 | `A u = b` · `A^T` · `A^H` · `A^†` | 线性系统 · 转置 · 共轭转置 · 伪逆 | 转置与共轭转置不同 |
 | `‖·‖_2` `‖·‖_F` `⟨·,·⟩` `ε` `κ(A)` | 2-范数 · Frobenius · 内积 · 机器 epsilon · 条件数 | 范数两种口径分开 |
